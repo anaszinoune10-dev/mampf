@@ -7,6 +7,10 @@
 #   ASC_ISSUER_ID   steht auf derselben Seite oben ("Issuer-ID")
 #   ASC_KEY_P8      Inhalt der heruntergeladenen .p8-Datei (komplett, mit BEGIN/END-Zeilen)
 #   APPLE_TEAM_ID   developer.apple.com → Account → Mitgliedschaft → Team-ID
+#
+# Variablen (gleiche Seite, Reiter "Variables"; nicht geheim, landen in der App):
+#   SUPABASE_URL        Supabase → Project Settings → API → Project URL
+#   SUPABASE_ANON_KEY   Supabase → Project Settings → API → anon public
 name: iOS → TestFlight
 on:
   workflow_dispatch:
@@ -20,6 +24,8 @@ jobs:
       EXPO_APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
       EXPO_APPLE_TEAM_TYPE: INDIVIDUAL
       EXPO_ASC_API_KEY_PATH: ${{ github.workspace }}/asc_key.p8
+      EXPO_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

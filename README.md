@@ -9,3 +9,7 @@ Kalorien zählen in Sekunden. iPhone- und Android-App mit Expo.
 
 ## Bauen
 Die App wird in der Expo-Cloud gebaut (kein Mac nötig): GitHub → Actions → „iOS → TestFlight“.
+
+## KI-Server
+`supabase/functions/ai` leitet Anfragen an Claude (Haiku 5.5) weiter. Der Anthropic-Schlüssel liegt nur als Supabase-Secret auf dem Server.
+Die App bekommt nur die öffentliche Supabase-URL und den anon-Key (GitHub-Variablen `SUPABASE_URL`, `SUPABASE_ANON_KEY`).

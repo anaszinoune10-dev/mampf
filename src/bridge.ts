@@ -1,5 +1,10 @@
 // Wird vor dem Laden der Seite in die WebView eingefügt.
 // Stellt gespeicherte Daten wieder her und meldet jede Änderung an die App.
+import { aiShim } from './aiShim';
+
+const AI_URL = process.env.EXPO_PUBLIC_SUPABASE_URL || '';
+const AI_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || '';
+
 export function bridgeScript(saved: Record<string, string>, platform: string): string {
   return `(function(){
   var saved=${JSON.stringify(saved).replace(/</g, '\\u003c')};
@@ -10,5 +15,5 @@ export function bridgeScript(saved: Record<string, string>, platform: string): s
   P.removeItem=function(k){rem.call(this,k);if(this===localStorage&&String(k).indexOf("mampf:")===0)post({t:"ls",op:"remove",k:String(k)})};
   P.clear=function(){clr.call(this);if(this===localStorage)post({t:"ls",op:"clear"})};
   window.__mampfNative={platform:${JSON.stringify(platform)},send:post};
-})();true;`;
+})();${AI_URL && AI_KEY ? aiShim(AI_URL, AI_KEY) : ''}true;`;
 }
