@@ -8,6 +8,7 @@ import { prepareWww } from './src/www';
 import { applyChange, loadData } from './src/storage';
 import { bridgeScript } from './src/bridge';
 import { Scanner } from './src/Scanner';
+import { shareFile } from './src/share';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -38,6 +39,7 @@ export default function App() {
       const m = JSON.parse(e.nativeEvent.data);
       if (m.t === 'ls') applyChange(m.op, m.k, m.v);
       else if (m.t === 'scan') setScan(true);
+      else if (m.t === 'save') shareFile(m.name, m.data);
     } catch {}
   };
 

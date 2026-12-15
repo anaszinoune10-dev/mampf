@@ -15,5 +15,7 @@ export function bridgeScript(saved: Record<string, string>, platform: string): s
   P.removeItem=function(k){rem.call(this,k);if(this===localStorage&&String(k).indexOf("mampf:")===0)post({t:"ls",op:"remove",k:String(k)})};
   P.clear=function(){clr.call(this);if(this===localStorage)post({t:"ls",op:"clear"})};
   window.__mampfNative={platform:${JSON.stringify(platform)},send:post};
+  var downloads={save:function(o){post({t:"save",name:String(o&&o.filename||"mampf.json"),data:String(o&&o.data||"")});return Promise.resolve()}};
+  window.claude={use:async function(n){return n==="downloads"?downloads:null}};
 })();${AI_URL && AI_KEY ? aiShim(AI_URL, AI_KEY) : ''}true;`;
 }
