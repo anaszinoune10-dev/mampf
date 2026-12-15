@@ -13,6 +13,7 @@ import { AccountSheet } from './src/AccountSheet';
 import { supabase } from './src/supabase';
 import { startSync, stopSync } from './src/sync';
 import type { Session } from '@supabase/supabase-js';
+import { buy, initPurchases, linkUser, manageSubscription, restore, type ProState } from './src/purchases';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -70,6 +71,22 @@ export default function App() {
     return () => sub.subscription.unsubscribe();
   }, []);
 
+  // Pro-Abo
+  const pro = useRef<ProState | null>(null);
+  useEffect(() => {
+    initPurchases((st) => {
+      pro.current = st;
+      callWeb('__mampfPro', st);
+    });
+  }, []);
+  useEffect(() => {
+    linkUser(session?.user.id || null);
+  }, [session?.user.id]);
+  const purchase = async (plan: 'year' | 'month') => {
+    const err = await buy(plan);
+    if (err) callWeb('__mampfToast', err);
+  };
+
   const accInfo = session ? { email: session.user.email || '' } : null;
   useEffect(() => {
     callWeb('__mampfAccount', accInfo);
@@ -82,7 +99,12 @@ export default function App() {
       else if (m.t === 'scan') setScan(true);
       else if (m.t === 'save') shareFile(m.name, m.data);
       else if (m.t === 'account') setAccOpen(true);
-      else if (m.t === 'ready') callWeb('__mampfAccount', accInfo);
+      else if (m.t === 'ready') {
+        callWeb('__mampfAccount', accInfo);
+        if (pro.current) callWeb('__mampfPro', pro.current);
+      } else if (m.t === 'buy') purchase(m.plan === 'month' ? 'month' : 'year');
+      else if (m.t === 'restore') restore().then((t) => callWeb('__mampfToast', t));
+      else if (m.t === 'manage') manageSubscription();
     } catch {}
   };
 

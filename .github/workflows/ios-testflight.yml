@@ -11,6 +11,7 @@
 # Variablen (gleiche Seite, Reiter "Variables"; nicht geheim, landen in der App):
 #   SUPABASE_URL        Supabase → Project Settings → API → Project URL
 #   SUPABASE_ANON_KEY   Supabase → Project Settings → API → anon public
+#   RC_IOS_KEY          RevenueCat → Project → API keys → Apple App Store (öffentlicher Schlüssel, beginnt mit appl_)
 name: iOS → TestFlight
 on:
   workflow_dispatch:
@@ -26,6 +27,7 @@ jobs:
       EXPO_ASC_API_KEY_PATH: ${{ github.workspace }}/asc_key.p8
       EXPO_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
       EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+      EXPO_PUBLIC_RC_IOS_KEY: ${{ vars.RC_IOS_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

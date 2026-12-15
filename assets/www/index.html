@@ -54,7 +54,7 @@ main{padding:16px}
 .ent .k{font-weight:700;white-space:nowrap}
 .x{border:0;background:none;color:var(--mute);width:36px;height:36px;border-radius:50%;font-size:18px}
 .x:hover{background:var(--line)}
-.obl{display:block;margin:12px auto 0;font-size:15px;color:#1d1d1b}.scanbtn{width:100%;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px}.scanbtn svg{width:22px;height:22px}
+.trialbox .btn{margin-top:8px}.trialbox .legal{margin-top:10px;font-size:12px}.obl{display:block;margin:12px auto 0;font-size:15px;color:#1d1d1b}.scanbtn{width:100%;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px}.scanbtn svg{width:22px;height:22px}
 .res li.own{display:flex;align-items:center;gap:4px;border-top:1px solid var(--line)}.res li.own>button[data-food]{flex:1;min-width:0;border-top:0}.res li.own>button.x{flex:none;width:36px;min-height:36px;padding:0;justify-content:center;border-top:0}.res li.own>button.x.arm{width:auto;padding:0 12px;background:#d64545;color:#fff}.x.arm{width:auto;padding:0 10px;font-size:13px;font-weight:700;color:#fff;background:#d64545;border-radius:18px}
 .water{display:flex;align-items:center;gap:12px;justify-content:space-between}
 .wtop{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
@@ -377,7 +377,7 @@ textarea{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px
       <p class="note" style="text-align:center;margin-top:10px">Jahresabo spart 37 % gegenüber monatlich. Rund ein Drittel vom Preis von MyFitnessPal Premium.</p>
       <div style="height:14px"></div>
       <button class="btn t" id="proToggle">Pro aktivieren (Demo)</button>
-      <p class="note">Demo: In dieser Testversion wird nichts berechnet. Der Schalter zeigt nur, wie Pro aussieht.</p>
+      <p class="note" id="demoNote">Demo: In dieser Testversion wird nichts berechnet. Der Schalter zeigt nur, wie Pro aussieht.</p>
       <div class="card" style="margin-top:16px"><b>Preisvergleich Jahresabo (Deutschland)</b>
         <div class="scroll"><table><thead><tr><th>App</th><th class="c">pro Jahr</th></tr></thead><tbody>
           <tr><td><b>Mampf Pro</b></td><td class="c"><b>29,99 €</b></td></tr>
@@ -614,9 +614,10 @@ let day=new Date(),cur={e:[],ml:0},meal="b",sel=null,aiItems=[];
 let carry=0,prevDay=null;
 const spBurn=()=>(cur.sp||[]).reduce((a,x)=>a+x.k,0);
 const spCredit=()=>Math.round(spBurn()*(prof.spf==null?0.5:prof.spf));
-const PRO=()=>!!prof.pro||!!(prof.trial&&Date.now()<prof.trial);
+let storePro=null;
+const PRO=()=>(window.__mampfNative?!!(storePro&&storePro.active):!!prof.pro)||!!(prof.trial&&Date.now()<prof.trial);
 const trialDays=()=>prof.trial&&Date.now()<prof.trial?Math.ceil((prof.trial-Date.now())/864e5):0;
-const proOffer=()=>prof.trialUsed?'<button class="lnk" data-pro>Pro ansehen</button>':'<button class="lnk" data-trial>7 Tage Pro gratis testen</button>';
+const proOffer=()=>window.__mampfNative?'<button class="lnk" data-trial>7 Tage Pro gratis testen</button>':prof.trialUsed?'<button class="lnk" data-pro>Pro ansehen</button>':'<button class="lnk" data-trial>7 Tage Pro gratis testen</button>';
 function limitNote(el,txt){$(el).innerHTML=esc(txt)+" "+proOffer()}
 const goals=()=>{const k=prof.kcal+carry+spCredit();return{k,p:k*prof.mp/100/4,c:k*prof.mc/100/4,f:k*prof.mf/100/9}};
 const tot=es=>es.reduce((a,e)=>({k:a.k+e.k,p:a.p+e.p,c:a.c+e.c,f:a.f+e.f}),{k:0,p:0,c:0,f:0});
@@ -819,6 +820,9 @@ let acc=null;
 function renderAcc(){if(!NATIVE)return;$("accCard").classList.remove("hide");
   $("accNote").textContent=acc?`Angemeldet als ${acc.email||"Apple-Konto"}. Deine Daten werden automatisch gesichert.`:"Mit einem Konto sind deine Daten gesichert und auf jedem Handy da. Ohne Konto bleiben sie nur auf diesem Gerät.";
   $("accBtn").textContent=acc?"Konto verwalten":"Anmelden oder Konto erstellen"}
+window.__mampfToast=t=>{if(t)toast(t)};
+window.__mampfPro=async st=>{const was=PRO();storePro=st||null;if(PRO()!==was){carry=await calcCarry();renderTop();if(PRO())toast("Pro ist aktiv. Viel Spaß!")}if(!$("v-pro").classList.contains("hide"))renderTrial()};
+if(NATIVE){$("proToggle").classList.add("hide");$("demoNote").classList.add("hide")}
 window.__mampfAccount=a=>{acc=a||null;renderAcc();if(!$("v-acct").classList.contains("hide"))renderAcct()};
 $("accBtn").onclick=()=>{if(NATIVE)NATIVE.send({t:"account"})};
 renderAcc();
@@ -1220,8 +1224,14 @@ $("meNav").addEventListener("click",e=>{const b=e.target.closest("[data-me]");if
 document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)view(b.dataset.v)});
 document.addEventListener("click",e=>{const t=e.target.closest("[data-pro]");if(t)view("pro")});
 $("proBtn").onclick=()=>view("pro");
-function renderTrial(){const t=trialDays();$("trialBox").innerHTML=prof.pro?'<b>Pro ist aktiv.</b><span class="note">Danke, dass du Mampf unterstützt!</span>':t?`<b>Dein Pro-Test läuft noch ${t} ${t===1?"Tag":"Tage"}.</b><span class="note">Probier vor allem Foto-Erkennung, Prognose und Essensplan aus. Danach geht es automatisch mit Basic weiter, ohne Kosten.</span>`:prof.trialUsed?'<b>Dein Pro-Test ist vorbei.</b><span class="note">Alles, was du in der Testzeit angelegt hast, bleibt erhalten.</span>':'<b>7 Tage Pro gratis testen</b><span class="note">Ohne Zahlungsdaten. Endet von selbst, du rutschst danach einfach zurück zu Basic.</span><button class="btn y" data-trial>Jetzt gratis testen</button>'}
-document.addEventListener("click",async e=>{if(!e.target.closest("[data-trial]"))return;if(prof.trialUsed){view("pro");return}prof.trial=Date.now()+7*864e5;prof.trialUsed=1;saveProf();carry=await calcCarry();renderTop();view("pro");toast("Pro ist für 7 Tage frei. Viel Spaß!")});
+function renderTrialNative(){const sp=storePro||{},t=trialDays(),y=sp.year,m=sp.month,legal='<span class="note legal">Das Abo verlängert sich automatisch und ist jederzeit in den Einstellungen deines Store-Kontos kündbar. <button class="lnk sm" data-goacct>Nutzungsbedingungen und Datenschutz</button></span>';
+  $("trialBox").innerHTML=sp.active?`<b>Pro ist aktiv.</b><span class="note">${sp.until?(sp.willRenew?"Verlängert sich am ":"Läuft bis ")+new Date(sp.until).toLocaleDateString("de-DE",{day:"numeric",month:"long",year:"numeric"})+".":"Danke, dass du Mampf unterstützt!"}</span><button class="btn ghost" data-store="manage">Abo verwalten</button>`
+   :(t?`<b>Dein Pro-Bonus läuft noch ${t} ${t===1?"Tag":"Tage"}.</b><span class="note">Danach geht es mit Basic weiter, ohne Kosten.</span>`:"")
+   +(sp.active?"":`<b>${y&&y.trial?y.trial+" Pro gratis testen":"Mampf Pro"}</b><span class="note">${y?`Danach ${y.price} pro Jahr`:"Jahresabo 29,99 €"}${m?` oder ${m.price} im Monat`:""}. Kündigst du im Testzeitraum, zahlst du nichts.</span>
+   <button class="btn y" data-store="year">${y&&y.trial?"Jetzt gratis testen":"Jahresabo abschließen"}</button><button class="btn ghost" data-store="month">Monatlich ${m?m.price:"3,99 €"}</button><button class="lnk sm" data-store="restore">Käufe wiederherstellen</button>`)+legal}
+function renderTrial(){if(window.__mampfNative)return renderTrialNative();const t=trialDays();$("trialBox").innerHTML=prof.pro?'<b>Pro ist aktiv.</b><span class="note">Danke, dass du Mampf unterstützt!</span>':t?`<b>Dein Pro-Test läuft noch ${t} ${t===1?"Tag":"Tage"}.</b><span class="note">Probier vor allem Foto-Erkennung, Prognose und Essensplan aus. Danach geht es automatisch mit Basic weiter, ohne Kosten.</span>`:prof.trialUsed?'<b>Dein Pro-Test ist vorbei.</b><span class="note">Alles, was du in der Testzeit angelegt hast, bleibt erhalten.</span>':'<b>7 Tage Pro gratis testen</b><span class="note">Ohne Zahlungsdaten. Endet von selbst, du rutschst danach einfach zurück zu Basic.</span><button class="btn y" data-trial>Jetzt gratis testen</button>'}
+document.addEventListener("click",e=>{if(e.target.closest("[data-goacct]")){view("acct");return}const b=e.target.closest("[data-store]");if(b&&window.__mampfNative){const a=b.dataset.store;window.__mampfNative.send(a==="restore"?{t:"restore"}:a==="manage"?{t:"manage"}:{t:"buy",plan:a})}});
+document.addEventListener("click",async e=>{if(!e.target.closest("[data-trial]"))return;if(window.__mampfNative){view("pro");window.__mampfNative.send({t:"buy",plan:"year"});return}if(prof.trialUsed){view("pro");return}prof.trial=Date.now()+7*864e5;prof.trialUsed=1;saveProf();carry=await calcCarry();renderTop();view("pro");toast("Pro ist für 7 Tage frei. Viel Spaß!")});
 $("proToggle").onclick=async()=>{prof.pro=!prof.pro;saveProf();carry=await calcCarry();renderTop();view("pro");toast(PRO()?"Pro ist aktiv (Demo)":"Zurück bei Basic")};
 $("dPrev").onclick=()=>{day=addDays(day,-1);loadDay()};
 $("dNext").onclick=()=>{if(key(day)===today())return;day=addDays(day,1);loadDay()};

@@ -19,3 +19,7 @@ Die App bekommt nur die öffentliche Supabase-URL und den anon-Key (GitHub-Varia
 - Alle Daten werden pro Schlüssel in der Tabelle `kv` gesichert (`supabase/migrations`), neuere Änderung gewinnt.
   Bei der ersten Anmeldung auf einem Gerät gewinnt das Konto.
 - Konto löschen: Edge Function `delete-account`.
+
+## Pro-Abo
+RevenueCat (`src/purchases.ts`): Entitlement `pro`, Offering `default` mit `$rc_annual` (29,99 €, 7 Tage gratis) und `$rc_monthly` (3,99 €).
+Käufe werden mit dem Mampf-Konto verknüpft (`Purchases.logIn(userId)`).
