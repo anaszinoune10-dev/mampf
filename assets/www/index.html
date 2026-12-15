@@ -54,6 +54,7 @@ main{padding:16px}
 .ent .k{font-weight:700;white-space:nowrap}
 .x{border:0;background:none;color:var(--mute);width:36px;height:36px;border-radius:50%;font-size:18px}
 .x:hover{background:var(--line)}
+.scanbtn{width:100%;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px}.scanbtn svg{width:22px;height:22px}
 .res li.own{display:flex;align-items:center;gap:4px;border-top:1px solid var(--line)}.res li.own>button[data-food]{flex:1;min-width:0;border-top:0}.res li.own>button.x{flex:none;width:36px;min-height:36px;padding:0;justify-content:center;border-top:0}.res li.own>button.x.arm{width:auto;padding:0 12px;background:#d64545;color:#fff}.x.arm{width:auto;padding:0 10px;font-size:13px;font-weight:700;color:#fff;background:#d64545;border-radius:18px}
 .water{display:flex;align-items:center;gap:12px;justify-content:space-between}
 .wtop{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
@@ -406,6 +407,7 @@ textarea{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px
         <div class="seg" id="seg"><button class="on" id="segOne">Einzelnes Lebensmittel</button><button id="segRec">Gericht kochen</button></div>
         <div class="recbar hide" id="recBar"><span id="recBarTxt">Zutat für dein Gericht wählen</span><button class="btn ghost" id="recBack">‹ Zurück zum Gericht</button></div>
         <input type="search" id="q" placeholder="Suchen: Banane, Pizza, Haferflocken …" autocomplete="off">
+        <button class="btn ghost scanbtn hide" id="scanBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7V4h3M21 7V4h-3M3 17v3h3M21 17v3h-3M7 8v8M10 8v8M13 8v8M17 8v8"/></svg>Barcode scannen</button>
         <div class="ai" id="aiRow"><input type="text" id="aiIn" placeholder="Oder einfach schreiben: 2 Eier und ein Toast"><button class="btn ghost mic hide" id="aiMic" aria-label="Sprechen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="btn y" id="aiGo">KI</button><button class="btn ghost" id="photoBtn" title="Foto erkennen">Foto</button></div>
         <input type="file" id="photo" accept="image/*" class="hide">
         <p class="note" id="aiNote"></p>
@@ -809,6 +811,24 @@ $("wheel").addEventListener("scroll",()=>{if(wheelLock||!sel||sel.unit!=="g")ret
 $("wheel").addEventListener("click",e=>{const d=e.target.closest("[data-wi]");if(!d)return;const v=WV[+d.dataset.wi];$("aQty").value=v;wheelTo(v,true);renderAmt()});
 $("wheel").addEventListener("keydown",e=>{if(e.key!=="ArrowUp"&&e.key!=="ArrowDown")return;e.preventDefault();step(e.key==="ArrowUp"?-1:1)});
 function syncAmtUI(){const g=sel.unit==="g";$("wheelBox").classList.toggle("hide",!g);$("aHint").textContent=g?"Scrollen, antippen oder genaue Zahl eintippen":`1 ${sel.pl} = ${sel.por} g`;if(g)requestAnimationFrame(()=>wheelTo(parseFloat($("aQty").value)||0,false))}
+// ---- Barcode (nur in der echten App) ----
+const NATIVE=window.__mampfNative||null;
+if(NATIVE)$("scanBtn").classList.remove("hide");
+$("scanBtn").onclick=()=>{if(NATIVE)NATIVE.send({t:"scan"})};
+async function offLookup(code){try{
+  const r=await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,product_name_de,brands,nutriments,serving_quantity`);if(!r.ok)return null;
+  const d=await r.json();if(d.status!==1||!d.product)return null;const p=d.product,n=p.nutriments||{};
+  let k=n["energy-kcal_100g"];if(k==null&&n.energy_100g!=null)k=n.energy_100g/4.184;const name=(p.product_name_de||p.product_name||"").trim();if(k==null||!name)return null;
+  const sq=parseFloat(p.serving_quantity),ok=sq>0&&sq<2000;
+  return {id:"o"+code,n:name,b:String(p.brands||"").split(",")[0].trim(),k:+k,p:+(n.proteins_100g||0),c:+(n.carbohydrates_100g||0),f:+(n.fat_100g||0),por:ok?sq:100,pl:ok?"Portion":"100 g",src:"o"}}catch(e){return null}}
+window.__mampfScan=async code=>{if(!code)return;
+  const ids=["o"+code];if(code.length===12)ids.push("o0"+code);if(code.length===13&&code[0]==="0")ids.push("o"+code.slice(1));
+  const find=()=>ids.map(i=>BIGMAP.get(i)||(prof.rf||[]).find(f=>f.id===i)).find(Boolean);
+  let f=find();if(!f&&bigState!=="ok"&&bigState!=="fail")toast("Datenbank lädt noch …");
+  for(let i=0;i<16&&!f&&bigState!=="ok"&&bigState!=="fail";i++){await new Promise(r=>setTimeout(r,500));f=find()}
+  if(!f){toast("Suche das Produkt …");f=await offLookup(code);if(f){f.s=fold(f.n+" "+f.b);BIGMAP.set(f.id,f)}}
+  if(f){pickFood(f.id);return}
+  openForm("custom");$("fNote").textContent=`Barcode ${code} kennt Mampf noch nicht. Leg das Produkt mit den Werten von der Packung an.`};
 function pickFood(id){const f0=findFood(id);if(!f0)return;sel={...f0};sel.unit="g";$("aName").textContent=sel.n+(sel.b?" · "+sel.b:"");$("aQty").value=sel.por;$("aAdd").textContent=recMode?"Zur Zutatenliste":"Hinzufügen";$("aCook").classList.toggle("hide",recMode);renderUnits();renderAmt();show("amtView");syncAmtUI()}
 $("aReport").onclick=openReport;$("repBack").onclick=()=>show("amtView");
 $("repWhat").addEventListener("click",e=>{const b=e.target.closest("[data-rw]");if(b){repWhat=b.dataset.rw;renderRepW()}});

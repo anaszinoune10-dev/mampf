@@ -9,6 +9,6 @@ export function bridgeScript(saved: Record<string, string>, platform: string): s
   P.setItem=function(k,v){set.call(this,k,v);if(this===localStorage&&String(k).indexOf("mampf:")===0)post({t:"ls",op:"set",k:String(k),v:String(v)})};
   P.removeItem=function(k){rem.call(this,k);if(this===localStorage&&String(k).indexOf("mampf:")===0)post({t:"ls",op:"remove",k:String(k)})};
   P.clear=function(){clr.call(this);if(this===localStorage)post({t:"ls",op:"clear"})};
-  window.__mampfNative={platform:${JSON.stringify(platform)}};
+  window.__mampfNative={platform:${JSON.stringify(platform)},send:post};
 })();true;`;
 }

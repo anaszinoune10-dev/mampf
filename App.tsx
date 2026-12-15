@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Platform, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -7,6 +7,7 @@ import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 import { prepareWww } from './src/www';
 import { applyChange, loadData } from './src/storage';
 import { bridgeScript } from './src/bridge';
+import { Scanner } from './src/Scanner';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -16,6 +17,12 @@ export default function App() {
   const [dir, setDir] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saved] = useState(() => loadData());
+  const [scan, setScan] = useState(false);
+  const web = useRef<{ injectJavaScript: (js: string) => void } | null>(null);
+
+  /** Ruft eine Funktion in der Web-Oberfläche auf. */
+  const callWeb = (fn: string, arg: unknown) =>
+    web.current?.injectJavaScript(`window.${fn}&&window.${fn}(${JSON.stringify(arg)});true;`);
 
   useEffect(() => {
     prepareWww()
@@ -30,6 +37,7 @@ export default function App() {
     try {
       const m = JSON.parse(e.nativeEvent.data);
       if (m.t === 'ls') applyChange(m.op, m.k, m.v);
+      else if (m.t === 'scan') setScan(true);
     } catch {}
   };
 
@@ -47,6 +55,7 @@ export default function App() {
           </View>
         ) : (
           <WebView
+            ref={web as never}
             style={styles.web}
             originWhitelist={['*']}
             source={{ uri: dir + 'index.html' }}
@@ -71,6 +80,13 @@ export default function App() {
           />
         )}
       </SafeAreaView>
+      <Scanner
+        visible={scan}
+        onResult={(code) => {
+          setScan(false);
+          callWeb('__mampfScan', code);
+        }}
+      />
     </SafeAreaProvider>
   );
 }
