@@ -1,0 +1,14 @@
+// Wird vor dem Laden der Seite in die WebView eingefügt.
+// Stellt gespeicherte Daten wieder her und meldet jede Änderung an die App.
+export function bridgeScript(saved: Record<string, string>, platform: string): string {
+  return `(function(){
+  var saved=${JSON.stringify(saved).replace(/</g, '\\u003c')};
+  try{for(var k in saved){if(localStorage.getItem(k)===null)localStorage.setItem(k,saved[k])}}catch(e){}
+  function post(m){try{window.ReactNativeWebView.postMessage(JSON.stringify(m))}catch(e){}}
+  var P=Storage.prototype,set=P.setItem,rem=P.removeItem,clr=P.clear;
+  P.setItem=function(k,v){set.call(this,k,v);if(this===localStorage&&String(k).indexOf("mampf:")===0)post({t:"ls",op:"set",k:String(k),v:String(v)})};
+  P.removeItem=function(k){rem.call(this,k);if(this===localStorage&&String(k).indexOf("mampf:")===0)post({t:"ls",op:"remove",k:String(k)})};
+  P.clear=function(){clr.call(this);if(this===localStorage)post({t:"ls",op:"clear"})};
+  window.__mampfNative={platform:${JSON.stringify(platform)}};
+})();true;`;
+}

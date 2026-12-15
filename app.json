@@ -1,0 +1,49 @@
+{
+  "expo": {
+    "name": "Mampf",
+    "slug": "mampf",
+    "scheme": "mampf",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#FFCB2E",
+    "ios": {
+      "bundleIdentifier": "de.mampfapp.mampf",
+      "buildNumber": "1",
+      "supportsTablet": false,
+      "config": { "usesNonExemptEncryption": false },
+      "infoPlist": {
+        "NSCameraUsageDescription": "Mampf nutzt die Kamera, um Barcodes zu scannen und Mahlzeiten zu fotografieren.",
+        "NSMicrophoneUsageDescription": "Mampf nutzt das Mikrofon, damit du Mahlzeiten einfach ansagen kannst.",
+        "NSSpeechRecognitionUsageDescription": "Mampf wandelt deine Ansage in Text um, um Mahlzeiten einzutragen.",
+        "NSPhotoLibraryUsageDescription": "Mampf liest ein Foto deiner Mahlzeit, um die Kalorien zu schätzen.",
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "de.mampfapp.mampf",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#FFCB2E",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": ["android.permission.CAMERA", "android.permission.RECORD_AUDIO"],
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-asset",
+      "expo-secure-store",
+      [
+        "expo-splash-screen",
+        { "image": "./assets/splash-icon.png", "imageWidth": 220, "backgroundColor": "#FFCB2E" }
+      ],
+      [
+        "expo-camera",
+        { "cameraPermission": "Mampf nutzt die Kamera, um Barcodes zu scannen und Mahlzeiten zu fotografieren.", "recordAudioAndroid": false }
+      ]
+    ]
+  }
+}
