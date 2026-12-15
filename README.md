@@ -23,3 +23,15 @@ Die App bekommt nur die öffentliche Supabase-URL und den anon-Key (GitHub-Varia
 ## Pro-Abo
 RevenueCat (`src/purchases.ts`): Entitlement `pro`, Offering `default` mit `$rc_annual` (29,99 €, 7 Tage gratis) und `$rc_monthly` (3,99 €).
 Käufe werden mit dem Mampf-Konto verknüpft (`Purchases.logIn(userId)`).
+
+## Freunde-Challenges
+Geteilte Daten in der Tabelle `shared` (Challenges, Fortschritt, Fehlermeldungen). Jeder schreibt nur sein eigenes Dokument.
+Einladen per Teilen-Menü mit 6-stelligem Code. Pro-Belohnungen für Einladungen gibt es in der App bewusst nicht
+(App-Store-Regel 3.1.1: Pro nur über In-App-Kauf).
+
+## Einrichtung (einmalig)
+1. Supabase-Projekt (Region Frankfurt) anlegen, `supabase db push` und `supabase functions deploy ai delete-account`.
+2. `supabase secrets set ANTHROPIC_API_KEY=...`
+3. Auth: E-Mail-OTP aktivieren (E-Mail-Vorlage mit `{{ .Token }}`), Apple-Anbieter mit Bundle-ID `de.mampfapp.mampf`.
+4. RevenueCat: App anlegen, Entitlement `pro`, Offering `default`.
+5. GitHub-Variablen `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `RC_IOS_KEY` und Secrets (siehe Workflow) eintragen.

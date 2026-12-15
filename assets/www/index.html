@@ -825,6 +825,7 @@ window.__mampfPro=async st=>{const was=PRO();storePro=st||null;if(PRO()!==was){c
 if(NATIVE){$("proToggle").classList.add("hide");$("demoNote").classList.add("hide")}
 window.__mampfAccount=a=>{acc=a||null;renderAcc();if(!$("v-acct").classList.contains("hide"))renderAcct()};
 $("accBtn").onclick=()=>{if(NATIVE)NATIVE.send({t:"account"})};
+document.addEventListener("click",e=>{if(e.target.closest("[data-acclogin]")&&NATIVE)NATIVE.send({t:"account"})});
 renderAcc();
 if(NATIVE)NATIVE.send({t:"ready"});
 $("scanBtn").onclick=()=>{if(NATIVE)NATIVE.send({t:"scan"})};
@@ -1170,7 +1171,7 @@ const genCode=()=>Array.from({length:6},()=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[M
 async function getProg(id){const s=await gdb.collection("progress").doc(id).get();return s.exists?JSON.parse(JSON.stringify(s.data())):{uid:id,joined:null,days:{},nudges:[]}}
 async function setJoined(cid){const p=await getProg(myId);p.joined=cid;p.days={...(p.days||{}),[today()]:todayFlags()};p.mood=buddyState();p.at=Date.now();await gdb.collection("progress").doc(myId).set(p);lastSync=""}
 async function renderFriends(){const box=$("chBox");renderRef();checkRefs();
-  if(!gdb||!myId){box.innerHTML='<div class="card">Challenges brauchen dein Claude-Konto. In dieser Ansicht sind sie nicht verfügbar.</div>';return}
+  if(!gdb||!myId){box.innerHTML=window.__mampfNative?'<div class="card"><b>Challenges mit Freunden</b><p class="note">Dafür brauchst du ein kostenloses Mampf-Konto. Deine Freunde sehen nur Haken, nie was du isst oder wiegst.</p><button class="btn t" data-acclogin>Anmelden oder Konto erstellen</button></div>':'<div class="card">Challenges brauchen dein Claude-Konto. In dieser Ansicht sind sie nicht verfügbar.</div>';return}
   try{const me=await getProg(myId);let ch=null;if(me.joined){const s=await gdb.collection("challenges").doc(me.joined).get();if(s.exists)ch={...JSON.parse(JSON.stringify(s.data())),id:me.joined}}
     if(!ch){renderNoChallenge(me);return}
     const q=await gdb.collection("progress").where("joined","==",ch.id).get();const mems=q.docs.map(d=>({...d.data()})).filter(m=>m.uid);
@@ -1190,11 +1191,11 @@ async function renderFriends(){const box=$("chBox");renderRef();checkRefs();
         <div class="dots">${dates.map(d=>`<i class="${m.days&&m.days[d]&&m.days[d][ch.type]?"ok":""} ${d===today()?"now":""}" title="${d}"></i>`).join("")}</div></div>
         ${m.uid!==myId?`<button class="nudge" data-nudge="${esc(m.uid)}">Anstupsen</button>`:""}</div>`).join("")}</div></div>
       <div class="card"><b>Freunde einladen</b><p class="note">Code eingeben lassen oder Link schicken:</p><div class="code">${esc(ch.code)}</div>
-        <button class="btn ghost" id="chCopy" style="margin-top:10px">Einladungslink kopieren</button>
+        <button class="btn ghost" id="chCopy" style="margin-top:10px">${window.__mampfNative?"Freunde einladen":"Einladungslink kopieren"}</button>
         <p class="note">Deine Freunde brauchen Zugriff auf Mampf. Teile die App dafür über „Teilen“ mit der Berechtigung, mitzuwirken.</p>
         <button class="mini" id="chLeave">Challenge verlassen</button></div>`;
     box.querySelectorAll(".nm").forEach(el=>el.textContent=nm(el.dataset.uid));
-    $("chCopy").onclick=async()=>{try{await navigator.clipboard.writeText(`https://claude.ai/artifact/8WTAggZXH2paB9s7tCdDP9#join-${ch.code}`);toast("Link kopiert")}catch(e){toast(`Code: ${ch.code}`)}};
+    $("chCopy").onclick=async()=>{if(window.__mampfNative){window.__mampfNative.send({t:"shareText",text:`Mach mit bei meiner Mampf-Challenge! Öffne in der Mampf-App „Freunde“ und gib den Code ${ch.code} ein.`});return}try{await navigator.clipboard.writeText(`https://claude.ai/artifact/8WTAggZXH2paB9s7tCdDP9#join-${ch.code}`);toast("Link kopiert")}catch(e){toast(`Code: ${ch.code}`)}};
     $("chLeave").onclick=async()=>{await setJoined(null);renderFriends();toast("Challenge verlassen")};
   }catch(e){box.innerHTML='<div class="card">Challenges konnten nicht geladen werden. Versuch es gleich nochmal.</div>'}}
 function renderNoChallenge(me){const code=(location.hash.match(/^#join-([A-Z0-9]{6})$/)||[])[1]||"";
@@ -1323,10 +1324,10 @@ $("onb").addEventListener("click",async e=>{const g=e.target.closest("[data-obg]
   if(location.hash.startsWith("#ref-"))history.replaceState(null,"",location.pathname+location.search);
   saveProf();$("onb").classList.add("hide");carry=await calcCarry();render();syncProgress()});
 // ---- referral: inviter gets 30 days per new friend ----
-async function checkRefs(){if(!gdb||!myId)return;try{const q=await gdb.collection("progress").where("refBy","==",myId).get();const n=q.docs.length,nw=n-(prof.refN||0);
+async function checkRefs(){if(!gdb||!myId||window.__mampfNative)return;try{const q=await gdb.collection("progress").where("refBy","==",myId).get();const n=q.docs.length,nw=n-(prof.refN||0);
   if(nw>0){prof.trial=Math.max(Date.now(),prof.trial||0)+nw*30*864e5;prof.trialUsed=1;prof.refN=n;saveProf();renderTop();toast(nw===1?"Ein Freund ist dabei: +30 Tage Pro für dich!":`${nw} Freunde sind dabei: +${nw*30} Tage Pro für dich!`)}
   else if(n!==prof.refN){prof.refN=n;saveProf()}}catch(e){}}
-function renderRef(){const c=$("refCard");if(!myId){c.classList.remove("hide");c.innerHTML='<b>Freunde einladen, beide bekommen Pro</b><p class="note" style="margin:6px 0 0">Für jeden Freund, der sich über deinen Link anmeldet, bekommt ihr beide 30 Tage Pro. Dafür musst du in deinem Claude-Konto angemeldet sein.</p>';return}c.classList.remove("hide");const n=prof.refN||0;
+function renderRef(){const c=$("refCard");if(window.__mampfNative){c.classList.add("hide");return}if(!myId){c.classList.remove("hide");c.innerHTML='<b>Freunde einladen, beide bekommen Pro</b><p class="note" style="margin:6px 0 0">Für jeden Freund, der sich über deinen Link anmeldet, bekommt ihr beide 30 Tage Pro. Dafür musst du in deinem Claude-Konto angemeldet sein.</p>';return}c.classList.remove("hide");const n=prof.refN||0;
   c.innerHTML=`<b>Freunde einladen, beide bekommen Pro</b><p class="note" style="margin:6px 0 10px">Für jeden Freund, der sich über deinen Link anmeldet, bekommt ihr beide 30 Tage Pro gratis.${n?` Bisher dabei: ${n} ${n===1?"Freund":"Freunde"}.`:""}</p><button class="btn y" id="refCopy">Einladungslink kopieren</button>`;
   $("refCopy").onclick=async()=>{const u=`https://claude.ai/artifact/8WTAggZXH2paB9s7tCdDP9#ref-${encodeURIComponent(myId)}`;try{if(navigator.share){await navigator.share({title:"Mampf",text:"Zähl mit mir Kalorien mit Mampf. Über meinen Link bekommst du 30 Tage Pro gratis:",url:u});return}}catch(e){}
     try{await navigator.clipboard.writeText(u);toast("Link kopiert")}catch(e){toast("Kopieren nicht erlaubt")}}}
@@ -1361,7 +1362,8 @@ $("delYes").onclick=async()=>{$("delYes").disabled=true;
 async function boot(){
   render();loadBig();
   let db=null,user=null;
-  if(window.claude&&claude.use){try{const r=await Promise.race([Promise.all([claude.use("db"),claude.use("user")]),new Promise(res=>setTimeout(()=>res([null,null]),8000))]);[db,user]=r;
+  if(window.__mampfShared){gdb=window.__mampfShared.db;guser=window.__mampfShared.user;myId=window.__mampfShared.uid}
+  else if(window.claude&&claude.use){try{const r=await Promise.race([Promise.all([claude.use("db"),claude.use("user")]),new Promise(res=>setTimeout(()=>res([null,null]),8000))]);[db,user]=r;
     if(db&&user){const id=await user.id();if(id){col=db.collection("data/users/"+id);mode="cloud";gdb=db;guser=user;myId=id}}}catch(e){col=null}}
   $("storeNote").textContent=mode==="cloud"?"Gespeichert in deinem Konto, nur für dich sichtbar.":(window.__mampfNative?"Daten werden auf diesem Handy gespeichert.":"Daten werden in diesem Browser gespeichert.");
   const p=await store.get("profile");if(p)prof={...prof,...p,ai:p.ai||{d:"",n:0},custom:p.custom||[],recent:p.recent||[],weights:p.weights||[]};

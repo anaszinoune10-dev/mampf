@@ -17,10 +17,7 @@
       },
       "infoPlist": {
         "NSCameraUsageDescription": "Mampf nutzt die Kamera, um Barcodes zu scannen und Mahlzeiten zu fotografieren.",
-        "NSMicrophoneUsageDescription": "Mampf nutzt das Mikrofon, damit du Mahlzeiten einfach ansagen kannst.",
-        "NSSpeechRecognitionUsageDescription": "Mampf wandelt deine Ansage in Text um, um Mahlzeiten einzutragen.",
-        "NSPhotoLibraryUsageDescription": "Mampf liest ein Foto deiner Mahlzeit, um die Kalorien zu schätzen.",
-        "ITSAppUsesNonExemptEncryption": false
+        "NSPhotoLibraryUsageDescription": "Mampf liest ein Foto deiner Mahlzeit, um die Kalorien zu schätzen."
       },
       "usesAppleSignIn": true
     },
@@ -34,10 +31,12 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "permissions": [
-        "android.permission.CAMERA",
-        "android.permission.RECORD_AUDIO"
+        "android.permission.CAMERA"
       ],
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "plugins": [
       "expo-asset",

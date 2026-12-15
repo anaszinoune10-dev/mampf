@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Linking, Platform, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Platform, Share, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
@@ -22,8 +22,11 @@ const YELLOW = '#FFCB2E';
 export default function App() {
   const [dir, setDir] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [saved, setSaved] = useState(() => loadData());
+  useState(() => loadData()); // Daten einmalig beim Start aus der Datei laden
   const [webKey, setWebKey] = useState(0);
+  const webReady = useRef(false);
+  const checked = useRef(false);
+  const [authChecked, setAuthChecked] = useState(!supabase);
   const [accOpen, setAccOpen] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
   const [scan, setScan] = useState(false);
@@ -40,7 +43,9 @@ export default function App() {
       .finally(() => SplashScreen.hideAsync().catch(() => {}));
   }, []);
 
-  const injected = useMemo(() => bridgeScript(saved, Platform.OS), [saved]);
+  const [auth, setAuth] = useState<{ token: string; uid: string } | null>(null);
+  // Bei jedem (Neu-)Laden der Oberfläche den aktuellen Stand aus der Datei mitgeben.
+  const injected = useMemo(() => bridgeScript({ ...getState().data }, Platform.OS, auth), [webKey, auth]);
 
   // Konto: Sitzung beobachten, bei Anmeldung Daten abgleichen.
   useEffect(() => {
@@ -49,8 +54,13 @@ export default function App() {
     const onSession = async (s: Session | null) => {
       setSession(s);
       const next = s?.user.id || null;
-      if (next === uid) return;
+      if (next === uid) {
+        if (s) callWeb('__mampfToken', s.access_token); // erneuertes Zugangstoken weitergeben
+        return;
+      }
       uid = next;
+      setAuth(s ? { token: s.access_token, uid: s.user.id } : null);
+      if (checked.current) setWebKey((k) => k + 1); // Oberfläche mit Konto-Zugang neu laden (Freunde-Challenges)
       if (!next) {
         stopSync();
         return;
@@ -59,14 +69,21 @@ export default function App() {
         const changed = await startSync(next);
         if (changed) {
           // Neuere Daten aus dem Konto: Oberfläche mit dem zusammengeführten Stand neu laden.
-          setSaved({ ...getState().data });
           setWebKey((k) => k + 1);
         }
       } catch (e) {
         console.warn('Abgleich fehlgeschlagen', e);
       }
     };
-    supabase.auth.getSession().then(({ data }) => onSession(data.session));
+    supabase.auth
+      .getSession()
+      .then(({ data }) => {
+        onSession(data.session);
+      })
+      .finally(() => {
+        checked.current = true;
+        setAuthChecked(true);
+      });
     const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => onSession(s));
     return () => sub.subscription.unsubscribe();
   }, []);
@@ -99,7 +116,9 @@ export default function App() {
       else if (m.t === 'scan') setScan(true);
       else if (m.t === 'save') shareFile(m.name, m.data);
       else if (m.t === 'account') setAccOpen(true);
+      else if (m.t === 'shareText') Share.share({ message: String(m.text || '') }).catch(() => {});
       else if (m.t === 'ready') {
+        webReady.current = true;
         callWeb('__mampfAccount', accInfo);
         if (pro.current) callWeb('__mampfPro', pro.current);
       } else if (m.t === 'buy') purchase(m.plan === 'month' ? 'month' : 'year');
@@ -116,7 +135,7 @@ export default function App() {
           <View style={styles.center}>
             <Text style={styles.err}>Mampf konnte nicht starten: {error}</Text>
           </View>
-        ) : !dir ? (
+        ) : !dir || !authChecked ? (
           <View style={styles.center}>
             <ActivityIndicator color="#1d1d1b" />
           </View>

@@ -1,11 +1,14 @@
 // Wird vor dem Laden der Seite in die WebView eingefügt.
 // Stellt gespeicherte Daten wieder her und meldet jede Änderung an die App.
 import { aiShim } from './aiShim';
+import { sharedShim } from './sharedShim';
 
 const AI_URL = process.env.EXPO_PUBLIC_SUPABASE_URL || '';
 const AI_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || '';
 
-export function bridgeScript(saved: Record<string, string>, platform: string): string {
+export type BridgeAuth = { token: string; uid: string } | null;
+
+export function bridgeScript(saved: Record<string, string>, platform: string, auth: BridgeAuth = null): string {
   return `(function(){
   var saved=${JSON.stringify(saved).replace(/</g, '\\u003c')};
   try{var drop=[];for(var i=0;i<localStorage.length;i++){var lk=localStorage.key(i);if(lk&&lk.indexOf("mampf:")===0&&!(lk in saved))drop.push(lk)}drop.forEach(function(x){localStorage.removeItem(x)});for(var k in saved){if(localStorage.getItem(k)!==saved[k])localStorage.setItem(k,saved[k])}}catch(e){}
@@ -17,5 +20,5 @@ export function bridgeScript(saved: Record<string, string>, platform: string): s
   window.__mampfNative={platform:${JSON.stringify(platform)},send:post};
   var downloads={save:function(o){post({t:"save",name:String(o&&o.filename||"mampf.json"),data:String(o&&o.data||"")});return Promise.resolve()}};
   window.claude={use:async function(n){return n==="downloads"?downloads:null}};
-})();${AI_URL && AI_KEY ? aiShim(AI_URL, AI_KEY) : ''}true;`;
+})();${AI_URL && AI_KEY ? aiShim(AI_URL, AI_KEY) : ''}${AI_URL && AI_KEY && auth ? sharedShim(AI_URL, AI_KEY, auth.token, auth.uid) : ''}true;`;
 }
