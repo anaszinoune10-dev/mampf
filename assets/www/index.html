@@ -54,7 +54,7 @@ main{padding:16px}
 .ent .k{font-weight:700;white-space:nowrap}
 .x{border:0;background:none;color:var(--mute);width:36px;height:36px;border-radius:50%;font-size:18px}
 .x:hover{background:var(--line)}
-.scanbtn{width:100%;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px}.scanbtn svg{width:22px;height:22px}
+.obl{display:block;margin:12px auto 0;font-size:15px;color:#1d1d1b}.scanbtn{width:100%;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px}.scanbtn svg{width:22px;height:22px}
 .res li.own{display:flex;align-items:center;gap:4px;border-top:1px solid var(--line)}.res li.own>button[data-food]{flex:1;min-width:0;border-top:0}.res li.own>button.x{flex:none;width:36px;min-height:36px;padding:0;justify-content:center;border-top:0}.res li.own>button.x.arm{width:auto;padding:0 12px;background:#d64545;color:#fff}.x.arm{width:auto;padding:0 10px;font-size:13px;font-weight:700;color:#fff;background:#d64545;border-radius:18px}
 .water{display:flex;align-items:center;gap:12px;justify-content:space-between}
 .wtop{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
@@ -289,6 +289,7 @@ textarea{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px
 
     <section id="v-acct" class="hide">
       <h2 class="t">Konto und Recht</h2>
+      <div class="card hide" id="accCard"><b>Dein Mampf-Konto</b><p class="note" id="accNote">Mit einem Konto sind deine Daten gesichert und auf jedem Handy da.</p><button class="btn t" id="accBtn">Anmelden oder Konto erstellen</button></div>
       <div class="card"><b>Einführung</b><p class="note">Die Begrüßung mit Mampfi noch einmal durchgehen und dabei dein Ziel neu berechnen.</p><button class="btn ghost" id="obAgain">Begrüßung erneut ansehen</button></div>
       <div class="card"><b>Einwilligung Gesundheitsdaten</b><p class="note" id="consentNote"></p><div id="consentBox"></div></div>
       <div class="card"><b>Deine Daten</b><p class="note" id="acctStore"></p>
@@ -814,6 +815,14 @@ function syncAmtUI(){const g=sel.unit==="g";$("wheelBox").classList.toggle("hide
 // ---- Barcode (nur in der echten App) ----
 const NATIVE=window.__mampfNative||null;
 if(NATIVE)$("scanBtn").classList.remove("hide");
+let acc=null;
+function renderAcc(){if(!NATIVE)return;$("accCard").classList.remove("hide");
+  $("accNote").textContent=acc?`Angemeldet als ${acc.email||"Apple-Konto"}. Deine Daten werden automatisch gesichert.`:"Mit einem Konto sind deine Daten gesichert und auf jedem Handy da. Ohne Konto bleiben sie nur auf diesem Gerät.";
+  $("accBtn").textContent=acc?"Konto verwalten":"Anmelden oder Konto erstellen"}
+window.__mampfAccount=a=>{acc=a||null;renderAcc();if(!$("v-acct").classList.contains("hide"))renderAcct()};
+$("accBtn").onclick=()=>{if(NATIVE)NATIVE.send({t:"account"})};
+renderAcc();
+if(NATIVE)NATIVE.send({t:"ready"});
 $("scanBtn").onclick=()=>{if(NATIVE)NATIVE.send({t:"scan"})};
 async function offLookup(code){try{
   const r=await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,product_name_de,brands,nutriments,serving_quantity`);if(!r.ok)return null;
@@ -1272,7 +1281,7 @@ const OB_HI={
   nacht:[["Psst, ich bin Mampfi!","Mitternachtssnack? Ich verrate nichts, ich zähle nur mit."],["Hallo, Nachteule! Ich bin Mampfi.","Andere schlafen, wir starten durch. Mir gefällt dein Stil."]]};
 function obHi(){if(!obHi.v){const h=new Date().getHours(),k=h>=5&&h<11?"morgen":h>=11&&h<17?"mittag":h>=17&&h<23?"abend":"nacht",l=OB_HI[k];obHi.v=l[Math.floor(Math.random()*l.length)]}return obHi.v}
 function obRender(){const dots=`<div class="dots">${[0,1,2,3].map(i=>`<i class="${i===ob.st?"on":""}"></i>`).join("")}</div>`,gift=refFrom?'<div class="gift">🎁 Du wurdest eingeladen: Du bekommst 30 Tage Pro gratis.</div>':"";let h="";
-  if(ob.st===0)h=`${dots}<div class="mf"><svg viewBox="0 0 100 100" aria-hidden="true">${mampfiSVG("happy")}</svg></div><h1>${esc(obHi()[0])}</h1><p>${esc(obHi()[1])}</p><p>Ich zähle die Kalorien, du genießt. Foto knipsen, kurz sagen oder suchen, fertig. Keine Verbote, kein schlechtes Gewissen. In 30 Sekunden sind wir startklar.</p>${gift}<div class="grow"></div><button class="btn t" data-ob="next">Auf geht's!</button>`;
+  if(ob.st===0)h=`${dots}<div class="mf"><svg viewBox="0 0 100 100" aria-hidden="true">${mampfiSVG("happy")}</svg></div><h1>${esc(obHi()[0])}</h1><p>${esc(obHi()[1])}</p><p>Ich zähle die Kalorien, du genießt. Foto knipsen, kurz sagen oder suchen, fertig. Keine Verbote, kein schlechtes Gewissen. In 30 Sekunden sind wir startklar.</p>${gift}<div class="grow"></div><button class="btn t" data-ob="next">Auf geht's!</button>${window.__mampfNative?'<button class="lnk obl" data-ob="login">Ich habe schon ein Konto</button>':""}`;
   else if(ob.st===1)h=`${dots}<h1>Was ist dein Ziel?</h1><div class="opt">${[[-550,"Abnehmen","0,5 kg pro Woche, später genau einstellbar"],[-330,"Langsam abnehmen","0,3 kg pro Woche"],[0,"Gewicht halten","bewusster essen"],[330,"Zunehmen / Muskelaufbau","0,3 kg pro Woche, mit genug Eiweiß"]].map(([v,l,d])=>`<button class="${ob.goal===v?"on":""}" data-obg="${v}">${l}<small>${d}</small></button>`).join("")}</div><div class="grow"></div><button class="btn t" data-ob="next">Weiter</button>`;
   else if(ob.st===2){const c=obGoalCalc();h=`${dots}<h1>Ein paar Eckdaten</h1><p>Damit rechne ich dein persönliches Ziel aus. Bleibt nur bei dir.</p>
     <div class="card"><div class="row2"><label>Ich bin<select id="obSex"><option value="w"${ob.sex==="w"?" selected":""}>Frau</option><option value="m"${ob.sex==="m"?" selected":""}>Mann</option></select></label><label>Alter<input type="number" id="obAge" inputmode="numeric" value="${ob.age}"></label></div>
@@ -1296,7 +1305,7 @@ $("onb").addEventListener("input",e=>{const id=e.target.id;if(!id)return;if(id==
 $("onb").addEventListener("change",e=>{if(e.target.id==="obSex"){ob.sex=e.target.value;$("onb").dispatchEvent(new Event("input"))}if(e.target.id==="obAct"){ob.act=+e.target.value;obRender()}});
 $("onb").addEventListener("click",async e=>{const g=e.target.closest("[data-obg]");if(g){ob.goal=+g.dataset.obg;obRender();return}
   const b=e.target.closest("[data-ob]");if(!b)return;const a=b.dataset.ob;
-  if(a==="next"){ob.st++;obRender();return}if(a==="back"){ob.st--;obRender();return}
+  if(a==="login"){if(window.__mampfNative)window.__mampfNative.send({t:"account"});return}if(a==="next"){ob.st++;obRender();return}if(a==="back"){ob.st--;obRender();return}
   const c=obGoalCalc();if(c)Object.assign(prof,{sex:ob.sex,age:c.a,h:c.h,w:c.w,act:ob.act,goal:ob.goal,kcal:c.k});
   prof.onb=1;if(ob.consent&&!prof.consent)prof.consent=Date.now();
   if(refFrom&&refFrom!==myId&&!prof.trialUsed){prof.trial=Date.now()+30*864e5;prof.trialUsed=1;prof.refBy=refFrom;toast("30 Tage Pro sind aktiv. Viel Spaß!")}
@@ -1319,7 +1328,7 @@ function renderRepW(){$("repWhat").innerHTML=REPW.map(([v,l])=>`<button class="$
 // ---- Konto und Recht ----
 function renderAcct(){const c=prof.consent;$("consentNote").textContent=c?`Erteilt am ${new Date(c).toLocaleDateString("de-DE")}. Ohne Einwilligung kann Mampf keine Ziele berechnen und kein Tagebuch führen.`:"Noch nicht erteilt. Mampf braucht sie, um deine Gesundheitsdaten zu verarbeiten.";
   $("consentBox").innerHTML=c?'<button class="btn ghost danger" id="consentOff">Einwilligung widerrufen und Daten löschen</button>':'<label class="consent"><input type="checkbox" id="consentOn"><span>Ich bin mindestens 16 Jahre alt und willige in die Verarbeitung meiner Gesundheitsdaten ein.</span></label>';
-  $("acctStore").textContent=(mode==="cloud"?"Deine Daten liegen in deinem Konto, nur für dich sichtbar.":"Deine Daten liegen nur in diesem Browser.")+" Export als Datei für die Datenübertragbarkeit nach DSGVO.";$("delConfirm").classList.add("hide")}
+  $("acctStore").textContent=(mode==="cloud"?"Deine Daten liegen in deinem Konto, nur für dich sichtbar.":(window.__mampfNative?(acc?"Deine Daten liegen auf diesem Handy und werden in deinem Mampf-Konto gesichert.":"Deine Daten liegen nur auf diesem Handy."):"Deine Daten liegen nur in diesem Browser."))+" Export als Datei für die Datenübertragbarkeit nach DSGVO.";$("delConfirm").classList.add("hide")}
 $("v-acct").addEventListener("change",e=>{if(e.target.id==="consentOn"&&e.target.checked){prof.consent=Date.now();saveProf();renderAcct();toast("Einwilligung gespeichert")}});
 $("v-acct").addEventListener("click",e=>{if(e.target.id==="consentOff"){$("delConfirm").classList.remove("hide");$("delConfirm").scrollIntoView({block:"center"})}});
 $("obAgain").onclick=()=>obOpen();
@@ -1344,7 +1353,7 @@ async function boot(){
   let db=null,user=null;
   if(window.claude&&claude.use){try{const r=await Promise.race([Promise.all([claude.use("db"),claude.use("user")]),new Promise(res=>setTimeout(()=>res([null,null]),8000))]);[db,user]=r;
     if(db&&user){const id=await user.id();if(id){col=db.collection("data/users/"+id);mode="cloud";gdb=db;guser=user;myId=id}}}catch(e){col=null}}
-  $("storeNote").textContent=mode==="cloud"?"Gespeichert in deinem Konto, nur für dich sichtbar.":"Daten werden in diesem Browser gespeichert.";
+  $("storeNote").textContent=mode==="cloud"?"Gespeichert in deinem Konto, nur für dich sichtbar.":(window.__mampfNative?"Daten werden auf diesem Handy gespeichert.":"Daten werden in diesem Browser gespeichert.");
   const p=await store.get("profile");if(p)prof={...prof,...p,ai:p.ai||{d:"",n:0},custom:p.custom||[],recent:p.recent||[],weights:p.weights||[]};
   if(p&&p.onb==null)prof.onb=1;
   await loadDay();syncProgress();checkRefs();

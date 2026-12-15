@@ -3,7 +3,7 @@ import { Directory, File, Paths } from 'expo-file-system';
 
 // Version der mitgelieferten Web-Oberfläche. Bei jeder Änderung an assets/www erhöhen,
 // damit die Dateien beim nächsten Start neu kopiert werden.
-export const WWW_VERSION = '2026-12-15.2';
+export const WWW_VERSION = '2026-12-15.3';
 
 const FILES: [number, string][] = [
   [require('../assets/www/index.html'), 'index.html'],

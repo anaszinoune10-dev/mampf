@@ -8,7 +8,7 @@ const AI_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || '';
 export function bridgeScript(saved: Record<string, string>, platform: string): string {
   return `(function(){
   var saved=${JSON.stringify(saved).replace(/</g, '\\u003c')};
-  try{for(var k in saved){if(localStorage.getItem(k)===null)localStorage.setItem(k,saved[k])}}catch(e){}
+  try{var drop=[];for(var i=0;i<localStorage.length;i++){var lk=localStorage.key(i);if(lk&&lk.indexOf("mampf:")===0&&!(lk in saved))drop.push(lk)}drop.forEach(function(x){localStorage.removeItem(x)});for(var k in saved){if(localStorage.getItem(k)!==saved[k])localStorage.setItem(k,saved[k])}}catch(e){}
   function post(m){try{window.ReactNativeWebView.postMessage(JSON.stringify(m))}catch(e){}}
   var P=Storage.prototype,set=P.setItem,rem=P.removeItem,clr=P.clear;
   P.setItem=function(k,v){set.call(this,k,v);if(this===localStorage&&String(k).indexOf("mampf:")===0)post({t:"ls",op:"set",k:String(k),v:String(v)})};

@@ -13,3 +13,9 @@ Die App wird in der Expo-Cloud gebaut (kein Mac nötig): GitHub → Actions → 
 ## KI-Server
 `supabase/functions/ai` leitet Anfragen an Claude (Haiku 5.5) weiter. Der Anthropic-Schlüssel liegt nur als Supabase-Secret auf dem Server.
 Die App bekommt nur die öffentliche Supabase-URL und den anon-Key (GitHub-Variablen `SUPABASE_URL`, `SUPABASE_ANON_KEY`).
+
+## Konto und Sicherung
+- Anmeldung per E-Mail-Code oder „Mit Apple anmelden“ (Supabase Auth).
+- Alle Daten werden pro Schlüssel in der Tabelle `kv` gesichert (`supabase/migrations`), neuere Änderung gewinnt.
+  Bei der ersten Anmeldung auf einem Gerät gewinnt das Konto.
+- Konto löschen: Edge Function `delete-account`.

@@ -5,10 +5,14 @@ import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 import { prepareWww } from './src/www';
-import { applyChange, loadData } from './src/storage';
+import { applyChange, getState, loadData } from './src/storage';
 import { bridgeScript } from './src/bridge';
 import { Scanner } from './src/Scanner';
 import { shareFile } from './src/share';
+import { AccountSheet } from './src/AccountSheet';
+import { supabase } from './src/supabase';
+import { startSync, stopSync } from './src/sync';
+import type { Session } from '@supabase/supabase-js';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -17,7 +21,10 @@ const YELLOW = '#FFCB2E';
 export default function App() {
   const [dir, setDir] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [saved] = useState(() => loadData());
+  const [saved, setSaved] = useState(() => loadData());
+  const [webKey, setWebKey] = useState(0);
+  const [accOpen, setAccOpen] = useState(false);
+  const [session, setSession] = useState<Session | null>(null);
   const [scan, setScan] = useState(false);
   const web = useRef<{ injectJavaScript: (js: string) => void } | null>(null);
 
@@ -34,12 +41,48 @@ export default function App() {
 
   const injected = useMemo(() => bridgeScript(saved, Platform.OS), [saved]);
 
+  // Konto: Sitzung beobachten, bei Anmeldung Daten abgleichen.
+  useEffect(() => {
+    if (!supabase) return;
+    let uid: string | null = null;
+    const onSession = async (s: Session | null) => {
+      setSession(s);
+      const next = s?.user.id || null;
+      if (next === uid) return;
+      uid = next;
+      if (!next) {
+        stopSync();
+        return;
+      }
+      try {
+        const changed = await startSync(next);
+        if (changed) {
+          // Neuere Daten aus dem Konto: Oberfläche mit dem zusammengeführten Stand neu laden.
+          setSaved({ ...getState().data });
+          setWebKey((k) => k + 1);
+        }
+      } catch (e) {
+        console.warn('Abgleich fehlgeschlagen', e);
+      }
+    };
+    supabase.auth.getSession().then(({ data }) => onSession(data.session));
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => onSession(s));
+    return () => sub.subscription.unsubscribe();
+  }, []);
+
+  const accInfo = session ? { email: session.user.email || '' } : null;
+  useEffect(() => {
+    callWeb('__mampfAccount', accInfo);
+  }, [session, webKey]);
+
   const onMessage = (e: WebViewMessageEvent) => {
     try {
       const m = JSON.parse(e.nativeEvent.data);
       if (m.t === 'ls') applyChange(m.op, m.k, m.v);
       else if (m.t === 'scan') setScan(true);
       else if (m.t === 'save') shareFile(m.name, m.data);
+      else if (m.t === 'account') setAccOpen(true);
+      else if (m.t === 'ready') callWeb('__mampfAccount', accInfo);
     } catch {}
   };
 
@@ -57,6 +100,7 @@ export default function App() {
           </View>
         ) : (
           <WebView
+            key={webKey}
             ref={web as never}
             style={styles.web}
             originWhitelist={['*']}
@@ -82,6 +126,7 @@ export default function App() {
           />
         )}
       </SafeAreaView>
+      <AccountSheet visible={accOpen} session={session} onClose={() => setAccOpen(false)} />
       <Scanner
         visible={scan}
         onResult={(code) => {

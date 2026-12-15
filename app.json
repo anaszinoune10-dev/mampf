@@ -21,7 +21,8 @@
         "NSSpeechRecognitionUsageDescription": "Mampf wandelt deine Ansage in Text um, um Mahlzeiten einzutragen.",
         "NSPhotoLibraryUsageDescription": "Mampf liest ein Foto deiner Mahlzeit, um die Kalorien zu schätzen.",
         "ITSAppUsesNonExemptEncryption": false
-      }
+      },
+      "usesAppleSignIn": true
     },
     "android": {
       "package": "de.mampfapp.mampf",
@@ -56,7 +57,8 @@
           "cameraPermission": "Mampf nutzt die Kamera, um Barcodes zu scannen und Mahlzeiten zu fotografieren.",
           "recordAudioAndroid": false
         }
-      ]
+      ],
+      "expo-apple-authentication"
     ]
   }
 }
