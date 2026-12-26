@@ -17,11 +17,13 @@ import { buy, initPurchases, linkUser, manageSubscription, restore, type ProStat
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
-const YELLOW = '#FFCB2E';
+const YELLOW = '#FFC72C';
 
 export default function App() {
   const [dir, setDir] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Farbe unter der Seite (unterer Rand am iPhone): Creme, dunkel oder Gelb während der Begrüßung.
+  const [bottom, setBottom] = useState('#ffb01f');
   useState(() => loadData()); // Daten einmalig beim Start aus der Datei laden
   const [webKey, setWebKey] = useState(0);
   const webReady = useRef(false);
@@ -124,13 +126,16 @@ export default function App() {
       } else if (m.t === 'buy') purchase(m.plan === 'month' ? 'month' : 'year');
       else if (m.t === 'restore') restore().then((t) => callWeb('__mampfToast', t));
       else if (m.t === 'manage') manageSubscription();
+      else if (m.t === 'bar' && typeof m.bg === 'string') setBottom(m.bg);
     } catch {}
   };
 
   return (
     <SafeAreaProvider>
       <StatusBar style="dark" />
-      <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
+      <View style={[styles.root, { backgroundColor: bottom }]}>
+      <View style={styles.topFill} pointerEvents="none" />
+      <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         {error ? (
           <View style={styles.center}>
             <Text style={styles.err}>Mampf konnte nicht starten: {error}</Text>
@@ -167,6 +172,7 @@ export default function App() {
           />
         )}
       </SafeAreaView>
+      </View>
       <AccountSheet visible={accOpen} session={session} onClose={() => setAccOpen(false)} />
       <Scanner
         visible={scan}
@@ -180,8 +186,10 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: YELLOW },
-  web: { flex: 1, backgroundColor: YELLOW },
+  root: { flex: 1 },
+  topFill: { position: 'absolute', top: 0, left: 0, right: 0, height: '50%', backgroundColor: YELLOW },
+  safe: { flex: 1 },
+  web: { flex: 1, backgroundColor: 'transparent' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
   err: { fontSize: 16, color: '#1d1d1b', textAlign: 'center' },
 });
