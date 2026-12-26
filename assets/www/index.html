@@ -615,9 +615,10 @@ let carry=0,prevDay=null;
 const spBurn=()=>(cur.sp||[]).reduce((a,x)=>a+x.k,0);
 const spCredit=()=>Math.round(spBurn()*(prof.spf==null?0.5:prof.spf));
 let storePro=null;
-const PRO=()=>(window.__mampfNative?!!(storePro&&storePro.active):!!prof.pro)||!!(prof.trial&&Date.now()<prof.trial);
+const STORE=()=>!!(window.__mampfNative&&window.__mampfNative.store);
+const PRO=()=>(STORE()?!!(storePro&&storePro.active):!!prof.pro)||!!(prof.trial&&Date.now()<prof.trial);
 const trialDays=()=>prof.trial&&Date.now()<prof.trial?Math.ceil((prof.trial-Date.now())/864e5):0;
-const proOffer=()=>window.__mampfNative?'<button class="lnk" data-trial>7 Tage Pro gratis testen</button>':prof.trialUsed?'<button class="lnk" data-pro>Pro ansehen</button>':'<button class="lnk" data-trial>7 Tage Pro gratis testen</button>';
+const proOffer=()=>STORE()?'<button class="lnk" data-trial>7 Tage Pro gratis testen</button>':prof.trialUsed?'<button class="lnk" data-pro>Pro ansehen</button>':'<button class="lnk" data-trial>7 Tage Pro gratis testen</button>';
 function limitNote(el,txt){$(el).innerHTML=esc(txt)+" "+proOffer()}
 const goals=()=>{const k=prof.kcal+carry+spCredit();return{k,p:k*prof.mp/100/4,c:k*prof.mc/100/4,f:k*prof.mf/100/9}};
 const tot=es=>es.reduce((a,e)=>({k:a.k+e.k,p:a.p+e.p,c:a.c+e.c,f:a.f+e.f}),{k:0,p:0,c:0,f:0});
@@ -822,7 +823,7 @@ function renderAcc(){if(!NATIVE)return;$("accCard").classList.remove("hide");
   $("accBtn").textContent=acc?"Konto verwalten":"Anmelden oder Konto erstellen"}
 window.__mampfToast=t=>{if(t)toast(t)};
 window.__mampfPro=async st=>{const was=PRO();storePro=st||null;if(PRO()!==was){carry=await calcCarry();renderTop();if(PRO())toast("Pro ist aktiv. Viel Spaß!")}if(!$("v-pro").classList.contains("hide"))renderTrial()};
-if(NATIVE){$("proToggle").classList.add("hide");$("demoNote").classList.add("hide")}
+if(STORE()){$("proToggle").classList.add("hide");$("demoNote").classList.add("hide")}
 window.__mampfAccount=a=>{acc=a||null;renderAcc();if(!$("v-acct").classList.contains("hide"))renderAcct()};
 $("accBtn").onclick=()=>{if(NATIVE)NATIVE.send({t:"account"})};
 document.addEventListener("click",e=>{if(e.target.closest("[data-acclogin]")&&NATIVE)NATIVE.send({t:"account"})});
@@ -1230,9 +1231,9 @@ function renderTrialNative(){const sp=storePro||{},t=trialDays(),y=sp.year,m=sp.
    :(t?`<b>Dein Pro-Bonus läuft noch ${t} ${t===1?"Tag":"Tage"}.</b><span class="note">Danach geht es mit Basic weiter, ohne Kosten.</span>`:"")
    +(sp.active?"":`<b>${y&&y.trial?y.trial+" Pro gratis testen":"Mampf Pro"}</b><span class="note">${y?`Danach ${y.price} pro Jahr`:"Jahresabo 29,99 €"}${m?` oder ${m.price} im Monat`:""}. Kündigst du im Testzeitraum, zahlst du nichts.</span>
    <button class="btn y" data-store="year">${y&&y.trial?"Jetzt gratis testen":"Jahresabo abschließen"}</button><button class="btn ghost" data-store="month">Monatlich ${m?m.price:"3,99 €"}</button><button class="lnk sm" data-store="restore">Käufe wiederherstellen</button>`)+legal}
-function renderTrial(){if(window.__mampfNative)return renderTrialNative();const t=trialDays();$("trialBox").innerHTML=prof.pro?'<b>Pro ist aktiv.</b><span class="note">Danke, dass du Mampf unterstützt!</span>':t?`<b>Dein Pro-Test läuft noch ${t} ${t===1?"Tag":"Tage"}.</b><span class="note">Probier vor allem Foto-Erkennung, Prognose und Essensplan aus. Danach geht es automatisch mit Basic weiter, ohne Kosten.</span>`:prof.trialUsed?'<b>Dein Pro-Test ist vorbei.</b><span class="note">Alles, was du in der Testzeit angelegt hast, bleibt erhalten.</span>':'<b>7 Tage Pro gratis testen</b><span class="note">Ohne Zahlungsdaten. Endet von selbst, du rutschst danach einfach zurück zu Basic.</span><button class="btn y" data-trial>Jetzt gratis testen</button>'}
-document.addEventListener("click",e=>{if(e.target.closest("[data-goacct]")){view("acct");return}const b=e.target.closest("[data-store]");if(b&&window.__mampfNative){const a=b.dataset.store;window.__mampfNative.send(a==="restore"?{t:"restore"}:a==="manage"?{t:"manage"}:{t:"buy",plan:a})}});
-document.addEventListener("click",async e=>{if(!e.target.closest("[data-trial]"))return;if(window.__mampfNative){view("pro");window.__mampfNative.send({t:"buy",plan:"year"});return}if(prof.trialUsed){view("pro");return}prof.trial=Date.now()+7*864e5;prof.trialUsed=1;saveProf();carry=await calcCarry();renderTop();view("pro");toast("Pro ist für 7 Tage frei. Viel Spaß!")});
+function renderTrial(){if(STORE())return renderTrialNative();const t=trialDays();$("trialBox").innerHTML=prof.pro?'<b>Pro ist aktiv.</b><span class="note">Danke, dass du Mampf unterstützt!</span>':t?`<b>Dein Pro-Test läuft noch ${t} ${t===1?"Tag":"Tage"}.</b><span class="note">Probier vor allem Foto-Erkennung, Prognose und Essensplan aus. Danach geht es automatisch mit Basic weiter, ohne Kosten.</span>`:prof.trialUsed?'<b>Dein Pro-Test ist vorbei.</b><span class="note">Alles, was du in der Testzeit angelegt hast, bleibt erhalten.</span>':'<b>7 Tage Pro gratis testen</b><span class="note">Ohne Zahlungsdaten. Endet von selbst, du rutschst danach einfach zurück zu Basic.</span><button class="btn y" data-trial>Jetzt gratis testen</button>'}
+document.addEventListener("click",e=>{if(e.target.closest("[data-goacct]")){view("acct");return}const b=e.target.closest("[data-store]");if(b&&STORE()){const a=b.dataset.store;window.__mampfNative.send(a==="restore"?{t:"restore"}:a==="manage"?{t:"manage"}:{t:"buy",plan:a})}});
+document.addEventListener("click",async e=>{if(!e.target.closest("[data-trial]"))return;if(STORE()){view("pro");window.__mampfNative.send({t:"buy",plan:"year"});return}if(prof.trialUsed){view("pro");return}prof.trial=Date.now()+7*864e5;prof.trialUsed=1;saveProf();carry=await calcCarry();renderTop();view("pro");toast("Pro ist für 7 Tage frei. Viel Spaß!")});
 $("proToggle").onclick=async()=>{prof.pro=!prof.pro;saveProf();carry=await calcCarry();renderTop();view("pro");toast(PRO()?"Pro ist aktiv (Demo)":"Zurück bei Basic")};
 $("dPrev").onclick=()=>{day=addDays(day,-1);loadDay()};
 $("dNext").onclick=()=>{if(key(day)===today())return;day=addDays(day,1);loadDay()};
