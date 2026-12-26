@@ -388,6 +388,21 @@ h1,h2,h3,.logo{letter-spacing:-.025em!important}
 .obok{display:flex;gap:14px;align-items:center;background:#fff;border-radius:22px;padding:16px;box-shadow:0 8px 22px -14px rgba(120,70,0,.55)}
 .obok>span{width:44px;height:44px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-content:center;font-weight:800;font-size:20px;flex:none}
 .obok b{display:block;font-size:16px}.obok small{color:var(--mute);font-size:13.5px}
+.onbin.one .obs{display:none;opacity:1;transform:none;transition:none;padding:6px 0 0}
+.onbin.one .obs.cur{display:flex;flex-direction:column;flex:1;animation:pgin .45s cubic-bezier(.2,.9,.3,1) both}
+.onbin.one .obs.cur.back{animation-name:pgback}
+.onbin.one .obs.cur.still{animation:none}
+.onbin.one .obs .grow{flex:1;min-height:20px}
+.obnext{margin-top:16px;min-height:58px!important;font-size:17px!important;border-radius:20px!important;background:var(--yolk-ink)!important;color:#fff!important}
+.obnext.dim,.obend .btn.dim{opacity:.4}
+.onbin.one{min-height:100%}
+@keyframes pgin{0%{opacity:0;transform:translateX(48px)}100%{opacity:1;transform:none}}
+@keyframes pgback{0%{opacity:0;transform:translateX(-48px)}100%{opacity:1;transform:none}}
+.onbin.one .obs .gcard,.onbin.one .obs .acts button,.onbin.one .obs .hows div{animation:rise .5s backwards}
+.onbin.one .obs .glist>:nth-child(2),.onbin.one .obs .acts>:nth-child(2),.onbin.one .hows>:nth-child(2){animation-delay:.06s}
+.onbin.one .obs .glist>:nth-child(3),.onbin.one .obs .acts>:nth-child(3),.onbin.one .hows>:nth-child(3){animation-delay:.12s}
+.onbin.one .obs .glist>:nth-child(4),.onbin.one .obs .acts>:nth-child(4){animation-delay:.18s}
+.kick{align-self:flex-start}
 @media(max-height:700px){.hi .stage{height:220px}.hi .mf svg{width:150px;height:150px}}
 </style>
 </head>
@@ -1007,7 +1022,7 @@ window.__mampfToast=t=>{if(t)toast(t)};
 window.__mampfPro=async st=>{const was=PRO();storePro=st||null;if(PRO()!==was){carry=await calcCarry();renderTop();if(PRO())toast("Pro ist aktiv. Viel Spaß!")}if(!$("v-pro").classList.contains("hide"))renderTrial()};
 if(STORE()){$("proToggle").classList.add("hide");$("demoNote").classList.add("hide")}
 if(NATIVE){const o=$("onb");let last="";const f=()=>{const bg=o.classList.contains("hide")?getComputedStyle(document.body).backgroundColor:"#ffb01f";if(bg!==last){last=bg;NATIVE.send({t:"bar",bg})}};const mo=new MutationObserver(f);mo.observe(o,{attributes:true,attributeFilter:["class"]});mo.observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});matchMedia("(prefers-color-scheme: dark)").addEventListener("change",f);f()}
-window.__mampfAccount=a=>{acc=a||null;renderAcc();if(!$("onb").classList.contains("hide")){obAccUpd();if(acc&&$("obS5"))setTimeout(()=>obGo("obS5"),500)}if(!$("v-acct").classList.contains("hide"))renderAcct()};
+window.__mampfAccount=a=>{acc=a||null;renderAcc();if(!$("onb").classList.contains("hide")){obAccUpd();if(acc&&ob.pg==="obS4")setTimeout(()=>obGo("obS5"),900)}if(!$("v-acct").classList.contains("hide"))renderAcct()};
 $("accBtn").onclick=()=>{if(NATIVE)NATIVE.send({t:"account"})};
 document.addEventListener("click",e=>{if(e.target.closest("[data-acclogin]")&&NATIVE)NATIVE.send({t:"account"})});
 renderAcc();
@@ -1480,44 +1495,48 @@ function obRender(){const dots=`<div class="dots">${[0,1,2,3].map(i=>`<i class="
   if(ob.st===0)h=`<div class="hi"><div class="stage" aria-hidden="true"><div class="halo"></div><span class="food">🥑</span><span class="food">🍓</span><span class="food">🥨</span><span class="food">🍝</span><span class="food">🥕</span><div class="mf"><svg viewBox="0 0 100 100">${mampfiSVG("happy")}</svg></div><div class="bub">${esc(obWave())}</div></div><h1>${esc(obHi()[0])}</h1><p class="sub">${esc(obHi()[1])} Ich zähle mit, du genießt. In 30 Sekunden sind wir startklar.</p><div class="feat"><span>📸 Foto</span><span>🎙️ Sprache</span><span>🔎 Barcode</span><span>💬 Coach</span></div></div>${gift}<div class="grow"></div><button class="btn t go" data-ob="next">Los geht's</button>${window.__mampfNative?'<button class="btn obsec" data-ob="login">Ich habe schon ein Konto</button>':""}`;
   else{const G=OB_GOALS.map(([v,e,l,d,m])=>`<button class="gcard${ob.goal===v?" on":""}" data-obg="${v}" style="--gc:${OB_GC[v]}"><span class="ge">${e}</span><span class="gt"><b>${l}</b><small>${d}</small></span><span class="gx"><span><i>Mampfi:</i> „${m}“</span></span></button>`).join("");
     h=`<div class="obbar"><i id="obProg"></i></div><button class="obback" data-ob="back" aria-label="Zurück">‹</button>
-    <section class="obs in" id="obS1"><span class="kick">1 · Dein Ziel</span><h1>Was willst du erreichen?</h1><p>Tipp an, was zu dir passt. Das Tempo stellst du später genau ein.</p><div class="glist">${G}</div></section>
+    <section class="obs" id="obS1"><span class="kick">1 · Dein Ziel</span><h1>Was willst du erreichen?</h1><p>Tipp an, was zu dir passt. Das Tempo stellst du später genau ein.</p><div class="glist">${G}</div></section>
     <section class="obs" id="obS2"><span class="kick">2 · Über dich</span><h1>Ein paar Eckdaten</h1><p>Damit rechne ich dein persönliches Ziel aus. Bleibt nur bei dir.</p>
       <div class="seg obseg"><button data-obs="w" class="${ob.sex==="w"?"on":""}">Frau</button><button data-obs="m" class="${ob.sex==="m"?"on":""}">Mann</button></div>
       <div class="obnums"><label><span>Alter</span><input type="number" id="obAge" inputmode="numeric" placeholder="30" value="${ob.age}"></label><label><span>Größe</span><input type="number" id="obH" inputmode="numeric" placeholder="175" value="${ob.h}"><em>cm</em></label><label><span>Gewicht</span><input type="number" id="obW" step="0.1" inputmode="decimal" placeholder="75" value="${ob.w}"><em>kg</em></label></div>
-      <div class="oblbl">Wie aktiv ist dein Alltag?</div><div class="acts">${[[1.2,"🛋️","Kaum Bewegung","Büro, wenig Sport"],[1.375,"🚶","Leicht aktiv","1–3× Sport pro Woche"],[1.55,"🏃","Aktiv","3–5× Sport pro Woche"],[1.725,"🔥","Sehr aktiv","6–7× Sport pro Woche"]].map(([v,e,l,d])=>`<button data-oba="${v}" class="${ob.act===v?"on":""}"><span>${e}</span><b>${l}</b><small>${d}</small></button>`).join("")}</div></section>
+      <div class="oblbl">Wie aktiv ist dein Alltag?</div><div class="acts">${[[1.2,"🛋️","Kaum Bewegung","Büro, wenig Sport"],[1.375,"🚶","Leicht aktiv","1–3× Sport pro Woche"],[1.55,"🏃","Aktiv","3–5× Sport pro Woche"],[1.725,"🔥","Sehr aktiv","6–7× Sport pro Woche"]].map(([v,e,l,d])=>`<button data-oba="${v}" class="${ob.act===v?"on":""}"><span>${e}</span><b>${l}</b><small>${d}</small></button>`).join("")}</div><div class="grow"></div><button class="btn obnext" data-ob="pg" data-to="obS3" id="obN2">Weiter</button><p class="note obmiss" id="obMiss2"></p></section>
     <section class="obs" id="obS3"><span class="kick">3 · Dein Plan</span><h1>Dein Tagesziel</h1><div class="obres" id="obRes"></div>
-      <label class="consent card"><input type="checkbox" id="obConsent" ${ob.consent?"checked":""}><span>Ich bin mindestens 16 Jahre alt und willige ein, dass Mampf meine Gesundheitsdaten (Körperdaten, Essen, Sport) verarbeitet, um meine Ziele zu berechnen und mein Tagebuch zu führen. Widerruf jederzeit unter Profil, Konto.</span></label></section>
+      <label class="consent card"><input type="checkbox" id="obConsent" ${ob.consent?"checked":""}><span>Ich bin mindestens 16 Jahre alt und willige ein, dass Mampf meine Gesundheitsdaten (Körperdaten, Essen, Sport) verarbeitet, um meine Ziele zu berechnen und mein Tagebuch zu führen. Widerruf jederzeit unter Profil, Konto.</span></label><div class="grow"></div><button class="btn obnext" data-ob="pg" data-to="${NATIVE?"obS4":"obS5"}" id="obN3">Weiter</button><p class="note obmiss" id="obMiss3"></p></section>
     ${NATIVE?`<section class="obs" id="obS4"><span class="kick">4 · Dein Konto</span><h1>Sichere deinen Fortschritt</h1><p>Mit deinem kostenlosen Mampf-Konto ist alles automatisch gesichert und auf jedem Handy da.</p><div id="obAcc"></div></section>`:""}
     <section class="obs" id="obS5"><span class="kick">${NATIVE?5:4} · Los geht's</span><h1>So einfach trägst du ein</h1>
       <div class="hows"><div><span>🔎</span><b>Suchen</b><small>100.000 Lebensmittel, mit Gramm-Rad</small></div><div><span>📸</span><b>Foto oder Sprache</b><small>„Zwei Brötchen mit Käse“ reicht</small></div><div><span>🔁</span><b>Wie gestern</b><small>Dein Frühstück mit einem Tipp</small></div></div>
       ${refFrom?gift:`<div class="gift">✨ Teste alles 7 Tage gratis mit Pro: Foto-Erkennung, Coach ohne Limit, Prognose und Essensplan.${STORE()?"":" Ohne Zahlungsdaten, endet von selbst."}</div>`}
-      <div class="obend">${refFrom?'<button class="btn t" data-ob="done">30 Tage Pro starten</button>':'<button class="btn t" data-ob="trial">7 Tage Pro gratis testen</button><button class="skip" data-ob="done">Erstmal mit Basic starten</button>'}<p class="note obmiss" id="obMiss"></p></div></section>`}
-  $("onbIn").innerHTML=h;$("onbIn").classList.toggle("one",ob.st>0);if(ob.st>0){obUpd();obReveal()}}
+      <div class="grow"></div><div class="obend">${refFrom?'<button class="btn t" data-ob="done">30 Tage Pro starten</button>':'<button class="btn t" data-ob="trial">7 Tage Pro gratis testen</button><button class="skip" data-ob="done">Erstmal mit Basic starten</button>'}<p class="note obmiss" id="obMiss"></p></div></section>`}
+  $("onbIn").innerHTML=h;$("onbIn").classList.toggle("one",ob.st>0);if(ob.st>0){obUpd();obGo(ob.pg||"obS1",1)}}
 const OB_GOALS=[[-550,"🔥","Abnehmen","0,5 kg pro Woche","Wir schaffen das. Ohne Hungern, versprochen."],[-330,"🌿","Langsam abnehmen","0,3 kg pro Woche","Gemütlich und dauerhaft. Mein Lieblingstempo."],[0,"⚖️","Gewicht halten","bewusster essen","Genießen und im Gleichgewicht bleiben."],[330,"💪","Zunehmen / Muskelaufbau","0,3 kg pro Woche, mit genug Eiweiß","Mehr Power! Ich achte aufs Eiweiß."]];
 const OB_GC={"-550":"#ff5a3c","-330":"#12a58a","0":"#2e7cf6","330":"#8b5cf6"};
 function obAccUpd(){const b=$("obAcc");if(!b)return;b.innerHTML=acc?`<div class="obok"><span>✓</span><div><b>Konto ist bereit</b><small>${esc(acc.email||"Angemeldet")} · Daten werden gesichert</small></div></div>`:`<div class="obacc">${NATIVE&&NATIVE.platform!=="android"?'<button class="btn apple" data-ob="acc"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2-1.1 2.8-2.3.9-1.3 1.2-2.5 1.3-2.6-.1 0-2.5-.9-2.5-3.6zM14.1 5.6c.6-.8 1.1-1.8 1-2.9-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2-.5 2.7-1.3z"/></svg>Mit Apple fortfahren</button>':""}<button class="btn mail" data-ob="acc">✉️ Mit E-Mail registrieren</button><button class="skip" data-ob="noacc">Später, erst ohne Konto weiter</button></div>`}
 function obUpd(){obAccUpd();const c=obGoalCalc(),r=$("obRes");if(!r)return;const young=+ob.age>0&&+ob.age<16;
   r.innerHTML=young?'<span class="note">Mampf ist ab 16 Jahren. Bitte frag eine erwachsene Person oder deine Ärztin.</span>':c?`<div class="kc"><b>${c.k.toLocaleString("de-DE")}</b><span>kcal pro Tag</span></div><div class="kx"><div><b>${autoWaterFor(c.w,ob.act).toLocaleString("de-DE")} l</b><small>Wasser</small></div><div><b>${OB_GOALS.find(g=>g[0]===ob.goal)[2]}</b><small>Ziel</small></div></div>`:'<div class="kc empty"><b>?</b><span>Trag oben Alter, Größe und Gewicht ein.</span></div>';
+  const n2=$("obN2"),n3=$("obN3");if(n2)n2.classList.toggle("dim",!c);if(n3)n3.classList.toggle("dim",!ob.consent);if(c&&$("obMiss2"))$("obMiss2").textContent="";if(ob.consent&&$("obMiss3"))$("obMiss3").textContent="";
   const ok=!!(c&&ob.consent);$("onbIn").querySelectorAll('[data-ob="done"],[data-ob="trial"]').forEach(b=>b.classList.toggle("dim",!ok));
   const m=$("obMiss");if(m)m.textContent=ok?"":!c?"Noch offen: deine Eckdaten bei Schritt 2.":"Noch offen: die Einwilligung bei Schritt 3."}
 function obReveal(){const root=$("onb");if(!("IntersectionObserver" in window)){root.querySelectorAll(".obs").forEach(x=>x.classList.add("in"));return}
   const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}}),{root,threshold:.12});root.querySelectorAll(".obs:not(.in)").forEach(x=>io.observe(x))}
-function obGo(id){const el=$(id);if(!el)return;el.classList.add("in");const root=$("onb");root.scrollTo({top:el.offsetTop-12,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}
-$("onb").addEventListener("scroll",()=>{const r=$("onb"),p=$("obProg");if(p)p.style.width=Math.min(100,r.scrollTop/Math.max(1,r.scrollHeight-r.clientHeight)*100)+"%"},{passive:true});
+function obGo(id,noAnim){const el=$(id);if(!el)return;const all=[...$("onbIn").querySelectorAll(".obs")],cur=all.findIndex(x=>x.classList.contains("cur")),to=all.indexOf(el);
+  all.forEach(x=>x.classList.remove("cur","back"));el.classList.add("cur");if(!noAnim&&to<cur)el.classList.add("back");if(noAnim)el.classList.add("still");else el.classList.remove("still");ob.pg=id;$("onb").scrollTop=0;
+  const p=$("obProg");if(p)p.style.width=((to+1)/all.length*100)+"%";const k=el.querySelector("input:not([type=checkbox])");if(id==="obS2"&&k&&!k.value&&!noAnim)setTimeout(()=>k.focus({preventScroll:true}),450)}
+function obPrev(){const all=[...$("onbIn").querySelectorAll(".obs")],i=all.findIndex(x=>x.classList.contains("cur"));if(i>0)obGo(all[i-1].id);else{ob.st=0;ob.pg=null;obRender();$("onb").scrollTop=0}}
+
 function autoWaterFor(w,act){const bonus={1.2:0,1.375:0.3,1.55:0.5,1.725:0.8}[act]||0;return Math.round(Math.min(4.5,Math.max(1.5,w*0.035+bonus))*10)/10}
 function obOpen(){ob={st:0,goal:[-550,-330,0,330].includes(+prof.goal)?+prof.goal:-550,sex:prof.sex||"w",age:prof.onb?prof.age:"",h:prof.onb?prof.h:"",w:prof.onb?prof.w:"",act:+prof.act||1.375,consent:!!prof.consent};let dr=null;try{dr=JSON.parse(localStorage.getItem("mampf_obdraft")||"null")}catch(_){}
-  $("onb").classList.remove("hide");if(dr&&dr.goal!=null){ob={...ob,...dr,st:1};obRender();$("onb").querySelectorAll(".obs").forEach(x=>x.classList.add("in"));setTimeout(()=>obGo(acc?"obS5":"obS4"),300)}else obRender()}
+  $("onb").classList.remove("hide");if(dr&&dr.goal!=null){ob={...ob,...dr,st:1,pg:acc?"obS5":"obS4"};obRender()}else obRender()}
 $("onb").addEventListener("input",e=>{const id=e.target.id;if(!id)return;if(id==="obAge")ob.age=e.target.value;if(id==="obH")ob.h=e.target.value;if(id==="obW")ob.w=e.target.value;
   if(id==="obConsent")ob.consent=e.target.checked;
   obUpd()});
 
-$("onb").addEventListener("click",async e=>{const g=e.target.closest("[data-obg]");if(g){const first=!$("obS2").classList.contains("in");ob.goal=+g.dataset.obg;$("onb").querySelectorAll("[data-obg]").forEach(x=>x.classList.toggle("on",x===g));obUpd();if(first)setTimeout(()=>obGo("obS2"),520);return}
+$("onb").addEventListener("click",async e=>{const g=e.target.closest("[data-obg]");if(g){const first=!$("obS2").classList.contains("in");ob.goal=+g.dataset.obg;$("onb").querySelectorAll("[data-obg]").forEach(x=>x.classList.toggle("on",x===g));obUpd();setTimeout(()=>{if(ob.pg==="obS1")obGo("obS2")},520);return}
   const sx=e.target.closest("[data-obs]");if(sx){ob.sex=sx.dataset.obs;$("onb").querySelectorAll("[data-obs]").forEach(x=>x.classList.toggle("on",x===sx));obUpd();return}
-  const ac=e.target.closest("[data-oba]");if(ac){ob.act=+ac.dataset.oba;$("onb").querySelectorAll("[data-oba]").forEach(x=>x.classList.toggle("on",x===ac));obUpd();if(obGoalCalc())setTimeout(()=>obGo("obS3"),350);return}
+  const ac=e.target.closest("[data-oba]");if(ac){ob.act=+ac.dataset.oba;$("onb").querySelectorAll("[data-oba]").forEach(x=>x.classList.toggle("on",x===ac));obUpd();return}
   const b=e.target.closest("[data-ob]");if(!b)return;const a=b.dataset.ob;
   if(a==="login"){if(window.__mampfNative)window.__mampfNative.send({t:"account"});return}
   if(a==="acc"){try{localStorage.setItem("mampf_obdraft",JSON.stringify(ob))}catch(_){}if(NATIVE)NATIVE.send({t:"account"});return}
-  if(a==="noacc"){obGo("obS5");return}if(a==="next"){ob.st=1;obRender();$("onb").scrollTop=0;return}if(a==="back"){ob.st=0;obRender();$("onb").scrollTop=0;return}
+  if(a==="noacc"){obGo("obS5");return}if(a==="next"){ob.st=1;ob.pg="obS1";obRender();$("onb").scrollTop=0;return}if(a==="back"){obPrev();return}if(a==="pg"){if(b.classList.contains("dim")){if(b.id==="obN2")$("obMiss2").textContent="Bitte Alter (ab 16), Größe und Gewicht eintragen.";else $("obMiss3").textContent="Bitte bestätige die Einwilligung, damit Mampf rechnen darf.";return}obGo(b.dataset.to);return}
   const c=obGoalCalc();if(!c){obGo("obS2");$("obAge").focus({preventScroll:true});return}if(!ob.consent){obGo("obS3");return}
   const storeTrial=a==="trial"&&STORE()&&!refFrom;if(c)Object.assign(prof,{sex:ob.sex,age:c.a,h:c.h,w:c.w,act:ob.act,goal:ob.goal,kcal:c.k});
   prof.onb=1;if(ob.consent&&!prof.consent)prof.consent=Date.now();try{localStorage.removeItem("mampf_obdraft")}catch(_){}
