@@ -1033,7 +1033,8 @@ renderAcc();
 if(NATIVE)NATIVE.send({t:"ready"});
 $("scanBtn").onclick=()=>{if(NATIVE)NATIVE.send({t:"scan"})};
 async function offLookup(code){try{
-  const r=await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,product_name_de,brands,nutriments,serving_quantity`);if(!r.ok)return null;
+  const ac=typeof AbortController!=="undefined"?new AbortController():null,tm=ac&&setTimeout(()=>ac.abort(),7000);
+  const r=await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,product_name_de,brands,nutriments,serving_quantity`,ac?{signal:ac.signal}:{});if(tm)clearTimeout(tm);if(!r.ok)return null;
   const d=await r.json();if(d.status!==1||!d.product)return null;const p=d.product,n=p.nutriments||{};
   let k=n["energy-kcal_100g"];if(k==null&&n.energy_100g!=null)k=n.energy_100g/4.184;const name=(p.product_name_de||p.product_name||"").trim();if(k==null||!name)return null;
   const sq=parseFloat(p.serving_quantity),ok=sq>0&&sq<2000;
