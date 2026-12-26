@@ -7,6 +7,7 @@ import { sharedShim } from './sharedShim';
 const AI_URL = process.env.EXPO_PUBLIC_SUPABASE_URL || '';
 const AI_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || '';
 // Ohne RevenueCat-Schlüssel (Testversion) bleibt der Pro-Testschalter der Web-Oberfläche aktiv.
+const APPLE = process.env.EXPO_PUBLIC_NO_APPLE !== '1';
 const STORE = !!(Platform.OS === 'ios' ? process.env.EXPO_PUBLIC_RC_IOS_KEY : process.env.EXPO_PUBLIC_RC_ANDROID_KEY);
 
 export type BridgeAuth = { token: string; uid: string } | null;
@@ -20,7 +21,7 @@ export function bridgeScript(saved: Record<string, string>, platform: string, au
   P.setItem=function(k,v){set.call(this,k,v);if(this===localStorage&&String(k).indexOf("mampf:")===0)post({t:"ls",op:"set",k:String(k),v:String(v)})};
   P.removeItem=function(k){rem.call(this,k);if(this===localStorage&&String(k).indexOf("mampf:")===0)post({t:"ls",op:"remove",k:String(k)})};
   P.clear=function(){clr.call(this);if(this===localStorage)post({t:"ls",op:"clear"})};
-  window.__mampfNative={platform:${JSON.stringify(platform)},store:${STORE},send:post};
+  window.__mampfNative={platform:${JSON.stringify(platform)},store:${STORE},apple:${APPLE},send:post};
   var downloads={save:function(o){post({t:"save",name:String(o&&o.filename||"mampf.json"),data:String(o&&o.data||"")});return Promise.resolve()}};
   window.claude={use:async function(n){return n==="downloads"?downloads:null}};
 })();${AI_URL && AI_KEY ? aiShim(AI_URL, AI_KEY) : ''}${AI_URL && AI_KEY && auth ? sharedShim(AI_URL, AI_KEY, auth.token, auth.uid) : ''}true;`;

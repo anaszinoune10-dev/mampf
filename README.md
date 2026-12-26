@@ -35,3 +35,7 @@ Einladen per Teilen-Menü mit 6-stelligem Code. Pro-Belohnungen für Einladungen
 3. Auth: E-Mail-OTP aktivieren (E-Mail-Vorlage mit `{{ .Token }}`), Apple-Anbieter mit Bundle-ID `de.mampfapp.mampf`.
 4. RevenueCat: App anlegen, Entitlement `pro`, Offering `default`.
 5. GitHub-Variablen `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `RC_IOS_KEY` und Secrets (siehe Workflow) eintragen.
+
+## Aufs iPhone ohne TestFlight (kostenlose Apple-ID)
+
+`./scripts/iphone-ohne-testflight.sh` baut eine Variante ohne „Mit Apple anmelden“ (Bundle-ID `de.mampfapp.mampf.test`) und installiert sie per Kabel. Mit der kostenlosen Apple-ID läuft die App 7 Tage, danach das Skript erneut starten.

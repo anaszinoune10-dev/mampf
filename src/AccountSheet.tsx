@@ -21,7 +21,7 @@ export function AccountSheet({ visible, session, onClose }: Props) {
       setCode('');
       setStep('email');
     }
-    if (Platform.OS === 'ios') AppleAuthentication.isAvailableAsync().then(setApple).catch(() => setApple(false));
+    if (Platform.OS === 'ios' && process.env.EXPO_PUBLIC_NO_APPLE !== '1') AppleAuthentication.isAvailableAsync().then(setApple).catch(() => setApple(false));
   }, [visible]);
 
   const run = async (fn: () => Promise<void>) => {
