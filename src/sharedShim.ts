@@ -8,7 +8,7 @@ export function sharedShim(url: string, anon: string, token: string, uid: string
   function h(extra){return Object.assign({apikey:ANON,Authorization:"Bearer "+TOKEN,"Content-Type":"application/json"},extra||{})}
   async function req(path,opt){var r=await fetch(BASE+path,Object.assign({headers:h(opt&&opt.headers)},opt||{},{headers:h(opt&&opt.headers)}));if(!r.ok)throw new Error("db "+r.status);var t=await r.text();return t?JSON.parse(t):null}
   function snap(row,id){return {id:id,exists:!!row,data:function(){return row?JSON.parse(JSON.stringify(row.data)):undefined}}}
-  function myName(){try{var p=JSON.parse(localStorage.getItem("mampf:profile")||"{}");return String(p.n||"").slice(0,30)}catch(e){return ""}}
+  function myName(){try{var p=JSON.parse(localStorage.getItem("mampf:profile")||"{}");return String(p.name||p.n||"").slice(0,30)}catch(e){return ""}}
   function doc(coll,id){return {id:id,
     get:async function(){var rows=await req("?select=data&coll=eq."+coll+"&id=eq."+encodeURIComponent(id));return snap(rows&&rows[0],id)},
     set:async function(v){var data=JSON.parse(JSON.stringify(v));if(coll==="progress"&&id===UID)data.name=myName();
@@ -20,7 +20,7 @@ export function sharedShim(url: string, anon: string, token: string, uid: string
       return {docs:(rows||[]).map(function(r){return snap(r,r.id)})}}}}}}
   var db={collection:collection};
   var user={id:async function(){return UID},profiles:async function(ids){var out={};if(!ids||!ids.length)return out;
-    var rows=await req("?select=id,data&coll=eq.progress&id=in.("+ids.map(encodeURIComponent).join(",")+")");(rows||[]).forEach(function(r){if(r.data&&r.data.name)out[r.id]=r.data.name});return out}};
+    var rows=await req("?select=id,data&coll=eq.progress&id=in.("+ids.map(encodeURIComponent).join(",")+")");(rows||[]).forEach(function(r){if(r.data&&r.data.name)out[r.id]={name:r.data.name}});return out}};
   window.__mampfShared={db:db,user:user,uid:UID};
 })();`;
 }
