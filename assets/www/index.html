@@ -838,7 +838,7 @@ function renderTop(){
   const today=key(new Date()),k=key(day);
   $("dLbl").textContent=k===today?"Heute":k===key(addDays(new Date(),-1))?"Gestern":day.toLocaleDateString("de-DE",{weekday:"short",day:"numeric",month:"long"});
   $("sFlex").classList.toggle("hide",!(PRO()&&prof.flex));$("sFlex").textContent=`Wochenkonto ${carry>=0?"+":"−"}${Math.abs(r0(carry))}`;
-  $("proBtn").textContent=prof.pro?"Pro aktiv":trialDays()?`Pro-Test: noch ${trialDays()} T.`:"Pro holen";$("proBtn").classList.toggle("pro",PRO());
+  $("proBtn").textContent=STORE()?(storePro&&storePro.active?"Pro aktiv":trialDays()?`Pro-Test: noch ${trialDays()} T.`:"Pro holen"):prof.pro?"Pro aktiv":trialDays()?`Pro-Test: noch ${trialDays()} T.`:"Pro holen";$("proBtn").classList.toggle("pro",PRO());
   document.body.classList.toggle("nonum",!!prof.nonum);
   if(prof.nonum){const r=t.k/g.k;$("left").textContent=r<0.05?"Leer":r<0.35?"Ein Viertel":r<0.6?"Halb voll":r<0.9?"Fast voll":r<=1.05?"Voll":"Übervoll";$("leftLbl").textContent="dein Teller"}
   renderBuddy();renderPlan();
