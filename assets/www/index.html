@@ -318,6 +318,63 @@ input[type=text]:focus,input[type=number]:focus,input[type=search]:focus,select:
 :root{--p:#ff5a3c;--kh:#12a58a;--f:#8b5cf6}
 .top::before{width:340px;height:340px;top:-170px;left:auto;right:-140px;background:radial-gradient(circle,rgba(255,255,255,.38),rgba(255,255,255,0) 70%)}
 input[type=checkbox],input[type=radio]{accent-color:var(--yolk-ink)}
+:root,:root[data-theme],:root[data-theme=dark]{color-scheme:light}
+/* Einrichtung auf einer Seite */
+.onbin.one{gap:0;padding-top:calc(10px + env(safe-area-inset-top))}
+.obbar{position:sticky;top:calc(-10px - env(safe-area-inset-top));z-index:3;height:5px;margin:0 -22px 0;background:rgba(27,23,18,.1)}
+.obbar i{display:block;height:100%;width:0;background:var(--yolk-ink);border-radius:0 9px 9px 0;transition:width .15s}
+.obback{align-self:flex-start;border:0;background:rgba(255,255,255,.55);width:40px;height:40px;border-radius:50%;font-size:26px;line-height:1;margin:14px 0 4px;color:var(--yolk-ink);cursor:pointer}
+.obs{padding:22px 0 30px;opacity:0;transform:translateY(40px) scale(.98);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.9,.3,1)}
+.obs.in{opacity:1;transform:none}
+.obs h1{margin:6px 0 8px!important}
+.obs>p{margin-bottom:16px!important;opacity:.8}
+.kick{display:inline-block;font:800 12px var(--font);letter-spacing:.09em;text-transform:uppercase;background:var(--yolk-ink);color:#ffd23f;padding:5px 10px;border-radius:99px}
+.glist{display:flex;flex-direction:column;gap:12px}
+.gcard{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:14px;text-align:left;border:2px solid transparent;background:#fff;border-radius:24px;padding:14px 16px;cursor:pointer;color:var(--ink);box-shadow:0 8px 22px -12px rgba(120,70,0,.5);transition:transform .25s,border-color .25s,box-shadow .25s,background .35s;position:relative;overflow:hidden}
+.gcard::before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,color-mix(in srgb,var(--gc) 16%,#fff),#fff 70%);opacity:0;transition:opacity .35s}
+.gcard>*{position:relative}
+.gcard .ge{width:54px;height:54px;border-radius:18px;display:grid;place-content:center;font-size:28px;background:color-mix(in srgb,var(--gc) 14%,#fff);transition:transform .45s cubic-bezier(.2,1.6,.4,1)}
+.gcard .gt b{display:block;font:800 18px var(--disp);letter-spacing:-.02em}
+.gcard .gt small{display:block;color:var(--mute);font-size:14px;margin-top:1px}
+.gcard .gx{grid-column:1/-1;display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.2,.9,.3,1)}
+.gcard .gx>span{overflow:hidden;font-weight:600;font-size:15px;line-height:1.4}
+.gcard .gx i{font-style:normal;color:var(--gc);font-weight:800}
+.gcard.on{border-color:var(--gc);transform:scale(1.02);box-shadow:0 16px 32px -14px color-mix(in srgb,var(--gc) 70%,transparent)}
+.gcard.on::before{opacity:1}
+.gcard.on .ge{transform:scale(1.15) rotate(-8deg);background:var(--gc)}
+.gcard.on .gx{grid-template-rows:1fr}
+.gcard.on .gx>span{padding-top:12px;margin-top:12px;border-top:1px dashed color-mix(in srgb,var(--gc) 40%,transparent)}
+.gcard.on::after{content:"✓";position:absolute;right:14px;top:14px;width:26px;height:26px;border-radius:50%;background:var(--gc);color:#fff;font-weight:800;font-size:14px;display:grid;place-content:center}
+.obseg{background:rgba(255,255,255,.55)!important;margin-bottom:12px}
+.obseg button{min-height:48px!important;font-size:16px!important}
+.obnums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.obnums label{position:relative;background:#fff;border-radius:20px;padding:10px 12px 8px;box-shadow:0 8px 22px -14px rgba(120,70,0,.55);gap:0}
+.obnums label span{font-size:12px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.obnums input{border:0!important;background:none!important;box-shadow:none!important;padding:2px 0!important;min-height:0!important;font:800 26px var(--disp)!important;letter-spacing:-.03em;width:100%}
+.obnums em{position:absolute;right:12px;bottom:12px;font-style:normal;font-weight:700;color:var(--mute);font-size:13px}
+.obnums label:focus-within{box-shadow:0 0 0 3px var(--yolk-ink)}
+.oblbl{font-weight:800;margin:20px 0 10px}
+.acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.acts button{border:2px solid transparent;background:#fff;border-radius:20px;padding:12px;text-align:left;display:grid;gap:2px;box-shadow:0 8px 22px -14px rgba(120,70,0,.55);color:var(--ink);cursor:pointer;transition:transform .2s,border-color .2s}
+.acts button span{font-size:24px}
+.acts button b{font:800 15px var(--disp)}
+.acts button small{color:var(--mute);font-size:12.5px;line-height:1.3}
+.acts button.on{border-color:var(--yolk-ink);transform:scale(1.03)}
+.obres{background:var(--yolk-ink);color:#fff;border-radius:26px;padding:20px;margin-bottom:14px;box-shadow:0 18px 34px -16px rgba(27,23,18,.8)}
+.obres .kc b{display:block;font:800 56px/1 var(--disp);letter-spacing:-.05em;color:#ffd23f}
+.obres .kc span{font-weight:700;opacity:.8}
+.obres .kc.empty b{color:rgba(255,255,255,.35)}
+.obres .kx{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.obres .kx div{background:rgba(255,255,255,.1);border-radius:16px;padding:10px 12px}
+.obres .kx b{display:block;font:800 17px var(--disp)}.obres .kx small{opacity:.7;font-size:12.5px}
+.obres .note{color:#fff;opacity:.85}
+.hows{display:grid;gap:10px;margin-bottom:14px}
+.hows div{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:12px;align-items:center;background:#fff;border-radius:20px;padding:12px 14px;box-shadow:0 8px 22px -14px rgba(120,70,0,.55)}
+.hows span{grid-row:span 2;width:44px;height:44px;border-radius:14px;background:#fff3c4;display:grid;place-content:center;font-size:22px}
+.hows b{font:800 16px var(--disp)}.hows small{color:var(--mute);font-size:13.5px}
+.obend{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.obend .btn.dim{opacity:.55}
+.obmiss{text-align:center;color:var(--yolk-ink)!important;font-weight:700;min-height:1em}
 @media(max-height:700px){.hi .stage{height:220px}.hi .mf svg{width:150px;height:150px}}
 </style>
 </head>
@@ -1408,36 +1465,48 @@ function obWave(){const h=new Date().getHours();return h>=5&&h<11?"Moin! ☀️"
 function obHi(){if(!obHi.v){const h=new Date().getHours(),k=h>=5&&h<11?"morgen":h>=11&&h<17?"mittag":h>=17&&h<23?"abend":"nacht",l=OB_HI[k];obHi.v=l[Math.floor(Math.random()*l.length)]}return obHi.v}
 function obRender(){const dots=`<div class="dots">${[0,1,2,3].map(i=>`<i class="${i===ob.st?"on":""}"></i>`).join("")}</div>`,gift=refFrom?'<div class="gift">🎁 Du wurdest eingeladen: Du bekommst 30 Tage Pro gratis.</div>':"";let h="";
   if(ob.st===0)h=`${dots}<div class="hi"><div class="stage" aria-hidden="true"><div class="halo"></div><span class="food">🥑</span><span class="food">🍓</span><span class="food">🥨</span><span class="food">🍝</span><span class="food">🥕</span><div class="mf"><svg viewBox="0 0 100 100">${mampfiSVG("happy")}</svg></div><div class="bub">${esc(obWave())}</div></div><h1>${esc(obHi()[0])}</h1><p class="sub">${esc(obHi()[1])} Ich zähle mit, du genießt. In 30 Sekunden sind wir startklar.</p><div class="feat"><span>📸 Foto</span><span>🎙️ Sprache</span><span>🔎 Barcode</span><span>💬 Coach</span></div></div>${gift}<div class="grow"></div><button class="btn t go" data-ob="next">Los geht's</button>${window.__mampfNative?'<button class="lnk obl" data-ob="login">Ich habe schon ein Konto</button>':""}`;
-  else if(ob.st===1)h=`${dots}<h1>Was ist dein Ziel?</h1><div class="opt">${[[-550,"Abnehmen","0,5 kg pro Woche, später genau einstellbar"],[-330,"Langsam abnehmen","0,3 kg pro Woche"],[0,"Gewicht halten","bewusster essen"],[330,"Zunehmen / Muskelaufbau","0,3 kg pro Woche, mit genug Eiweiß"]].map(([v,l,d])=>`<button class="${ob.goal===v?"on":""}" data-obg="${v}">${l}<small>${d}</small></button>`).join("")}</div><div class="grow"></div><button class="btn t" data-ob="next">Weiter</button>`;
-  else if(ob.st===2){const c=obGoalCalc();h=`${dots}<h1>Ein paar Eckdaten</h1><p>Damit rechne ich dein persönliches Ziel aus. Bleibt nur bei dir.</p>
-    <div class="card"><div class="row2"><label>Ich bin<select id="obSex"><option value="w"${ob.sex==="w"?" selected":""}>Frau</option><option value="m"${ob.sex==="m"?" selected":""}>Mann</option></select></label><label>Alter<input type="number" id="obAge" inputmode="numeric" value="${ob.age}"></label></div>
-    <div class="row2"><label>Größe (cm)<input type="number" id="obH" inputmode="numeric" value="${ob.h}"></label><label>Gewicht (kg)<input type="number" id="obW" step="0.1" inputmode="decimal" value="${ob.w}"></label></div>
-    <label>Alltag<select id="obAct">${[[1.2,"Kaum Bewegung (Büro)"],[1.375,"Leicht aktiv (1–3× Sport)"],[1.55,"Aktiv (3–5× Sport)"],[1.725,"Sehr aktiv (6–7× Sport)"]].map(([v,l])=>`<option value="${v}"${ob.act===v?" selected":""}>${l}</option>`).join("")}</select></label></div>
-    <div class="card" id="obRes">${c?`<b style="font:800 26px Bricolage,sans-serif">${c.k.toLocaleString("de-DE")} kcal</b><span class="note"> pro Tag · Wasser ${autoWaterFor(c.w,ob.act).toLocaleString("de-DE")} l</span>`:'<span class="note">Trag Alter, Größe und Gewicht ein.</span>'}</div>
-    <label class="consent card"><input type="checkbox" id="obConsent" ${ob.consent?"checked":""}><span>Ich bin mindestens 16 Jahre alt und willige ein, dass Mampf meine Gesundheitsdaten (Körperdaten, Essen, Sport) verarbeitet, um meine Ziele zu berechnen und mein Tagebuch zu führen. Widerruf jederzeit unter Profil, Konto.</span></label>
-    <div class="grow"></div><button class="btn t" data-ob="next" ${c&&ob.consent?"":"disabled"}>Passt so</button>`}
-  else h=`${dots}<div class="mf"><svg viewBox="0 0 100 100" aria-hidden="true">${mampfiSVG("full")}</svg></div><h1>So einfach trägst du ein</h1>
-    <div class="opt"><button tabindex="-1">🔎 Suchen<small>100.000 Lebensmittel, mit Gramm-Rad</small></button><button tabindex="-1">📸 Foto oder 🎙️ Sprache<small>„Zwei Brötchen mit Käse“ reicht</small></button><button tabindex="-1">🔁 Wie gestern<small>Dein Frühstück mit einem Tipp</small></button></div>
-    ${refFrom?gift:`<div class="gift">✨ Teste alles 7 Tage gratis mit Pro: Foto-Erkennung, Coach ohne Limit, Prognose und Essensplan. Ohne Zahlungsdaten, endet von selbst.</div>`}
-    <div class="grow"></div>${refFrom?'<button class="btn t" data-ob="done">30 Tage Pro starten</button>':'<button class="btn t" data-ob="trial">7 Tage Pro gratis testen</button><button class="skip" data-ob="done">Erstmal mit Basic starten</button>'}`;
-  if(ob.st>0&&ob.st<3)h+='<button class="skip" data-ob="back">Zurück</button>';
-  $("onbIn").innerHTML=h}
+  else{const G=OB_GOALS.map(([v,e,l,d,m])=>`<button class="gcard${ob.goal===v?" on":""}" data-obg="${v}" style="--gc:${OB_GC[v]}"><span class="ge">${e}</span><span class="gt"><b>${l}</b><small>${d}</small></span><span class="gx"><span><i>Mampfi:</i> „${m}“</span></span></button>`).join("");
+    h=`<div class="obbar"><i id="obProg"></i></div><button class="obback" data-ob="back" aria-label="Zurück">‹</button>
+    <section class="obs in" id="obS1"><span class="kick">1 · Dein Ziel</span><h1>Was willst du erreichen?</h1><p>Tipp an, was zu dir passt. Das Tempo stellst du später genau ein.</p><div class="glist">${G}</div></section>
+    <section class="obs" id="obS2"><span class="kick">2 · Über dich</span><h1>Ein paar Eckdaten</h1><p>Damit rechne ich dein persönliches Ziel aus. Bleibt nur bei dir.</p>
+      <div class="seg obseg"><button data-obs="w" class="${ob.sex==="w"?"on":""}">Frau</button><button data-obs="m" class="${ob.sex==="m"?"on":""}">Mann</button></div>
+      <div class="obnums"><label><span>Alter</span><input type="number" id="obAge" inputmode="numeric" placeholder="30" value="${ob.age}"></label><label><span>Größe</span><input type="number" id="obH" inputmode="numeric" placeholder="175" value="${ob.h}"><em>cm</em></label><label><span>Gewicht</span><input type="number" id="obW" step="0.1" inputmode="decimal" placeholder="75" value="${ob.w}"><em>kg</em></label></div>
+      <div class="oblbl">Wie aktiv ist dein Alltag?</div><div class="acts">${[[1.2,"🛋️","Kaum Bewegung","Büro, wenig Sport"],[1.375,"🚶","Leicht aktiv","1–3× Sport pro Woche"],[1.55,"🏃","Aktiv","3–5× Sport pro Woche"],[1.725,"🔥","Sehr aktiv","6–7× Sport pro Woche"]].map(([v,e,l,d])=>`<button data-oba="${v}" class="${ob.act===v?"on":""}"><span>${e}</span><b>${l}</b><small>${d}</small></button>`).join("")}</div></section>
+    <section class="obs" id="obS3"><span class="kick">3 · Dein Plan</span><h1>Dein Tagesziel</h1><div class="obres" id="obRes"></div>
+      <label class="consent card"><input type="checkbox" id="obConsent" ${ob.consent?"checked":""}><span>Ich bin mindestens 16 Jahre alt und willige ein, dass Mampf meine Gesundheitsdaten (Körperdaten, Essen, Sport) verarbeitet, um meine Ziele zu berechnen und mein Tagebuch zu führen. Widerruf jederzeit unter Profil, Konto.</span></label></section>
+    <section class="obs" id="obS4"><span class="kick">4 · Los geht's</span><h1>So einfach trägst du ein</h1>
+      <div class="hows"><div><span>🔎</span><b>Suchen</b><small>100.000 Lebensmittel, mit Gramm-Rad</small></div><div><span>📸</span><b>Foto oder Sprache</b><small>„Zwei Brötchen mit Käse“ reicht</small></div><div><span>🔁</span><b>Wie gestern</b><small>Dein Frühstück mit einem Tipp</small></div></div>
+      ${refFrom?gift:`<div class="gift">✨ Teste alles 7 Tage gratis mit Pro: Foto-Erkennung, Coach ohne Limit, Prognose und Essensplan.${STORE()?"":" Ohne Zahlungsdaten, endet von selbst."}</div>`}
+      <div class="obend">${refFrom?'<button class="btn t" data-ob="done">30 Tage Pro starten</button>':'<button class="btn t" data-ob="trial">7 Tage Pro gratis testen</button><button class="skip" data-ob="done">Erstmal mit Basic starten</button>'}<p class="note obmiss" id="obMiss"></p></div></section>`}
+  $("onbIn").innerHTML=h;$("onbIn").classList.toggle("one",ob.st>0);if(ob.st>0){obUpd();obReveal()}}
+const OB_GOALS=[[-550,"🔥","Abnehmen","0,5 kg pro Woche","Wir schaffen das. Ohne Hungern, versprochen."],[-330,"🌿","Langsam abnehmen","0,3 kg pro Woche","Gemütlich und dauerhaft. Mein Lieblingstempo."],[0,"⚖️","Gewicht halten","bewusster essen","Genießen und im Gleichgewicht bleiben."],[330,"💪","Zunehmen / Muskelaufbau","0,3 kg pro Woche, mit genug Eiweiß","Mehr Power! Ich achte aufs Eiweiß."]];
+const OB_GC={"-550":"#ff5a3c","-330":"#12a58a","0":"#2e7cf6","330":"#8b5cf6"};
+function obUpd(){const c=obGoalCalc(),r=$("obRes");if(!r)return;const young=+ob.age>0&&+ob.age<16;
+  r.innerHTML=young?'<span class="note">Mampf ist ab 16 Jahren. Bitte frag eine erwachsene Person oder deine Ärztin.</span>':c?`<div class="kc"><b>${c.k.toLocaleString("de-DE")}</b><span>kcal pro Tag</span></div><div class="kx"><div><b>${autoWaterFor(c.w,ob.act).toLocaleString("de-DE")} l</b><small>Wasser</small></div><div><b>${OB_GOALS.find(g=>g[0]===ob.goal)[2]}</b><small>Ziel</small></div></div>`:'<div class="kc empty"><b>?</b><span>Trag oben Alter, Größe und Gewicht ein.</span></div>';
+  const ok=!!(c&&ob.consent);$("onbIn").querySelectorAll('[data-ob="done"],[data-ob="trial"]').forEach(b=>b.classList.toggle("dim",!ok));
+  const m=$("obMiss");if(m)m.textContent=ok?"":!c?"Noch offen: deine Eckdaten bei Schritt 2.":"Noch offen: die Einwilligung bei Schritt 3."}
+function obReveal(){const root=$("onb");if(!("IntersectionObserver" in window)){root.querySelectorAll(".obs").forEach(x=>x.classList.add("in"));return}
+  const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}}),{root,threshold:.12});root.querySelectorAll(".obs:not(.in)").forEach(x=>io.observe(x))}
+function obGo(id){const el=$(id);if(!el)return;el.classList.add("in");const root=$("onb");root.scrollTo({top:el.offsetTop-12,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}
+$("onb").addEventListener("scroll",()=>{const r=$("onb"),p=$("obProg");if(p)p.style.width=Math.min(100,r.scrollTop/Math.max(1,r.scrollHeight-r.clientHeight)*100)+"%"},{passive:true});
 function autoWaterFor(w,act){const bonus={1.2:0,1.375:0.3,1.55:0.5,1.725:0.8}[act]||0;return Math.round(Math.min(4.5,Math.max(1.5,w*0.035+bonus))*10)/10}
 function obOpen(){ob={st:0,goal:[-550,-330,0,330].includes(+prof.goal)?+prof.goal:-550,sex:prof.sex||"w",age:prof.onb?prof.age:"",h:prof.onb?prof.h:"",w:prof.onb?prof.w:"",act:+prof.act||1.375,consent:!!prof.consent};$("onb").classList.remove("hide");obRender()}
 $("onb").addEventListener("input",e=>{const id=e.target.id;if(!id)return;if(id==="obAge")ob.age=e.target.value;if(id==="obH")ob.h=e.target.value;if(id==="obW")ob.w=e.target.value;
   if(id==="obConsent")ob.consent=e.target.checked;
-  const c=obGoalCalc();$("obRes").innerHTML=(+ob.age>0&&+ob.age<16)?'<span class="note">Mampf ist ab 16 Jahren. Bitte frag eine erwachsene Person oder deine Ärztin.</span>':c?`<b style="font:800 26px Bricolage,sans-serif">${c.k.toLocaleString("de-DE")} kcal</b><span class="note"> pro Tag · Wasser ${autoWaterFor(c.w,ob.act).toLocaleString("de-DE")} l</span>`:'<span class="note">Trag Alter, Größe und Gewicht ein.</span>';
-  const b=$("onbIn").querySelector('[data-ob="next"]');if(b)b.disabled=!(c&&ob.consent)});
-$("onb").addEventListener("change",e=>{if(e.target.id==="obSex"){ob.sex=e.target.value;$("onb").dispatchEvent(new Event("input"))}if(e.target.id==="obAct"){ob.act=+e.target.value;obRender()}});
-$("onb").addEventListener("click",async e=>{const g=e.target.closest("[data-obg]");if(g){ob.goal=+g.dataset.obg;obRender();return}
+  obUpd()});
+
+$("onb").addEventListener("click",async e=>{const g=e.target.closest("[data-obg]");if(g){const first=!$("obS2").classList.contains("in");ob.goal=+g.dataset.obg;$("onb").querySelectorAll("[data-obg]").forEach(x=>x.classList.toggle("on",x===g));obUpd();if(first)setTimeout(()=>obGo("obS2"),520);return}
+  const sx=e.target.closest("[data-obs]");if(sx){ob.sex=sx.dataset.obs;$("onb").querySelectorAll("[data-obs]").forEach(x=>x.classList.toggle("on",x===sx));obUpd();return}
+  const ac=e.target.closest("[data-oba]");if(ac){ob.act=+ac.dataset.oba;$("onb").querySelectorAll("[data-oba]").forEach(x=>x.classList.toggle("on",x===ac));obUpd();if(obGoalCalc())setTimeout(()=>obGo("obS3"),350);return}
   const b=e.target.closest("[data-ob]");if(!b)return;const a=b.dataset.ob;
-  if(a==="login"){if(window.__mampfNative)window.__mampfNative.send({t:"account"});return}if(a==="next"){ob.st++;obRender();return}if(a==="back"){ob.st--;obRender();return}
-  const c=obGoalCalc();if(c)Object.assign(prof,{sex:ob.sex,age:c.a,h:c.h,w:c.w,act:ob.act,goal:ob.goal,kcal:c.k});
+  if(a==="login"){if(window.__mampfNative)window.__mampfNative.send({t:"account"});return}if(a==="next"){ob.st=1;obRender();$("onb").scrollTop=0;return}if(a==="back"){ob.st=0;obRender();$("onb").scrollTop=0;return}
+  const c=obGoalCalc();if(!c){obGo("obS2");$("obAge").focus({preventScroll:true});return}if(!ob.consent){obGo("obS3");return}
+  const storeTrial=a==="trial"&&STORE()&&!refFrom;if(c)Object.assign(prof,{sex:ob.sex,age:c.a,h:c.h,w:c.w,act:ob.act,goal:ob.goal,kcal:c.k});
   prof.onb=1;if(ob.consent&&!prof.consent)prof.consent=Date.now();
   if(refFrom&&refFrom!==myId&&!prof.trialUsed){prof.trial=Date.now()+30*864e5;prof.trialUsed=1;prof.refBy=refFrom;toast("30 Tage Pro sind aktiv. Viel Spaß!")}
-  else if(a==="trial"&&!prof.trialUsed){prof.trial=Date.now()+7*864e5;prof.trialUsed=1;toast("Pro ist für 7 Tage frei. Viel Spaß!")}
+  else if(a==="trial"&&!storeTrial&&!prof.trialUsed){prof.trial=Date.now()+7*864e5;prof.trialUsed=1;toast("Pro ist für 7 Tage frei. Viel Spaß!")}
   if(location.hash.startsWith("#ref-"))history.replaceState(null,"",location.pathname+location.search);
-  saveProf();$("onb").classList.add("hide");carry=await calcCarry();render();syncProgress()});
+  saveProf();$("onb").classList.add("hide");carry=await calcCarry();render();syncProgress();if(storeTrial){view("pro");window.__mampfNative.send({t:"buy",plan:"year"})}});
 // ---- referral: inviter gets 30 days per new friend ----
 async function checkRefs(){if(!gdb||!myId||window.__mampfNative)return;try{const q=await gdb.collection("progress").where("refBy","==",myId).get();const n=q.docs.length,nw=n-(prof.refN||0);
   if(nw>0){prof.trial=Math.max(Date.now(),prof.trial||0)+nw*30*864e5;prof.trialUsed=1;prof.refN=n;saveProf();renderTop();toast(nw===1?"Ein Freund ist dabei: +30 Tage Pro für dich!":`${nw} Freunde sind dabei: +${nw*30} Tage Pro für dich!`)}
