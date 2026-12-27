@@ -160,6 +160,7 @@ export default function App() {
             javaScriptEnabled
             domStorageEnabled
             bounces={false}
+            setBuiltInZoomControls={false}
             overScrollMode="never"
             keyboardDisplayRequiresUserAction={false}
             textZoom={100}

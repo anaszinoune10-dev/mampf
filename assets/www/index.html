@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Mampf – Kalorien zählen in Sekunden</title>
 <meta name="claude:search" content="Mampf ist eine Kalorienzähler-App im Browser mit KI-Coach, der Mahlzeiten auf Zuruf einträgt und Speisekarten bewertet: Mahlzeiten mit einem Tipp eintragen, Tagesziel für Kalorien und Makros (Eiweiß, Kohlenhydrate, Fett) im Blick behalten, Wasser in Litern mit persönlichem Tagesziel erfassen und Wochenstatistik sehen. Gelbes, freundliches App-Design mit großem Ring und der Figur Mampfi, die je nach Sättigung ihre Stimmung ändert. Mit Sport-Tracking, Spracheingabe, Tagesplaner, Kassenbon-Scan, Intervallfasten-Timer, Ernährungsformen wie Low Carb oder Keto und Freunde-Challenges. Ähnlich einem Ernährungstagebuch oder Food-Tracker, mit kostenlosem Basis-Abo und günstigem Pro-Abo.">
 <style>
@@ -331,7 +331,9 @@ input[type=checkbox],input[type=radio]{accent-color:var(--yolk-ink)}
 .glist{display:flex;flex-direction:column;gap:12px}
 #miniLeft{display:none;margin-left:auto;margin-right:8px;text-decoration:none!important;padding:8px 12px!important;font-size:14px!important;white-space:nowrap;background:rgba(255,255,255,.55)!important;color:var(--ink)!important;font-weight:700}
 body.slim #miniLeft{display:inline-flex}
-#proBtn{white-space:nowrap}body.slim .top .brand .logo{font-size:24px}
+#proBtn,#miniLeft{white-space:nowrap;flex-shrink:0;align-items:center;justify-content:center;line-height:1.1}#proBtn{display:inline-flex}
+.top .brand{min-width:0}.top .brand .logo svg{flex-shrink:0}@media(max-width:420px){body.slim .top .logo{font-size:0;gap:0}body.slim .top .logo svg{width:34px;height:34px}}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body.slim .top .datebar,body.slim .top .hero,body.slim .top .sum,body.slim .top .buddy{display:none!important}
 body.slim .top{padding-bottom:16px!important}
 .obrate{margin-top:14px;background:#fff;border-radius:24px;padding:16px 18px;animation:obIn .35s ease both}
@@ -875,7 +877,7 @@ function renderTop(){
   const today=key(new Date()),k=key(day);
   $("dLbl").textContent=k===today?"Heute":k===key(addDays(new Date(),-1))?"Gestern":day.toLocaleDateString("de-DE",{weekday:"short",day:"numeric",month:"long"});
   $("sFlex").classList.toggle("hide",!(PRO()&&prof.flex));$("sFlex").textContent=`Wochenkonto ${carry>=0?"+":"−"}${Math.abs(r0(carry))}`;
-  $("proBtn").textContent=STORE()?(storePro&&storePro.active?"Pro aktiv":trialDays()?`Pro-Test: noch ${trialDays()} T.`:"Pro holen"):prof.pro?"Pro aktiv":trialDays()?`Pro-Test: noch ${trialDays()} T.`:"Pro holen";$("proBtn").classList.toggle("pro",PRO());
+  $("proBtn").textContent=STORE()?(storePro&&storePro.active?"Pro aktiv":trialDays()?`Pro-Test · ${trialDays()} T.`:"Pro holen"):prof.pro?"Pro aktiv":trialDays()?`Pro-Test · ${trialDays()} T.`:"Pro holen";$("proBtn").classList.toggle("pro",PRO());
   document.body.classList.toggle("nonum",!!prof.nonum);
   if(prof.nonum){const r=t.k/g.k;$("left").textContent=r<0.05?"Leer":r<0.35?"Ein Viertel":r<0.6?"Halb voll":r<0.9?"Fast voll":r<=1.05?"Voll":"Übervoll";$("leftLbl").textContent="dein Teller"}
   renderBuddy();renderPlan();
@@ -1509,7 +1511,8 @@ $("chBox").addEventListener("click",async e=>{const b=e.target.closest("[data-nu
 
 // ---- tabs & events ----
 let lastMe="ich";
-function miniUpd(){const m=$("miniLeft");if(m)m.textContent=$("left").textContent+" "+($("leftLbl").textContent||"kcal übrig")}
+function miniUpd(){const m=$("miniLeft");if(!m)return;const l=$("leftLbl").textContent||"";m.style.visibility=/Teller/.test(l)?"hidden":"";m.textContent=$("left").textContent+" kcal"+(/drüber/.test(l)?" drüber":"")}
+document.addEventListener("gesturestart",e=>e.preventDefault());document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});
 function view(v){if(v==="me")v=lastMe;const me=["ich","stats","goals","pro","acct"].includes(v);if(me)lastMe=v;document.body.classList.toggle("slim",v!=="today");miniUpd();
   document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("hide",s.id!=="v-"+v));document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===(me?"me":v)));
   $("meNav").classList.toggle("hide",!me);document.querySelectorAll("#meNav button").forEach(b=>b.classList.toggle("on",b.dataset.me===v));
