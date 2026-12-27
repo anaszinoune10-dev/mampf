@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Linking, Platform, Share, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Linking, Platform, Share, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
@@ -11,7 +11,7 @@ import { Scanner } from './src/Scanner';
 import { shareFile } from './src/share';
 import { appleAiGenerate } from './modules/mampf-apple-ai';
 import { AccountSheet } from './src/AccountSheet';
-import { supabase } from './src/supabase';
+import { handleLoginUrl, supabase } from './src/supabase';
 import { startSync, stopSync } from './src/sync';
 import type { Session } from '@supabase/supabase-js';
 import { buy, initPurchases, linkUser, manageSubscription, restore, type ProState } from './src/purchases';
@@ -89,6 +89,22 @@ export default function App() {
       });
     const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => onSession(s));
     return () => sub.subscription.unsubscribe();
+  }, []);
+
+  // Anmelde-Link aus der E-Mail (mampf://login?code=…), auch wenn die App dadurch erst startet.
+  useEffect(() => {
+    let last = '';
+    const open = async (link?: string | null) => {
+      if (!link || link === last) return;
+      last = link;
+      const r = await handleLoginUrl(link).catch(() => ({ ok: false, text: 'Anmelden hat nicht geklappt. Bitte prüfe dein Internet und fordere einen neuen Link an.' }));
+      if (!r) return;
+      setAccOpen(!r.ok);
+      Alert.alert(r.ok ? 'Willkommen!' : 'Hoppla', r.text);
+    };
+    Linking.getInitialURL().then(open).catch(() => {});
+    const sub = Linking.addEventListener('url', (e) => open(e.url));
+    return () => sub.remove();
   }, []);
 
   // Pro-Abo

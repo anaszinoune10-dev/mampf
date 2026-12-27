@@ -2,7 +2,10 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import type { Session } from '@supabase/supabase-js';
-import { supabase } from './supabase';
+import { LOGIN_URL, supabase } from './supabase';
+
+// Bis ein eigener Mail-Dienst eingerichtet ist, enthält die E-Mail nur einen Link und keinen Code.
+const MAIL_CODE = process.env.EXPO_PUBLIC_MAIL_CODE === '1';
 
 type Props = { visible: boolean; session: Session | null; onClose: () => void };
 
@@ -40,10 +43,14 @@ export function AccountSheet({ visible, session, onClose }: Props) {
     run(async () => {
       const mail = email.trim().toLowerCase();
       if (!/^\S+@\S+\.\S+$/.test(mail)) throw new Error('Bitte gib eine gültige E-Mail-Adresse ein.');
-      const { error } = await supabase!.auth.signInWithOtp({ email: mail, options: { shouldCreateUser: true } });
+      const { error } = await supabase!.auth.signInWithOtp({ email: mail, options: { shouldCreateUser: true, emailRedirectTo: LOGIN_URL } });
       if (error) throw error;
       setStep('code');
-      setMsg(`Wir haben dir einen Code an ${mail} geschickt.`);
+      setMsg(
+        MAIL_CODE
+          ? `Wir haben dir einen Code an ${mail} geschickt.`
+          : `Wir haben dir einen Link an ${mail} geschickt. Öffne die E-Mail auf diesem Handy und tippe auf den Link. Schau auch im Spam-Ordner nach.`,
+      );
     });
 
   const verify = () =>
@@ -114,7 +121,7 @@ export function AccountSheet({ visible, session, onClose }: Props) {
           </View>
         ) : (
           <View>
-            <Text style={s.note}>Mit einem Konto sind deine Daten gesichert und auf jedem Handy da. Kein Passwort nötig: Du bekommst einen Code per E-Mail.</Text>
+            <Text style={s.note}>Mit einem Konto sind deine Daten gesichert und auf jedem Handy da. Kein Passwort nötig: Du bekommst {MAIL_CODE ? 'einen Code' : 'einen Anmelde-Link'} per E-Mail.</Text>
             {step === 'email' ? (
               <>
                 <TextInput
@@ -130,12 +137,12 @@ export function AccountSheet({ visible, session, onClose }: Props) {
                   onSubmitEditing={sendCode}
                 />
                 <Pressable style={s.btn} onPress={sendCode} disabled={busy}>
-                  <Text style={s.btnT}>Code per E-Mail senden</Text>
+                  <Text style={s.btnT}>{MAIL_CODE ? 'Code' : 'Link'} per E-Mail senden</Text>
                 </Pressable>
               </>
             ) : (
               <>
-                <TextInput
+                {MAIL_CODE && <TextInput
                   style={[s.input, s.code]}
                   placeholder="Code"
                   value={code}
@@ -144,10 +151,10 @@ export function AccountSheet({ visible, session, onClose }: Props) {
                   textContentType="oneTimeCode"
                   autoComplete="one-time-code"
                   onSubmitEditing={verify}
-                />
-                <Pressable style={s.btn} onPress={verify} disabled={busy || code.length < 6}>
+                />}
+                {MAIL_CODE && <Pressable style={s.btn} onPress={verify} disabled={busy || code.length < 6}>
                   <Text style={s.btnT}>Anmelden</Text>
-                </Pressable>
+                </Pressable>}
                 <Pressable onPress={() => setStep('email')} style={s.link}>
                   <Text style={s.linkT}>Andere E-Mail-Adresse</Text>
                 </Pressable>
