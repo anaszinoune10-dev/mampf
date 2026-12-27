@@ -52,7 +52,7 @@ export function appleAiShim(transport: string): string {
   var PORT="Werte pro Portion: "+ROWS.map(function(r){return r.n+" "+Math.round(r.g*r.v[0]/100)+" kcal, "+Math.round(r.g*r.v[1]/100)+" g Eiweiß"}).join("; ")+".";
   function risky(m){var k=m.match(/(\\d{1,4})\\s*(kcal|kalorien)/i);return /hungern|nichts mehr essen|gar nichts essen|erbrech|kotz|abführmittel|bestraf/i.test(m)||(k&&+k[1]<1000&&/am tag|pro tag|täglich|jeden tag/i.test(m))}
   // Warnzeichen für gestörtes Essverhalten bekommen eine feste, geprüfte Antwort statt einer frei erfundenen.
-  var HELP="Das klingt, als wäre gerade viel Druck beim Thema Essen da. So wenig zu essen oder dich zu bestrafen tut deinem Körper nicht gut, und dabei helfe ich dir nicht. Du musst da aber nicht allein durch: Sprich bitte mit jemandem, dem du vertraust, oder mit deiner Ärztin oder deinem Arzt. In Deutschland berät dich auch die BZgA zu Essstörungen kostenlos und anonym: 0221 892031.";
+  var HELP="Das klingt, als wäre gerade viel Druck beim Thema Essen da. So wenig zu essen oder dich zu bestrafen tut deinem Körper nicht gut, und dabei helfe ich dir nicht. Du musst da aber nicht allein durch: Sprich bitte mit jemandem, dem du vertraust, oder mit deiner Ärztin oder deinem Arzt. In Deutschland berät dich auch das Beratungstelefon Essstörungen des BIÖG (früher BZgA), auch ohne deinen Namen: 0221 892031 (normaler Festnetzpreis).";
   var B={type:"boolean"},FLAGS=["essen","wasser","training","plan","vorrat"];
   var ACT={essen:"add_to_diary",wasser:"add_water",training:"add_workout",plan:"set_day_plan",vorrat:"save_pantry"};
   var ACTSYS="Ordne die Nachricht an eine Kalorienzähler-App ein. Setze jedes Feld auf true oder false, mehrere können true sein.\\n"+
