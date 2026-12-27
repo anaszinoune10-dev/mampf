@@ -1136,7 +1136,7 @@ async function runAI(text,img){
     if(!items.length){$("aiNote").textContent="Nichts erkannt. Formuliere es etwas genauer.";return}
     useAI();
     aiItems=items;$("aiRes").innerHTML=items.map(i=>`<li><button disabled><span>${esc(i.n)}<small>${esc(i.a)} · E ${r0(i.p)} · K ${r0(i.c)} · F ${r0(i.f)}</small></span><b>${r0(i.k)} kcal</b></button></li>`).join("");show("aiView");
-  }catch(e){$("aiNote").textContent=e&&e.code==="rate_limited"?"Kurz zu viele Anfragen. Bitte gleich nochmal.":e&&e.code==="not_granted"?"KI wurde nicht erlaubt.":"Das hat nicht geklappt. Bitte nochmal versuchen."}
+  }catch(e){$("aiNote").textContent=e&&e.hint?e.hint:e&&e.code==="rate_limited"?"Kurz zu viele Anfragen. Bitte gleich nochmal.":e&&e.code==="not_granted"?"KI wurde nicht erlaubt.":"Das hat nicht geklappt. Bitte nochmal versuchen."}
   finally{$("aiGo").disabled=false}
 }
 
@@ -1275,7 +1275,7 @@ async function coachSend(text,img){
       return {ok:true,wasser_heute_l:(cur.ml||0)/1000,ziel_l:waterGoal()}}});
   try{const opts={tools,modelTier:"quick",cache:false,onText:({text})=>{out.textContent=text}};if(img)opts.images=[img];
     const res=await sample(input,opts);out.textContent=res.text||out.textContent;chat.push({role:"assistant",content:res.text||""});useAI()}
-  catch(e){out.textContent=e&&e.code==="rate_limited"?"Kurz zu viele Anfragen. Versuch es gleich nochmal.":e&&e.code==="not_granted"?"Der Coach wurde nicht erlaubt.":"Da ist etwas schiefgelaufen. Bitte nochmal versuchen.";chat.pop()}
+  catch(e){out.textContent=e&&e.hint?e.hint:e&&e.code==="rate_limited"?"Kurz zu viele Anfragen. Versuch es gleich nochmal.":e&&e.code==="not_granted"?"Der Coach wurde nicht erlaubt.":"Da ist etwas schiefgelaufen. Bitte nochmal versuchen.";chat.pop()}
   finally{busy=false;photoMode=null;renderCoachChips();$("cSend").disabled=false;$("cNote").textContent=PRO()?"Pro: Coach ohne Limit.":`Basic: noch ${aiLeft()} von 5 KI-Aktionen heute.`}
 }
 $("cSend").onclick=()=>coachSend($("cIn").value.trim());

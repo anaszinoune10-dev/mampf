@@ -2,7 +2,10 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import type { Session } from '@supabase/supabase-js';
-import { supabase } from './supabase';
+import { linkWait, sendLoginLink, supabase } from './supabase';
+
+// Bis ein eigener Mail-Dienst eingerichtet ist, enthält die E-Mail nur einen Link und keinen Code.
+const MAIL_CODE = process.env.EXPO_PUBLIC_MAIL_CODE === '1';
 
 type Props = { visible: boolean; session: Session | null; onClose: () => void };
 
@@ -11,6 +14,7 @@ export function AccountSheet({ visible, session, onClose }: Props) {
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [step, setStep] = useState<'email' | 'code'>('email');
+  const [wait, setWait] = useState(0);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
   const [apple, setApple] = useState(false);
@@ -23,6 +27,13 @@ export function AccountSheet({ visible, session, onClose }: Props) {
     }
     if (Platform.OS === 'ios' && process.env.EXPO_PUBLIC_NO_APPLE !== '1') AppleAuthentication.isAvailableAsync().then(setApple).catch(() => setApple(false));
   }, [visible]);
+
+  // Countdown, bis ein neuer Link angefordert werden darf.
+  useEffect(() => {
+    if (!wait) return;
+    const t = setTimeout(() => setWait(linkWait()), 1000);
+    return () => clearTimeout(t);
+  }, [wait]);
 
   const run = async (fn: () => Promise<void>) => {
     setBusy(true);
@@ -40,10 +51,18 @@ export function AccountSheet({ visible, session, onClose }: Props) {
     run(async () => {
       const mail = email.trim().toLowerCase();
       if (!/^\S+@\S+\.\S+$/.test(mail)) throw new Error('Bitte gib eine gültige E-Mail-Adresse ein.');
-      const { error } = await supabase!.auth.signInWithOtp({ email: mail, options: { shouldCreateUser: true } });
-      if (error) throw error;
+      const r = await sendLoginLink(mail);
+      setWait(linkWait());
       setStep('code');
-      setMsg(`Wir haben dir einen Code an ${mail} geschickt.`);
+      const what = MAIL_CODE ? 'einen Code' : 'einen Link';
+      const how = MAIL_CODE ? '' : ' Öffne die E-Mail auf diesem Handy und tippe auf den Link. Fragt Safari „In Mampf öffnen?“, tippe auf „Öffnen“. Keine E-Mail da? Schau auch im Spam-Ordner nach.';
+      setMsg(
+        r === 'sent'
+          ? `Wir haben dir ${what} an ${mail} geschickt.${how}`
+          : r === 'unsure'
+            ? `Deine Verbindung war kurz weg. Die E-Mail an ${mail} ist wahrscheinlich trotzdem unterwegs.${how}`
+            : `Du hast gerade erst ${what} angefordert. Bitte schau zuerst in dein Postfach.${how}`,
+      );
     });
 
   const verify = () =>
@@ -114,7 +133,7 @@ export function AccountSheet({ visible, session, onClose }: Props) {
           </View>
         ) : (
           <View>
-            <Text style={s.note}>Mit einem Konto sind deine Daten gesichert und auf jedem Handy da. Kein Passwort nötig: Du bekommst einen Code per E-Mail.</Text>
+            <Text style={s.note}>Mit einem Konto sind deine Daten gesichert und auf jedem Handy da. Kein Passwort nötig: Du bekommst {MAIL_CODE ? 'einen Code' : 'einen Anmelde-Link'} per E-Mail.</Text>
             {step === 'email' ? (
               <>
                 <TextInput
@@ -130,12 +149,12 @@ export function AccountSheet({ visible, session, onClose }: Props) {
                   onSubmitEditing={sendCode}
                 />
                 <Pressable style={s.btn} onPress={sendCode} disabled={busy}>
-                  <Text style={s.btnT}>Code per E-Mail senden</Text>
+                  <Text style={s.btnT}>{MAIL_CODE ? 'Code' : 'Link'} per E-Mail senden</Text>
                 </Pressable>
               </>
             ) : (
               <>
-                <TextInput
+                {MAIL_CODE && <TextInput
                   style={[s.input, s.code]}
                   placeholder="Code"
                   value={code}
@@ -144,11 +163,14 @@ export function AccountSheet({ visible, session, onClose }: Props) {
                   textContentType="oneTimeCode"
                   autoComplete="one-time-code"
                   onSubmitEditing={verify}
-                />
-                <Pressable style={s.btn} onPress={verify} disabled={busy || code.length < 6}>
+                />}
+                {MAIL_CODE && <Pressable style={s.btn} onPress={verify} disabled={busy || code.length < 6}>
                   <Text style={s.btnT}>Anmelden</Text>
+                </Pressable>}
+                <Pressable onPress={sendCode} style={s.link} disabled={busy || wait > 0}>
+                  <Text style={[s.linkT, wait > 0 && { opacity: 0.5 }]}>{wait > 0 ? `Nochmal senden in ${wait} s` : 'E-Mail nochmal senden'}</Text>
                 </Pressable>
-                <Pressable onPress={() => setStep('email')} style={s.link}>
+                <Pressable onPress={() => { setStep('email'); setMsg(''); }} style={s.link}>
                   <Text style={s.linkT}>Andere E-Mail-Adresse</Text>
                 </Pressable>
               </>
