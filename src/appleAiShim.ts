@@ -33,7 +33,14 @@ export function appleAiShim(transport: string): string {
   function toItem(x){var cnt=num(x.anzahl,50)||1,am=String(x.amount).match(/^(\\d+)(?!\\d|[.,/])\\s*(?!\\s*(g|ml|l|kg)\\b)/);if(cnt===1&&am&&+am[1]>1&&+am[1]<=20)cnt=+am[1];if(x.cnt)cnt=x.cnt;var g=num(x.gramm,3000)*cnt,R=row(x.name),v=R?R.v:[num(x.kcal100,900),num(x.protein100,100),num(x.carbs100,100),num(x.fat100,100)],k=v[0],p=v[1],c=v[2],f=v[3],sum=4*p+4*c+9*f;
     if(!R&&sum>0&&k>0&&sum>k*1.25){var q=k/sum;p*=q;c*=q;f*=q}
     var r=function(v){return Math.round(v*g/10)/10};return {name:x.name,amount:/^\\s*\\d*\\s*$/.test(x.amount)||norm(x.amount)===norm(x.name)?(cnt>1?cnt+" Stück, ":"")+Math.round(g)+" g":x.amount,kcal:Math.round(k*g/100),protein:r(p),carbs:r(c),fat:r(f)}}
-  async function foods(text,imgs){var o=JSON.parse(await ask({system:FOODSYS,prompt:imgs.length?"Schätze die Speisen auf dem Foto. Schau genau hin und lies Marken und Aufschriften auf Verpackungen: Nenne dann das genaue Produkt mit Marke, z. B. Mars Mini, Snickers, Pringles Original, Haribo Goldbären, und nimm die Werte für genau dieses Produkt. Nenne nur, was wirklich auf dem Foto zu sehen ist, und erfinde nichts dazu. Mehrere gleiche Teile sind EIN Eintrag mit anzahl."+(text?" Hinweis der Person: "+text:""):"Gegessen: "+text,images:imgs,schema:FOODS}));
+  // Fotos: Erst nur beschreiben lassen, was wirklich zu sehen ist (ohne Lebensmittel-Liste, die das kleine Modell zum Raten verleitet).
+  // Gerechnet wird danach immer über den Text, so wie bei einer getippten Eingabe.
+  var SEE=obj({essen:{type:"boolean",description:"Ist auf dem Foto wirklich Essen oder ein Getränk zu sehen?"},aufschrift:{type:"string",description:"Lesbare Marke oder Aufschrift auf einer Verpackung, sonst leer"},produkt:{type:"string",description:"Was genau zu sehen ist, mit Marke und Anzahl, z. B. 1 Mars Mini, 2 Brötchen mit Käse. Leer, wenn unklar."}},["essen","aufschrift","produkt"]);
+  async function see(imgs){var o=JSON.parse(await ask({system:"Du beschreibst Fotos für eine Kalorien-App. Nenne NUR, was wirklich auf dem Foto zu sehen ist. Lies zuerst Marken und Aufschriften auf Verpackungen. Rate nicht und erfinde nichts. Bist du unsicher, lass produkt leer.",prompt:"Was ist auf diesem Foto zu sehen?",images:imgs,schema:SEE}));
+    var p=String(o.produkt||"").trim(),a=String(o.aufschrift||"").trim();if(a&&p.toLowerCase().indexOf(a.toLowerCase())<0)p=(p?p+" ("+a+")":a);return o.essen&&p?p:""}
+  function hintOf(msg){return String(msg||"").replace(/\\(Foto[^)]*\\)/g,"").trim()}
+  async function foods(text,imgs){if(imgs.length){text=hintOf(text)||await see(imgs);if(!text)return [];imgs=[]}
+var o=JSON.parse(await ask({system:FOODSYS,prompt:"Gegessen: "+text,images:imgs,schema:FOODS}));
     var it=o.items||[],bread=it.filter(function(x){return /^(brot|brötchen|toast)$/.test(norm(x.name))})[0],bn=bread?Math.max(num(bread.anzahl,20),+((String(bread.amount).match(/^\\d+/)||[])[0])||1):1;
     // Rührei besteht schon aus den genannten Eiern; Belag gilt für jedes Brot.
     if(it.some(function(x){return norm(x.name)==="ei"}))it=it.filter(function(x){return norm(x.name)!=="rührei"&&!/^\\d+ eier/.test(norm(x.name))});
@@ -69,7 +76,9 @@ export function appleAiShim(transport: string): string {
 
   async function coach(sys,ctx,msg,hist,imgs,opts){
     var tools=opts.tools,has=function(n){return tools.find(function(t){return t.name===n})},quiet=/Ohne-Zahlen-Modus/.test(ctx),acts=[];
-    if(imgs.length)acts=/Speisekarte/.test(msg)?[]:/Kassenbon/.test(msg)?["save_pantry"]:["add_to_diary"];
+    var lastA=(hist.filter(function(m){return m.role==="assistant"}).slice(-1)[0]||{}).content||"",sug=String(lastA).match(/^Ich sehe: (.+?)\\. Stimmt das\\?/);
+    if(!imgs.length&&sug&&/^(ja|jap|jo|jup|yes|stimmt|genau|passt|richtig|korrekt|trag (es |das )?ein)\\b/i.test(msg.trim())){msg=sug[1];acts=["add_to_diary"]}
+    else if(imgs.length)acts=/Speisekarte/.test(msg)?[]:/Kassenbon/.test(msg)?["save_pantry"]:["add_to_diary"];
     else if(risky(msg))return HELP;
     else if(!/trag|einplan|plan (das|es|den)/i.test(msg)&&(/\\?\\s*$/.test(msg)||/^(was|wie|kann|darf|soll|welche|warum|gib|erstell|schreib|mach mir)/i.test(msg)))acts=[];
     else{var props={},o={};FLAGS.forEach(function(f){props[f]=B});
@@ -78,7 +87,9 @@ export function appleAiShim(transport: string): string {
       acts=Object.keys(ACT).filter(function(f){return o[f]&&has(ACT[f])}).map(function(f){return ACT[f]})}
     var said=[];
     for(var i=0;i<acts.length;i++){var n=acts[i],t=has(n),a,r;if(!t)continue;
-      if(n==="add_to_diary"){var items=await foods(imgs.length?"":msg,imgs);if(!items.length)continue;
+      if(n==="add_to_diary"&&imgs.length&&!hintOf(msg)){var seen=await see(imgs);
+        said.push(seen?"Ich sehe: "+seen+". Stimmt das? Dann antworte mit „ja“, und ich trage es ein. Sonst schreib mir kurz, was es war.":"Auf dem Foto erkenne ich das leider nicht sicher. Schreib mir kurz, was es war, zum Beispiel „1 Mars Mini“, dann trage ich es ein.");continue}
+      if(n==="add_to_diary"){var items=await foods(imgs.length?hintOf(msg):msg,[]);if(!items.length)continue;
         r=await t.execute({meal:mealNow(ctx,msg),items:items});var k=items.reduce(function(s,x){return s+x.kcal},0);
         said.push(quiet?"Ist eingetragen. Lass es dir schmecken!":"Ist eingetragen, zusammen etwa "+k+" kcal."+(r&&r.uebrig_kcal!=null?(r.uebrig_kcal>=0?" Heute hast du noch "+r.uebrig_kcal+" kcal übrig.":" Damit bist du heute "+(-r.uebrig_kcal)+" kcal drüber. Kein Drama, morgen ist ein neuer Tag."):""))}
       else if(n==="add_water"){a=JSON.parse(await ask({system:"Wie viel Wasser hat die Person getrunken? Gib die Gesamtmenge in Millilitern an. Glas = 250, kleine Flasche = 500, große Flasche = 1500, halber Liter = 500.",prompt:msg,schema:obj({milliliter:N},["milliliter"])}));
