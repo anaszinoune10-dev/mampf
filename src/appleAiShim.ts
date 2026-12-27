@@ -26,11 +26,11 @@ export function appleAiShim(transport: string): string {
   function row(name){var n=norm(name);return ROWS.find(function(r){return norm(r.n)===n})}
   var FOODSYS="Du bist Ernährungsexperte und schätzt Mahlzeiten mit deutschen Standardwerten. Nenne jede gegessene Speise genau einmal. Fertige Gerichte (Spaghetti Bolognese, Döner, Pizza) sind EIN Lebensmittel. Lass nichts weg und erfinde nichts dazu. Wasser und Sport gehören nicht dazu.\\n"+
     "Beispiel: \\"2 Brote mit Käse und ein Saft\\" ergibt drei Einträge: Brot anzahl 2, Scheibe Käse anzahl 2, Saft anzahl 1. \\"3 Eier mit Speck\\" ergibt Ei anzahl 3 und Speck.\\n"+
-    "Belag wie Käse zählt je Brötchen oder Brot eine Scheibe. Nennt die Person ein Gewicht, nimm genau das und anzahl 1.\\n"+
+    "Ein Schokoriegel wiegt meist 20 bis 60 g, ein Mini-Riegel etwa 15 bis 20 g. Belag wie Käse zählt je Brötchen oder Brot eine Scheibe. Nennt die Person ein Gewicht, nimm genau das und anzahl 1.\\n"+
     "Übliches Gewicht: "+ROWS.map(function(r){return r.n+" "+r.g+" g"}).join(", ")+".";
   function num(x,max){x=+x;return isFinite(x)?Math.max(0,Math.min(max,x)):0}
   // Aus Gewicht und Werten pro 100 g rechnen. Passen kcal und Nährstoffe nicht zusammen, zählt die Summe der Nährstoffe nicht mehr als die kcal-Angabe.
-  function toItem(x){var cnt=num(x.anzahl,50)||1,am=String(x.amount).match(/^(\\d+)(?!\\d|[.,/])\\s*(?!\\s*(g|ml|l|kg)\\b)/);if(cnt===1&&am&&+am[1]>1&&+am[1]<=20)cnt=+am[1];if(x.cnt)cnt=x.cnt;var g=num(x.gramm,3000)*cnt,R=row(x.name),v=R?R.v:[num(x.kcal100,900),num(x.protein100,100),num(x.carbs100,100),num(x.fat100,100)],k=v[0],p=v[1],c=v[2],f=v[3],sum=4*p+4*c+9*f;
+  function toItem(x){var cnt=num(x.anzahl,50)||1,am=String(x.amount).match(/^(\\d+)(?!\\d|[.,/])\\s*(?!\\s*(g|ml|l|kg)\\b)/);if(cnt===1&&am&&+am[1]>1&&+am[1]<=20)cnt=+am[1];if(x.cnt)cnt=x.cnt;var g=piece(x.name,num(x.gramm,3000),0)*cnt,R=row(x.name),v=R?R.v:[num(x.kcal100,900),num(x.protein100,100),num(x.carbs100,100),num(x.fat100,100)],k=v[0],p=v[1],c=v[2],f=v[3],sum=4*p+4*c+9*f;
     if(!R&&sum>0&&k>0&&sum>k*1.25){var q=k/sum;p*=q;c*=q;f*=q}
     var r=function(v){return Math.round(v*g/10)/10};return {name:x.name,amount:/^\\s*\\d*\\s*$/.test(x.amount)||norm(x.amount)===norm(x.name)?(cnt>1?cnt+" Stück, ":"")+Math.round(g)+" g":x.amount,kcal:Math.round(k*g/100),protein:r(p),carbs:r(c),fat:r(f)}}
   // Fotos: Erst nur beschreiben lassen, was wirklich zu sehen ist (ohne Lebensmittel-Liste, die das kleine Modell zum Raten verleitet).
@@ -45,12 +45,15 @@ export function appleAiShim(transport: string): string {
   var IDX=null,IDXN=0;
   function index(){var L=typeof BIG!=="undefined"?BIG:[];if(IDX&&IDXN===L.length)return IDX;IDX={};IDXN=L.length;
     L.forEach(function(f){if(f.src!=="o"||!(f.k>=0))return;var n=words(f.n),a=key(n),b=key(n.concat(words(f.b)));[a,b].forEach(function(k,i){if(!k||(i&&k===a))return;var o=IDX[k];
-      if(!o||(o.por===100&&f.por!==100&&f.por>=5))IDX[k]=f})});return IDX}
+      if(!o||(o.por===100&&f.por!==100&&f.por>=5&&!(SNACK.test(f.n)&&f.por>120)))IDX[k]=f})});return IDX}
   function product(text){var t=String(text).trim(),m=t.match(/^(\\d{1,2})\\s*(x|stück)?\\s+(?!(g|ml|l|kg)\\b)/i),cnt=m?+m[1]||1:1,g=t.match(/(\\d+(?:[.,]\\d+)?)\\s*(kg|g|ml|l)\\b/i),par=t.match(/\\(([^)]*)\\)/);
     if(m)t=t.slice(m[0].length);var body=t.replace(/\\(.*?\\)/g," "),I=index(),f=null;
     [body+" "+(par?par[1]:""),body,par?par[1]:""].map(function(q){return key(words(q))}).sort(function(a,b){return b.split(" ").length-a.split(" ").length}).forEach(function(k){if(!f&&k)f=I[k]||null});if(!f)return null;
     var gr=g?parseFloat(g[1].replace(",","."))*(/^(kg|l)$/i.test(g[2])?1000:1):0;return {f:f,cnt:cnt,g:gr>=1&&gr<=2000?gr:f.por,given:gr>=1&&gr<=2000}}
-  function productItem(h){var f=h.f,g=h.g*h.cnt,r=function(v){return Math.round(v*g/10)/10};return {name:f.n,amount:(h.cnt>1?h.cnt+" Stück, ":"")+Math.round(g)+" g",kcal:Math.round(f.k*g/100),protein:r(f.p),carbs:r(f.c),fat:r(f.f)}}
+  // Plausibilität: Ein Riegel, Keks oder eine Süßigkeit wiegt pro Stück nie Hunderte Gramm (Datenbank hat teils Packungs- statt Stückgewichte).
+  var SNACK=/riegel|\bbar\b|bars?\b|keks|cookie|praline|bonbon|schokobon|waffel|kinder|snickers|twix|mars|bounty|duplo|hanuta|knoppers|kitkat|lion|balisto|milky way|yogurette|toffifee/i;
+  function piece(name,g,por){if(SNACK.test(name)&&g>120)return por>0&&por<=120?por:40;return g}
+  function productItem(h){h.g=piece(h.f.n,h.g,h.f.por);var f=h.f,g=h.g*h.cnt,r=function(v){return Math.round(v*g/10)/10};return {name:f.n,amount:(h.cnt>1?h.cnt+" Stück, ":"")+Math.round(g)+" g",kcal:Math.round(f.k*g/100),protein:r(f.p),carbs:r(f.c),fat:r(f.f)}}
   function hintOf(msg){return String(msg||"").replace(/\\(Foto[^)]*\\)/g,"").trim()}
   async function foods(text,imgs){if(imgs.length){text=hintOf(text)||await see(imgs);if(!text)return [];imgs=[]}
     var hit=product(text);if(hit&&!row(text.replace(/^\\d+\\s+/,"")))return [productItem(hit)];
@@ -102,7 +105,8 @@ export function appleAiShim(transport: string): string {
     var said=[];
     for(var i=0;i<acts.length;i++){var n=acts[i],t=has(n),a,r;if(!t)continue;
       if(n==="add_to_diary"&&imgs.length&&!hintOf(msg)){var seen=await see(imgs);
-        said.push(seen?"Ich sehe: "+seen+". Stimmt das? Dann antworte mit „ja“, und ich trage es ein. Sonst schreib mir kurz, was es war.":"Auf dem Foto erkenne ich das leider nicht sicher. Schreib mir kurz, was es war, zum Beispiel „1 Mars Mini“, dann trage ich es ein.");continue}
+        var pre=seen?await foods(seen,[]):[],sum=pre.reduce(function(a,x){return a+x.kcal},0),det=pre.length&&!quiet?" ("+pre.map(function(x){return x.amount}).join(", ")+", zusammen etwa "+sum+" kcal)":"";
+        said.push(seen?"Ich sehe: "+seen+". Stimmt das?"+det+" Dann antworte mit „ja“, und ich trage es ein. Sonst schreib mir kurz, was es war und wie groß, zum Beispiel „1 Mini-Riegel“.":"Auf dem Foto erkenne ich das leider nicht sicher. Schreib mir kurz, was es war, zum Beispiel „1 Mars Mini“, dann trage ich es ein.");continue}
       if(n==="add_to_diary"){var items=await foods(imgs.length?hintOf(msg):msg,[]);if(!items.length)continue;
         r=await t.execute({meal:mealNow(ctx,msg),items:items});var k=items.reduce(function(s,x){return s+x.kcal},0);
         said.push(quiet?"Ist eingetragen. Lass es dir schmecken!":"Ist eingetragen, zusammen etwa "+k+" kcal."+(r&&r.uebrig_kcal!=null?(r.uebrig_kcal>=0?" Heute hast du noch "+r.uebrig_kcal+" kcal übrig.":" Damit bist du heute "+(-r.uebrig_kcal)+" kcal drüber. Kein Drama, morgen ist ein neuer Tag."):""))}
