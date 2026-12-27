@@ -2,6 +2,8 @@ import { Platform } from 'react-native';
 // Wird vor dem Laden der Seite in die WebView eingefügt.
 // Stellt gespeicherte Daten wieder her und meldet jede Änderung an die App.
 import { aiShim } from './aiShim';
+import { appleAiShim } from './appleAiShim';
+import { appleAiStatus } from '../modules/mampf-apple-ai';
 import { sharedShim } from './sharedShim';
 
 const AI_URL = process.env.EXPO_PUBLIC_SUPABASE_URL || '';
@@ -9,6 +11,17 @@ const AI_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || '';
 // Ohne RevenueCat-Schlüssel (Testversion) bleibt der Pro-Testschalter der Web-Oberfläche aktiv.
 const APPLE = process.env.EXPO_PUBLIC_NO_APPLE !== '1';
 const STORE = !!(Platform.OS === 'ios' ? process.env.EXPO_PUBLIC_RC_IOS_KEY : process.env.EXPO_PUBLIC_RC_ANDROID_KEY);
+
+// Anfrage an die Apple-KI über die native Hülle (App.tsx beantwortet sie mit __mampfAi).
+const APPLE_AI = `(function(){var n=0,open={};window.__mampfAi=function(m){var p=open[m.id];if(!p)return;delete open[m.id];clearTimeout(p.tm);
+  if(m.ok!==undefined)p.res(m.ok);else{var e=new Error("KI "+m.err);e.code=m.err;p.rej(e)}};
+  return function(req){return new Promise(function(res,rej){var id=++n;open[id]={res:res,rej:rej,tm:setTimeout(function(){window.__mampfAi({id:id,err:"timeout"})},90000)};window.__mampfNative.send({t:"ai",id:id,req:req})})}})()`;
+
+/** Auf dem iPhone die kostenlose Apple-KI, sonst (ältere Geräte, Android) der eigene Server. */
+function aiScript(): string {
+  if (appleAiStatus() !== 'unsupported') return appleAiShim(APPLE_AI);
+  return AI_URL && AI_KEY ? aiShim(AI_URL, AI_KEY) : '';
+}
 
 export type BridgeAuth = { token: string; uid: string } | null;
 
@@ -24,5 +37,5 @@ export function bridgeScript(saved: Record<string, string>, platform: string, au
   window.__mampfNative={platform:${JSON.stringify(platform)},store:${STORE},apple:${APPLE},send:post};
   var downloads={save:function(o){post({t:"save",name:String(o&&o.filename||"mampf.json"),data:String(o&&o.data||"")});return Promise.resolve()}};
   window.claude={use:async function(n){return n==="downloads"?downloads:null}};
-})();${AI_URL && AI_KEY ? aiShim(AI_URL, AI_KEY) : ''}${AI_URL && AI_KEY && auth ? sharedShim(AI_URL, AI_KEY, auth.token, auth.uid) : ''}true;`;
+})();${aiScript()}${AI_URL && AI_KEY && auth ? sharedShim(AI_URL, AI_KEY, auth.token, auth.uid) : ''}true;`;
 }

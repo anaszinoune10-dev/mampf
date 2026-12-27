@@ -9,6 +9,7 @@ import { applyChange, getState, loadData } from './src/storage';
 import { bridgeScript } from './src/bridge';
 import { Scanner } from './src/Scanner';
 import { shareFile } from './src/share';
+import { appleAiGenerate } from './modules/mampf-apple-ai';
 import { AccountSheet } from './src/AccountSheet';
 import { supabase } from './src/supabase';
 import { startSync, stopSync } from './src/sync';
@@ -117,6 +118,10 @@ export default function App() {
       if (m.t === 'ls') applyChange(m.op, m.k, m.v);
       else if (m.t === 'scan') setScan(true);
       else if (m.t === 'save') shareFile(m.name, m.data);
+      else if (m.t === 'ai')
+        appleAiGenerate(m.req)
+          .then((r) => callWeb('__mampfAi', { id: m.id, ...JSON.parse(r) }))
+          .catch(() => callWeb('__mampfAi', { id: m.id, err: 'error' }));
       else if (m.t === 'account') setAccOpen(true);
       else if (m.t === 'shareText') Share.share({ message: String(m.text || '') }).catch(() => {});
       else if (m.t === 'ready') {
