@@ -37,16 +37,30 @@ export function appleAiShim(transport: string): string {
   // Gerechnet wird danach immer über den Text, so wie bei einer getippten Eingabe.
   var SEE=obj({essen:{type:"boolean",description:"Ist auf dem Foto wirklich Essen oder ein Getränk zu sehen?"},aufschrift:{type:"string",description:"Lesbare Marke oder Aufschrift auf einer Verpackung, sonst leer"},produkt:{type:"string",description:"Was genau zu sehen ist, mit Marke und Anzahl, z. B. 1 Mars Mini, 2 Brötchen mit Käse. Leer, wenn unklar."}},["essen","aufschrift","produkt"]);
   async function see(imgs){var o=JSON.parse(await ask({system:"Du beschreibst Fotos für eine Kalorien-App. Nenne NUR, was wirklich auf dem Foto zu sehen ist. Lies zuerst Marken und Aufschriften auf Verpackungen. Rate nicht und erfinde nichts. Bist du unsicher, lass produkt leer.",prompt:"Was ist auf diesem Foto zu sehen?",images:imgs,schema:SEE}));
-    var p=String(o.produkt||"").trim(),a=String(o.aufschrift||"").trim();if(a&&p.toLowerCase().indexOf(a.toLowerCase())<0)p=(p?p+" ("+a+")":a);return o.essen&&p?p:""}
+    var p=String(o.produkt||"").trim(),a=String(o.aufschrift||"").trim();if(a&&p.toLowerCase().indexOf(a.toLowerCase())<0)p=(p?p+" ("+a+")":a);var h=p&&product(p);if(h)return h.cnt+" "+h.f.n.replace(/[()]/g,"")+(h.given?" "+Math.round(h.g)+" g":"");return o.essen&&p?p:""}
+  // Produkte in der mitgelieferten Datenbank (BIG in index.html) nachschlagen: echte Nährwerte statt Schätzung.
+  // Es zählt nur ein Treffer, bei dem alle Wörter gleich sind, sonst käme z. B. bei "Mars" ein Mars-Eis heraus.
+  function words(t){return String(t).toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/ß/g,"ss").replace(/\\d+([.,]\\d+)?\\s*(g|ml|l|kg|gramm)\\b/g," ").replace(/[^a-z0-9]+/g," ").trim().split(" ").filter(function(w){return w&&!/^(stuck|packung|dose|flasche|becher|riegel|x)$/.test(w)}).map(function(w){return w.length>3?w.replace(/s$/,""):w})}
+  function key(w){return w.filter(function(x,i){return w.indexOf(x)===i}).sort().join(" ")}
+  var IDX=null,IDXN=0;
+  function index(){var L=typeof BIG!=="undefined"?BIG:[];if(IDX&&IDXN===L.length)return IDX;IDX={};IDXN=L.length;
+    L.forEach(function(f){if(f.src!=="o"||!(f.k>=0))return;var n=words(f.n),a=key(n),b=key(n.concat(words(f.b)));[a,b].forEach(function(k,i){if(!k||(i&&k===a))return;var o=IDX[k];
+      if(!o||(o.por===100&&f.por!==100&&f.por>=5))IDX[k]=f})});return IDX}
+  function product(text){var t=String(text).trim(),m=t.match(/^(\\d{1,2})\\s*(x|stück)?\\s+(?!(g|ml|l|kg)\\b)/i),cnt=m?+m[1]||1:1,g=t.match(/(\\d+(?:[.,]\\d+)?)\\s*(kg|g|ml|l)\\b/i),par=t.match(/\\(([^)]*)\\)/);
+    if(m)t=t.slice(m[0].length);var body=t.replace(/\\(.*?\\)/g," "),I=index(),f=null;
+    [body+" "+(par?par[1]:""),body,par?par[1]:""].map(function(q){return key(words(q))}).sort(function(a,b){return b.split(" ").length-a.split(" ").length}).forEach(function(k){if(!f&&k)f=I[k]||null});if(!f)return null;
+    var gr=g?parseFloat(g[1].replace(",","."))*(/^(kg|l)$/i.test(g[2])?1000:1):0;return {f:f,cnt:cnt,g:gr>=1&&gr<=2000?gr:f.por,given:gr>=1&&gr<=2000}}
+  function productItem(h){var f=h.f,g=h.g*h.cnt,r=function(v){return Math.round(v*g/10)/10};return {name:f.n,amount:(h.cnt>1?h.cnt+" Stück, ":"")+Math.round(g)+" g",kcal:Math.round(f.k*g/100),protein:r(f.p),carbs:r(f.c),fat:r(f.f)}}
   function hintOf(msg){return String(msg||"").replace(/\\(Foto[^)]*\\)/g,"").trim()}
   async function foods(text,imgs){if(imgs.length){text=hintOf(text)||await see(imgs);if(!text)return [];imgs=[]}
-var o=JSON.parse(await ask({system:FOODSYS,prompt:"Gegessen: "+text,images:imgs,schema:FOODS}));
+    var hit=product(text);if(hit&&!row(text.replace(/^\\d+\\s+/,"")))return [productItem(hit)];
+    var o=JSON.parse(await ask({system:FOODSYS,prompt:"Gegessen: "+text,images:imgs,schema:FOODS}));
     var it=o.items||[],bread=it.filter(function(x){return /^(brot|brötchen|toast)$/.test(norm(x.name))})[0],bn=bread?Math.max(num(bread.anzahl,20),+((String(bread.amount).match(/^\\d+/)||[])[0])||1):1;
     // Rührei besteht schon aus den genannten Eiern; Belag gilt für jedes Brot.
     if(it.some(function(x){return norm(x.name)==="ei"}))it=it.filter(function(x){return norm(x.name)!=="rührei"&&!/^\\d+ eier/.test(norm(x.name))});
     if(bn>1&&bn<=6)it.forEach(function(x){if(/^(käse|wurst|butter|marmelade|nutella)$/.test(norm(x.name))&&num(x.anzahl,50)<=1&&num(x.gramm,3000)<=30)x.cnt=bn});
     it=it.filter(function(x,i,l){return l.findIndex(function(y){return norm(y.name)===norm(x.name)})===i});
-    return it.map(toItem).filter(function(x){return x.name&&x.kcal>=0})}
+    return it.map(function(x){var h=row(x.name)?null:product(x.name);if(!h)return toItem(x);h.cnt=x.cnt||num(x.anzahl,50)||1;return productItem(h)}).filter(function(x){return x.name&&x.kcal>=0})}
 
   function toImg(f){return new Promise(function(res,rej){var u=URL.createObjectURL(f),im=new Image();
     im.onload=function(){var s=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
