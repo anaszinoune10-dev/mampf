@@ -133,7 +133,7 @@ td.c,th.c{text-align:center}
 .msg.a{justify-self:start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
 .msg.act{justify-self:start;background:none;border:1.5px dashed var(--ok);color:var(--ok);font-weight:600;font-size:14px}
 .coachbar{position:sticky;bottom:72px;background:var(--bg);padding:8px 0 4px;display:flex;gap:8px}
-.coachbar input{flex:1}.coachbar .btn{width:auto;flex:none;padding:0 16px}
+.coachbar input{flex:1;min-width:0}.coachbar .btn{width:auto;flex:none;padding:0 16px}#cPhoto{padding:0 12px;font-size:20px}
 .coachhead{display:flex;gap:12px;align-items:center;margin-bottom:12px}
 .coachhead .av{width:52px;height:52px;border-radius:50%;background:var(--yolk);display:grid;place-content:center;flex:none}
 .coachhead .av svg{width:34px;height:34px}
@@ -329,6 +329,11 @@ input[type=checkbox],input[type=radio]{accent-color:var(--yolk-ink)}
 .obs>p{margin-bottom:16px!important;opacity:.8}
 .kick{display:inline-block;font:800 12px var(--font);letter-spacing:.09em;text-transform:uppercase;background:var(--yolk-ink);color:#ffd23f;padding:5px 10px;border-radius:99px}
 .glist{display:flex;flex-direction:column;gap:12px}
+#miniLeft{display:none;margin-left:auto;margin-right:8px;text-decoration:none!important;padding:8px 12px!important;font-size:14px!important;white-space:nowrap;background:rgba(255,255,255,.55)!important;color:var(--ink)!important;font-weight:700}
+body.slim #miniLeft{display:inline-flex}
+#proBtn{white-space:nowrap}body.slim .top .brand .logo{font-size:24px}
+body.slim .top .datebar,body.slim .top .hero,body.slim .top .sum,body.slim .top .buddy{display:none!important}
+body.slim .top{padding-bottom:16px!important}
 .obrate{margin-top:14px;background:#fff;border-radius:24px;padding:16px 18px;animation:obIn .35s ease both}
 .obrate .rh{display:flex;align-items:baseline;gap:8px;color:var(--mute);font-weight:600}.obrate .rh b{font:800 28px var(--disp);color:var(--ink);letter-spacing:-.02em}
 .obrate input[type=range]{width:100%;margin:10px 0 0;accent-color:#ff5a3c;height:30px;padding:0;border:0;background:none}
@@ -447,7 +452,7 @@ h1,h2,h3,.logo{letter-spacing:-.025em!important}
   <header class="top">
     <div class="brand">
       <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#161412"/><path d="M16 4a12 12 0 1 0 11.3 8H20l7-6A12 12 0 0 0 16 4z" fill="#ffc928"/><circle cx="15" cy="10" r="2" fill="#161412"/></svg>Mampf</div>
-      <button class="pill" id="proBtn">Pro holen</button>
+      <button class="pill mini" id="miniLeft" aria-label="Zurück zu Heute"></button><button class="pill" id="proBtn">Pro holen</button>
     </div>
     <div class="datebar"><button id="dPrev" aria-label="Vortag">‹</button><b id="dLbl">Heute</b><button id="dNext" aria-label="Nächster Tag">›</button></div>
     <div class="hero">
@@ -480,7 +485,7 @@ h1,h2,h3,.logo{letter-spacing:-.025em!important}
       <div class="chips" id="coachChips"></div>
       <div class="pantry hide" id="pantry"><span id="pantryLbl"></span><button class="mini" id="pantryClear">Vorräte leeren</button></div>
       <div class="chat" id="chat"></div>
-      <div class="coachbar"><input type="text" id="cIn" placeholder="Frag oder sag, was du gegessen hast" autocomplete="off"><button class="btn ghost mic hide" id="cMic" aria-label="Sprechen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="btn ghost" id="cPhoto" aria-label="Foto senden">Foto</button><button class="btn y" id="cSend">Senden</button></div>
+      <div class="coachbar"><input type="text" id="cIn" placeholder="Was hast du gegessen?" autocomplete="off"><button class="btn ghost mic hide" id="cMic" aria-label="Sprechen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="btn ghost" id="cPhoto" aria-label="Foto senden">📷</button><button class="btn y" id="cSend">Senden</button></div>
       <input type="file" id="cFile" accept="image/*" class="hide">
       <p class="note" id="cNote"></p>
     </section>
@@ -1289,7 +1294,7 @@ async function renderStats(){
   $("wk").innerHTML=days.map(x=>`<div><span>${x.k?r0(x.k):""}</span><i class="${x.k>prof.kcal?"over":""}" style="height:${x.k/max*120}px"></i>${x.d.toLocaleDateString("de-DE",{weekday:"short"})}</div>`).join("");
   let spm=0,spk=0;for(let i=6;i>=0;i--){const v=await store.get("d-"+key(addDays(new Date(),-i)));((v&&v.sp)||[]).forEach(x=>{spm+=x.min||0;spk+=x.k||0})}
   $("wkSport").textContent=spm||spk?`Sport diese Woche: ${spm} min, ${spk} kcal verbrannt`:"Noch kein Sport diese Woche.";
-  const logged=days.filter(x=>x.k);$("wkAvg").textContent=logged.length?`Ø ${r0(logged.reduce((a,x)=>a+x.k,0)/logged.length)} kcal an ${logged.length} Tagen`:"Noch keine Einträge";
+  const logged=days.filter(x=>x.k);$("wkAvg").textContent=logged.length?`Ø ${r0(logged.reduce((a,x)=>a+x.k,0)/logged.length)} kcal an ${logged.length===1?"1 Tag":logged.length+" Tagen"}`:"Noch keine Einträge";
   $("wVeil").classList.toggle("hide",PRO());$("mVeil").classList.toggle("hide",PRO());
   drawWeight();$("pVeil").classList.toggle("hide",PRO());
   {const tdee=tdeeOf();let n=0,kin=0,ksp=0;for(let i=14;i>=1;i--){const v=await store.get("d-"+key(addDays(new Date(),-i)));if(v&&v.e&&v.e.length){n++;kin+=tot(v.e).k;ksp+=((v.sp)||[]).reduce((a,x)=>a+(x.k||0),0)}}
@@ -1436,7 +1441,7 @@ function chThemeHTML(ch,c){const th=ch.theme||"reise",pct=Math.min(1,c.hits/c.ne
 function chBadges(ch,c,mems){const L=[["⭐","Erster Haken",c.hits>0],["🤝","Volles Haus",c.past.some(c.allDay)],["🔥","3 Tage Team-Streak",c.best>=3],["🌗","Halbzeit",c.hits>=c.need/2],["🏆","Geschafft",c.hits>=c.need]];
   return `<div class="badges">${L.map(([e,l,on])=>`<span class="${on?"on":""}" title="${esc(l)}">${e}<small>${esc(l)}</small></span>`).join("")}</div>`}
 async function renderFriends(){const box=$("chBox");renderRef();checkRefs();
-  if(!gdb||!myId){box.innerHTML=window.__mampfNative?'<div class="card"><b>Challenges mit Freunden</b><p class="note">Dafür brauchst du ein kostenloses Mampf-Konto. Deine Freunde sehen nur Haken, nie was du isst oder wiegst.</p><button class="btn t" data-acclogin>Anmelden oder Konto erstellen</button></div>':'<div class="card">Challenges brauchen dein Claude-Konto. In dieser Ansicht sind sie nicht verfügbar.</div>';return}
+  if(!gdb||!myId){box.innerHTML=window.__mampfNative?'<div class="card"><b>Challenges mit Freunden</b><p class="note">Dafür brauchst du ein kostenloses Mampf-Konto. Dauert 30 Sekunden.</p><button class="btn t" data-acclogin>Anmelden oder Konto erstellen</button></div>':'<div class="card">Challenges brauchen dein Claude-Konto. In dieser Ansicht sind sie nicht verfügbar.</div>';return}
   try{const me=await getProg(myId);let ch=null;if(me.joined){const s=await gdb.collection("challenges").doc(me.joined).get();if(s.exists)ch={...JSON.parse(JSON.stringify(s.data())),id:me.joined}}
     if(!ch){renderNoChallenge(me);return}
     ch.mode=ch.mode||"team";ch.theme=ch.theme||"reise";
@@ -1504,12 +1509,14 @@ $("chBox").addEventListener("click",async e=>{const b=e.target.closest("[data-nu
 
 // ---- tabs & events ----
 let lastMe="ich";
-function view(v){if(v==="me")v=lastMe;const me=["ich","stats","goals","pro","acct"].includes(v);if(me)lastMe=v;
+function miniUpd(){const m=$("miniLeft");if(m)m.textContent=$("left").textContent+" "+($("leftLbl").textContent||"kcal übrig")}
+function view(v){if(v==="me")v=lastMe;const me=["ich","stats","goals","pro","acct"].includes(v);if(me)lastMe=v;document.body.classList.toggle("slim",v!=="today");miniUpd();
   document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("hide",s.id!=="v-"+v));document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===(me?"me":v)));
   $("meNav").classList.toggle("hide",!me);document.querySelectorAll("#meNav button").forEach(b=>b.classList.toggle("on",b.dataset.me===v));
   if(v==="prog")renderProg();if(v==="friends")renderFriends();
   if(v==="stats")renderStats();if(v==="goals")renderGoals();if(v==="coach")renderCoach();if(v==="pro"){renderTrial();}if(v==="acct")renderAcct();if(v==="ich")renderIch();if(v==="pro")$("proToggle").textContent=PRO()?"Pro deaktivieren (Demo)":"Pro aktivieren (Demo)";window.scrollTo(0,0)}
 $("meNav").addEventListener("click",e=>{const b=e.target.closest("[data-me]");if(b)view(b.dataset.me)});
+$("miniLeft").addEventListener("click",()=>view("today"));new MutationObserver(miniUpd).observe($("left"),{childList:true,characterData:true,subtree:true});
 document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)view(b.dataset.v)});
 document.addEventListener("click",e=>{const t=e.target.closest("[data-pro]");if(t)view("pro")});
 $("proBtn").onclick=()=>view("pro");
