@@ -55,7 +55,7 @@ export function AccountSheet({ visible, session, onClose }: Props) {
       setWait(linkWait());
       setStep('code');
       const what = MAIL_CODE ? 'einen Code' : 'einen Link';
-      const how = MAIL_CODE ? '' : ' Öffne die E-Mail auf diesem Handy und tippe auf den Link. Schau auch im Spam-Ordner nach.';
+      const how = MAIL_CODE ? '' : ' Öffne die E-Mail auf diesem Handy und tippe auf den Link. Fragt Safari „In Mampf öffnen?“, tippe auf „Öffnen“. Keine E-Mail da? Schau auch im Spam-Ordner nach.';
       setMsg(
         r === 'sent'
           ? `Wir haben dir ${what} an ${mail} geschickt.${how}`
