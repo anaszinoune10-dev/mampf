@@ -36,7 +36,16 @@ export function appleAiShim(transport: string): string {
   // Fotos: Erst nur beschreiben lassen, was wirklich zu sehen ist (ohne Lebensmittel-Liste, die das kleine Modell zum Raten verleitet).
   // Gerechnet wird danach immer über den Text, so wie bei einer getippten Eingabe.
   var SEE=obj({essen:{type:"boolean",description:"Ist auf dem Foto wirklich Essen oder ein Getränk zu sehen?"},aufschrift:{type:"string",description:"Lesbare Marke oder Aufschrift auf einer Verpackung, sonst leer"},produkt:{type:"string",description:"Was genau zu sehen ist, mit Marke und Anzahl, z. B. 1 Mars Mini, 2 Brötchen mit Käse. Leer, wenn unklar."}},["essen","aufschrift","produkt"]);
-  async function see(imgs){var o=JSON.parse(await ask({system:"Du beschreibst Fotos für eine Kalorien-App. Nenne NUR, was wirklich auf dem Foto zu sehen ist. Lies zuerst Marken und Aufschriften auf Verpackungen. Rate nicht und erfinde nichts. Bist du unsicher, lass produkt leer. Achte auf die Form: Toast ist eine flache, viereckige Scheibe mit heller, weicher Rinde; ein Brötchen ist rund oder oval, hoch und hat eine feste, oft knusprige Kruste; Brot ist eine große Scheibe mit dunkler Rinde; ein Croissant ist hörnchenförmig; eine Brezel hat die typische Schlingenform. Zähle die Teile genau.",prompt:"Was ist auf diesem Foto zu sehen?",images:imgs,schema:SEE}));
+  // Apples eingebaute Bilderkennung (Vision): liest Text, erkennt den Bildinhalt und Barcodes. Kostenlos, auf dem Gerät.
+  async function vision(imgs){try{var v=JSON.parse(await ask({analyze:true,prompt:"",images:imgs}));return v&&typeof v==="object"?v:{}}catch(e){return {}}}
+  var HIT={};
+  // Barcode auf dem Foto: exaktes Produkt aus der Datenbank (oder live von Open Food Facts).
+  async function byCode(codes){for(var i=0;i<(codes||[]).length;i++){var c=String(codes[i]),ids=["o"+c];if(c.length===12)ids.push("o0"+c);if(c.length===13&&c[0]==="0")ids.push("o"+c.slice(1));
+      var f=null;try{if(typeof BIGMAP!=="undefined")f=ids.map(function(x){return BIGMAP.get(x)}).find(Boolean)||null;if(!f&&typeof offLookup==="function")f=await offLookup(c)}catch(e){}
+      if(f&&f.n&&f.k>=0){var t=f.n.replace(/[()]/g,"")+(f.b&&f.n.toLowerCase().indexOf(f.b.toLowerCase())<0?" von "+f.b.replace(/[()]/g,""):"");HIT[key(words(t))]=f;return "1 "+t}}return ""}
+  async function see(imgs){var v=await vision(imgs),bc=await byCode(v.codes);if(bc)return bc;
+    var tip=(v.text?"\\nText auf dem Foto (sicher gelesen): "+String(v.text).slice(0,600):"")+((v.labels||[]).length?"\\nBildinhalt laut iPhone-Bilderkennung (englisch, mit Sicherheit): "+v.labels.join(", "):"");
+    var o=JSON.parse(await ask({system:"Du beschreibst Fotos für eine Kalorien-App. Nenne NUR, was wirklich auf dem Foto zu sehen ist. Lies zuerst Marken und Aufschriften auf Verpackungen. Rate nicht und erfinde nichts. Bist du unsicher, lass produkt leer. Achte auf die Form: Toast ist eine flache, viereckige Scheibe mit heller, weicher Rinde; ein Brötchen ist rund oder oval, hoch und hat eine feste, oft knusprige Kruste; Brot ist eine große Scheibe mit dunkler Rinde; ein Croissant ist hörnchenförmig; eine Brezel hat die typische Schlingenform. Zähle die Teile genau.",prompt:"Was ist auf diesem Foto zu sehen?"+(tip?"\\n\\nHinweise vom iPhone, nutze sie:"+tip+"\\nPasst ein gelesener Markenname zum Bild, nimm genau dieses Produkt.":""),images:imgs,schema:SEE}));
     var p=String(o.produkt||"").trim(),a=String(o.aufschrift||"").trim();if(a&&p.toLowerCase().indexOf(a.toLowerCase())<0)p=(p?p+" ("+a+")":a);var h=p&&product(p);if(h)return h.cnt+" "+h.f.n.replace(/[()]/g,"")+(h.given?" "+Math.round(h.g)+" g":"");return o.essen&&p?p:""}
   // Produkte in der mitgelieferten Datenbank (BIG in index.html) nachschlagen: echte Nährwerte statt Schätzung.
   // Es zählt nur ein Treffer, bei dem alle Wörter gleich sind, sonst käme z. B. bei "Mars" ein Mars-Eis heraus.
@@ -48,7 +57,8 @@ export function appleAiShim(transport: string): string {
       if(!o||(o.por===100&&f.por!==100&&f.por>=5&&!(SNACK.test(f.n)&&f.por>120)))IDX[k]=f})});return IDX}
   function product(text){var t=String(text).trim(),m=t.match(/^(\\d{1,2})\\s*(x|stück)?\\s+(?!(g|ml|l|kg)\\b)/i),cnt=m?+m[1]||1:1,g=t.match(/(\\d+(?:[.,]\\d+)?)\\s*(kg|g|ml|l)\\b/i),par=t.match(/\\(([^)]*)\\)/);
     if(m)t=t.slice(m[0].length);var body=t.replace(/\\(.*?\\)/g," "),I=index(),f=null;
-    [body+" "+(par?par[1]:""),body,par?par[1]:""].map(function(q){return key(words(q))}).sort(function(a,b){return b.split(" ").length-a.split(" ").length}).forEach(function(k){if(!f&&k)f=I[k]||null});if(!f)return null;
+    var hk=key(words(t));if(HIT[hk])f=HIT[hk];
+    if(!f)[body+" "+(par?par[1]:""),body,par?par[1]:""].map(function(q){return key(words(q))}).sort(function(a,b){return b.split(" ").length-a.split(" ").length}).forEach(function(k){if(!f&&k)f=I[k]||null});if(!f)return null;
     var gr=g?parseFloat(g[1].replace(",","."))*(/^(kg|l)$/i.test(g[2])?1000:1):0;return {f:f,cnt:cnt,g:gr>=1&&gr<=2000?gr:f.por,given:gr>=1&&gr<=2000}}
   // Plausibilität: Ein Riegel, Keks oder eine Süßigkeit wiegt pro Stück nie Hunderte Gramm (Datenbank hat teils Packungs- statt Stückgewichte).
   var SNACK=/riegel|\bbar\b|bars?\b|keks|cookie|praline|bonbon|schokobon|waffel|kinder|snickers|twix|mars|bounty|duplo|hanuta|knoppers|kitkat|lion|balisto|milky way|yogurette|toffifee/i;
@@ -66,7 +76,7 @@ export function appleAiShim(transport: string): string {
     return it.map(function(x){var h=row(x.name)?null:product(x.name);if(!h)return toItem(x);h.cnt=x.cnt||num(x.anzahl,50)||1;return productItem(h)}).filter(function(x){return x.name&&x.kcal>=0})}
 
   function toImg(f){return new Promise(function(res,rej){var u=URL.createObjectURL(f),im=new Image();
-    im.onload=function(){var s=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+    im.onload=function(){var s=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
       c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",0.85).split(",")[1])};
     im.onerror=function(){URL.revokeObjectURL(u);rej(new Error("Bild nicht lesbar"))};im.src=u})}
   function images(o){return Promise.all((o.images||[]).map(function(f){return typeof f==="string"?f:toImg(f)}))}

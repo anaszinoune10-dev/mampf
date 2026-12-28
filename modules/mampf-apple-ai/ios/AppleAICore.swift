@@ -1,6 +1,7 @@
 // Kostenlose KI auf dem Gerät (Apple Foundation Models, ab iOS 27). Ohne Expo-Abhängigkeit, damit es sich am Mac testen lässt.
 import Foundation
 import ImageIO
+import Vision
 #if canImport(FoundationModels)
 import FoundationModels
 #endif
@@ -23,6 +24,39 @@ enum AppleAICore {
     }
     #endif
     return "unsupported"
+  }
+
+  /// Fotos mit Apples eingebauter Bilderkennung (Vision, kostenlos, auf dem Gerät) auswerten:
+  /// Text auf Verpackungen (OCR), Bildinhalt (Klassifikation) und Barcodes. Liefert JSON { text, labels, codes }.
+  static func analyze(requestJSON: String) -> String {
+    let req = (try? JSONSerialization.jsonObject(with: Data(requestJSON.utf8))) as? [String: Any] ?? [:]
+    let images: [CGImage] = (req["images"] as? [String] ?? []).compactMap { b64 in
+      guard let d = Data(base64Encoded: b64), let src = CGImageSourceCreateWithData(d as CFData, nil) else { return nil }
+      return CGImageSourceCreateImageAtIndex(src, 0, nil)
+    }
+    var texts: [String] = [], labels: [String] = [], codes: [String] = []
+    for img in images {
+      let handler = VNImageRequestHandler(cgImage: img, options: [:])
+      let text = VNRecognizeTextRequest()
+      text.recognitionLevel = .accurate
+      text.recognitionLanguages = ["de-DE", "en-US"]
+      text.usesLanguageCorrection = true
+      let classify = VNClassifyImageRequest()
+      let barcode = VNDetectBarcodesRequest()
+      barcode.symbologies = [.ean13, .ean8, .upce]
+      try? handler.perform([text, classify, barcode])
+      for o in text.results ?? [] {
+        if let c = o.topCandidates(1).first, c.confidence >= 0.3 { texts.append(c.string) }
+      }
+      let top = (classify.results ?? []).filter { $0.confidence >= 0.15 }.sorted { $0.confidence > $1.confidence }.prefix(8)
+      for o in top { labels.append("\(o.identifier.replacingOccurrences(of: "_", with: " ")) \(Int(o.confidence * 100)) %") }
+      for o in barcode.results ?? [] {
+        if let v = o.payloadStringValue, !codes.contains(v) { codes.append(v) }
+      }
+    }
+    let out: [String: Any] = ["text": texts.prefix(40).joined(separator: " | "), "labels": labels, "codes": codes]
+    let data = (try? JSONSerialization.data(withJSONObject: out)) ?? Data("{}".utf8)
+    return String(decoding: data, as: UTF8.self)
   }
 
   /// request: { system?, prompt, images?: [base64], schema?: JSON-Schema }. Mit schema ist die Antwort garantiert passendes JSON.

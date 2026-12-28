@@ -10,7 +10,10 @@ public class MampfAppleAiModule: Module {
     AsyncFunction("generate") { (request: String) async -> String in
       var out: [String: Any]
       let status = AppleAICore.status()
-      if status != "available" {
+      if request.contains("\"analyze\":true") {
+        // Bilderkennung (Vision) läuft auch ohne Apple Intelligence.
+        out = ["ok": AppleAICore.analyze(requestJSON: request)]
+      } else if status != "available" {
         out = ["err": status]
       } else {
         do { out = ["ok": try await AppleAICore.generate(requestJSON: request)] }
