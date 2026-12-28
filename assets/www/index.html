@@ -765,7 +765,7 @@ function trKey(t){const d=TR.d;if(!d)return null;const v=d[t];if(v!=null)return 
 const QT={en:["“","”"],pt:["“","”"],zh:["“","”"],es:["«","»"],fr:["« "," »"]}[LANG];
 function trText(s){if(!TR.d||s==null)return null;const core=String(s).replace(/\s+/g," ").trim();if(!core)return null;
   // Dezimalkomma aus deutschen Zahlen (z. B. „0,5“) im Englischen und Chinesischen als Punkt zeigen
-  if(!/[A-Za-zÄÖÜäöüß]/.test(core)){if((LANG==="en"||LANG==="zh")&&/^[−+±]?\d+,\d+$/.test(core))return String(s).replace(",",".");return null}
+  if(!/[A-Za-zÄÖÜäöüß]/.test(core)){if((LANG==="en"||LANG==="zh")&&/^[−+±]?\d+,\d{1,2}$/.test(core))return String(s).replace(",",".");return null}
   let r=trKey(core);if(r==null)return null;if(QT)r=r.replace(/„([^“]*)“/g,QT[0]+"$1"+QT[1]);
   return String(s).match(/^\s*/)[0]+r+String(s).match(/\s*$/)[0]}
 const T=s=>trText(s)??s;
@@ -1895,7 +1895,7 @@ async function boot(){
 }
 boot();
 {const ls=$("langSel");if(ls){let cur="auto";try{cur=localStorage.getItem("mampf:lang")||"auto"}catch(e){}
-  ls.innerHTML=LANGS.map(([v,n])=>`<option value="${v}"${v===cur?" selected":""}>${v==="auto"?T(n):n}</option>`).join("");
+  ls.innerHTML=LANGS.map(([v,n])=>`<option value="${v}"${v===cur?" selected":""}>${v==="auto"?({de:n,en:"Automatic (like iPhone)",zh:"自动（跟随 iPhone）",es:"Automático (como el iPhone)",fr:"Automatique (comme l’iPhone)",pt:"Automático (como o iPhone)"}[LANG]||n):n}</option>`).join("");
   ls.onchange=()=>{try{localStorage.setItem("mampf:lang",ls.value)}catch(e){}
     // In der App neu laden lassen, damit der gespeicherte Stand (mit neuer Sprache) übernommen wird
     if(window.__mampfNative&&window.__mampfNative.send)window.__mampfNative.send({t:"reload"});else location.reload()}}}
