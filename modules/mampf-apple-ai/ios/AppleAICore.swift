@@ -26,6 +26,25 @@ enum AppleAICore {
     return "unsupported"
   }
 
+  /// Texte auf gleicher Höhe zu Zeilen zusammenfassen (Nährwerttabelle), auch wenn das Foto leicht schief ist.
+  private static func tableRows(_ found: [VNRecognizedTextObservation]) -> [String] {
+    let items = found.compactMap { o in o.topCandidates(1).first.map { (box: o, text: $0.string) } }
+    // Neigung der Schrift aus den längsten Textzeilen bestimmen und herausrechnen.
+    let slopes = items.sorted { $0.box.boundingBox.width > $1.box.boundingBox.width }.prefix(7).compactMap { i -> CGFloat? in
+      let dx = i.box.bottomRight.x - i.box.bottomLeft.x
+      return dx > 0.05 ? (i.box.bottomRight.y - i.box.bottomLeft.y) / dx : nil
+    }.sorted()
+    let slope = slopes.isEmpty ? 0 : slopes[slopes.count / 2]
+    func y(_ o: VNRecognizedTextObservation) -> CGFloat { o.boundingBox.midY - slope * o.boundingBox.midX }
+    func height(_ o: VNRecognizedTextObservation) -> CGFloat { min(hypot(o.topLeft.x - o.bottomLeft.x, o.topLeft.y - o.bottomLeft.y), o.boundingBox.height) }
+    var lines: [[(box: VNRecognizedTextObservation, text: String)]] = []
+    for item in items.sorted(by: { y($0.box) > y($1.box) }) {
+      if let last = lines.last, abs(last.map { y($0.box) }.reduce(0, +) / CGFloat(last.count) - y(item.box)) < height(item.box) * 0.55 { lines[lines.count - 1].append(item) }
+      else { lines.append([item]) }
+    }
+    return lines.prefix(60).map { $0.sorted { $0.box.boundingBox.minX < $1.box.boundingBox.minX }.map(\.text).joined(separator: " | ") }
+  }
+
   private static let notFood: Set<String> = [
     "food", "plate", "tableware", "utensil", "fork", "knife", "spoon", "bowl", "tool", "structure", "wood_processed", "material", "textile",
     "container", "basket_container", "carton", "art", "decoration", "polka_dots", "bouquet", "foliage", "plant", "table", "furniture",
@@ -40,7 +59,7 @@ enum AppleAICore {
       guard let d = Data(base64Encoded: b64), let src = CGImageSourceCreateWithData(d as CFData, nil) else { return nil }
       return CGImageSourceCreateImageAtIndex(src, 0, nil)
     }
-    var texts: [String] = [], labels: [String] = [], codes: [String] = []
+    var texts: [String] = [], rows: [String] = [], labels: [String] = [], codes: [String] = []
     for img in images {
       let handler = VNImageRequestHandler(cgImage: img, options: [:])
       let text = VNRecognizeTextRequest()
@@ -54,6 +73,7 @@ enum AppleAICore {
       for o in text.results ?? [] {
         if let c = o.topCandidates(1).first, c.confidence >= 0.3 { texts.append(c.string) }
       }
+      rows += tableRows(text.results ?? [])
       // Geschirr, Tisch und Deko verdrängen sonst das Essen aus der kurzen Liste.
       let top = (classify.results ?? []).filter { $0.confidence >= 0.12 && !notFood.contains($0.identifier) }
         .sorted { $0.confidence > $1.confidence }.prefix(8)
@@ -62,7 +82,7 @@ enum AppleAICore {
         if let v = o.payloadStringValue, !codes.contains(v) { codes.append(v) }
       }
     }
-    let out: [String: Any] = ["text": texts.prefix(40).joined(separator: " | "), "labels": labels, "codes": codes]
+    let out: [String: Any] = ["text": texts.prefix(40).joined(separator: " | "), "rows": rows, "labels": labels, "codes": codes]
     let data = (try? JSONSerialization.data(withJSONObject: out)) ?? Data("{}".utf8)
     return String(decoding: data, as: UTF8.self)
   }

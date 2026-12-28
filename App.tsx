@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Linking, Platform, Share, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, AppState, Linking, Platform, Share, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
@@ -8,8 +8,10 @@ import { prepareWww } from './src/www';
 import { applyChange, getState, loadData } from './src/storage';
 import { bridgeScript } from './src/bridge';
 import { Scanner } from './src/Scanner';
+import { PhotoCapture } from './src/PhotoCapture';
 import { shareFile } from './src/share';
 import { appleAiGenerate } from './modules/mampf-apple-ai';
+import { nativeCall, onSpeech } from './modules/mampf-native';
 import { AccountSheet } from './src/AccountSheet';
 import { handleLoginUrl, supabase } from './src/supabase';
 import { startSync, stopSync } from './src/sync';
@@ -33,6 +35,8 @@ export default function App() {
   const [accOpen, setAccOpen] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
   const [scan, setScan] = useState(false);
+  const [camera, setCamera] = useState(false);
+  const action = useRef<string | null>(null); // Ziel vom Widget, bis die Oberfläche bereit ist
   const web = useRef<{ injectJavaScript: (js: string) => void } | null>(null);
 
   /** Ruft eine Funktion in der Web-Oberfläche auf. */
@@ -94,7 +98,16 @@ export default function App() {
   // Anmelde-Link aus der E-Mail (mampf://login?code=…), auch wenn die App dadurch erst startet.
   useEffect(() => {
     let last = '';
+    let lastAction = 0;
     const open = async (link?: string | null) => {
+      const act = link?.match(/^mampf:\/\/(foto|scan|coach)\b/)?.[1];
+      if (act) {
+        if (Date.now() - lastAction < 1500) return; // beim Kaltstart kommt der Link doppelt an
+        lastAction = Date.now();
+        if (webReady.current) callWeb('__mampfOpen', act);
+        else action.current = act;
+        return;
+      }
       if (!link || link === last) return;
       last = link;
       const r = await handleLoginUrl(link).catch(() => ({ ok: false, text: 'Anmelden hat nicht geklappt. Bitte prüfe dein Internet und fordere einen neuen Link an.' }));
@@ -105,6 +118,16 @@ export default function App() {
     Linking.getInitialURL().then(open).catch(() => {});
     const sub = Linking.addEventListener('url', (e) => open(e.url));
     return () => sub.remove();
+  }, []);
+
+  // Zurück in der App: Tageswechsel, Apple Health und Erinnerungen auffrischen. Gesprochenes an die Oberfläche geben.
+  useEffect(() => {
+    const active = AppState.addEventListener('change', (s) => s === 'active' && callWeb('__mampfActive', true));
+    const speech = onSpeech((e) => callWeb('__mampfSpeech', e));
+    return () => {
+      active.remove();
+      speech?.remove();
+    };
   }, []);
 
   // Pro-Abo
@@ -138,12 +161,16 @@ export default function App() {
         appleAiGenerate(m.req)
           .then((r) => callWeb('__mampfAi', { id: m.id, ...JSON.parse(r) }))
           .catch(() => callWeb('__mampfAi', { id: m.id, err: 'error' }));
+      else if (m.t === 'native') nativeCall(m.name, m.arg).then((r) => callWeb('__mampfNativeRes', { id: m.id, ...r }));
+      else if (m.t === 'camera') setCamera(true);
       else if (m.t === 'account') setAccOpen(true);
       else if (m.t === 'shareText') Share.share({ message: String(m.text || '') }).catch(() => {});
       else if (m.t === 'ready') {
         webReady.current = true;
         callWeb('__mampfAccount', accInfo);
         if (pro.current) callWeb('__mampfPro', pro.current);
+        if (action.current) callWeb('__mampfOpen', action.current);
+        action.current = null;
       } else if (m.t === 'buy') purchase(m.plan === 'month' ? 'month' : 'year');
       else if (m.t === 'restore') restore().then((t) => callWeb('__mampfToast', t));
       else if (m.t === 'manage') manageSubscription();
@@ -196,6 +223,13 @@ export default function App() {
       </SafeAreaView>
       </View>
       <AccountSheet visible={accOpen} session={session} onClose={() => setAccOpen(false)} />
+      <PhotoCapture
+        visible={camera}
+        onResult={(jpeg) => {
+          setCamera(false);
+          if (jpeg) callWeb('__mampfPhoto', jpeg);
+        }}
+      />
       <Scanner
         visible={scan}
         onResult={(code) => {

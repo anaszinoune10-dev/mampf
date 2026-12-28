@@ -122,23 +122,50 @@ export function appleAiShim(transport: string): string {
     if(it.some(function(x){return norm(x.name)==="ei"}))it=it.filter(function(x){return norm(x.name)!=="rührei"&&!/^\\d+ eier/.test(norm(x.name))});
     if(bn>1&&bn<=6)it.forEach(function(x){if(/^(käse|wurst|kochschinken|salami|butter|marmelade|nutella|frischkäse|honig)$/.test(norm(x.name))&&num(x.anzahl,50)<=1&&num(x.gramm,3000)<=30)x.cnt=bn});
     return it}
-  async function foods(text,imgs){if(imgs.length){text=hintOf(text)||await see(imgs);if(!text)return [];imgs=[]}
+  async function foods(text,imgs){if(imgs.length){text=hintOf(text)||await see(imgs);if(!text)return [];imgs=[];var kn=window.__mampfLearn&&window.__mampfLearn.find(text);if(kn)return kn.items}
     // Vom Foto erkannt und alles mit Richtwert oder Datenbank-Produkt: direkt rechnen, ohne das Modell nochmal schätzen zu lassen.
     var sl=SEEN[text],found=sl&&sl.map(function(x){return pizza(x.n)?{name:"Pizzastück",R:1}:{name:x.n,R:row(x.n),h:row(x.n)?null:product(x.n)}});
     if(sl&&found.every(function(x){return x.R||x.h}))return topping(sl.map(function(x,i){return {name:found[i].name,h:found[i].h,anzahl:x.c,amount:"",gramm:0,std:1}})).map(function(x){if(!x.h)return toItem(x);x.h.cnt=x.cnt||x.anzahl;return productItem(x.h)});
-    var hit=product(text);if(hit&&!row(text.replace(/^\\d+\\s+/,"")))return [productItem(hit)];
+    // Gelernte Portion: Wer "Döner" schreibt und sonst 400 g isst, bekommt seine 400 g.
+    var own=window.__mampfLearn&&!/\\d\\s*(g|gramm|kg|ml|l|liter)\\b|klein|gro(ß|ss)|halb|mini|riesig/i.test(text)?function(x,c){var o=window.__mampfLearn.portion(x.name);if(!o)return x;c=c||1;
+      return {name:x.name,amount:(c>1?c+" Stück, ":"")+Math.round(o.g*c)+" g",kcal:Math.round(o.kcal*c),protein:o.protein*c,carbs:o.carbs*c,fat:o.fat*c}}:function(x){return x};
+    var hit=product(text);if(hit&&!row(text.replace(/^\\d+\\s+/,"")))return [own(productItem(hit),hit.cnt)];
     var o=JSON.parse(await ask({system:FOODSYS,prompt:"Gegessen: "+text,images:imgs,schema:FOODS}));
     var it=topping(o.items||[]);
     // Nennt die Person kein Gewicht und keine Größe, gilt das übliche Gewicht aus der Tabelle.
     if(!/\\d\\s*(g|gramm|kg|ml|l|liter)\\b|klein|gro(ß|ss)|halb|mini|riesig|viertel|½/i.test(text))it.forEach(function(x){x.std=1});
     if(pizza(text))it.forEach(function(x){if(norm(x.name)==="pizza")x.name="Pizzastück"});
     it=it.filter(function(x,i,l){return l.findIndex(function(y){return norm(y.name)===norm(x.name)})===i});
-    return it.map(function(x){var h=row(x.name)?null:product(x.name);if(!h)return toItem(x);h.cnt=x.cnt||num(x.anzahl,50)||1;return productItem(h)}).filter(function(x){return x.name&&x.kcal>=0})}
+    return it.map(function(x){var h=row(x.name)?null:product(x.name),n=x.cnt||num(x.anzahl,50)||1;if(!h)return own(toItem(x),n);h.cnt=n;return own(productItem(h),n)}).filter(function(x){return x.name&&x.kcal>=0})}
 
   function toImg(f){return new Promise(function(res,rej){var u=URL.createObjectURL(f),im=new Image();
     im.onload=function(){var s=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
       c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",0.85).split(",")[1])};
     im.onerror=function(){URL.revokeObjectURL(u);rej(new Error("Bild nicht lesbar"))};im.src=u})}
+  // Nährwerttabelle: Zeilen aus der Texterkennung (Swift sortiert sie nach Höhe und Spalte), es zählt die Spalte pro 100 g.
+  function table(rows){var N=/(\\d+(?:[.,]\\d+)?)/g,num1=function(s){return parseFloat(s.replace(",","."))},R=(rows||[]).map(function(r){return String(r).replace(/(\\d)\\s+([.,])\\s*(\\d)/g,"$1$2$3").replace(/[<≤~]/g,"").replace(/\\b[oO]([.,]\\d)/g,"0$1")});
+    var head=R.filter(function(r){return /100\\s*(g|ml)/i.test(r)})[0]||"",ix=head.search(/100\\s*(g|ml)/i),pre=ix>0?head.slice(0,ix):"",col=/\\d\\s*(g|ml)|portion|stück|riegel|serving/i.test(pre)?1:0,o={k:null,p:null,c:null,f:null};
+    // Zahlen einer Zeile ohne Prozentangaben (Referenzmenge)
+    function vals(r,re){var m=r.match(re),s=(m?r.slice(m.index+m[0].length):r).replace(/\\d+(?:[.,]\\d+)?\\s*%/g," ");return (s.match(N)||[]).map(num1)}
+    // Steht neben dem Namen keine Zahl, liegt sie bei schiefen Fotos eine Zeile darüber oder darunter.
+    function near(i,re){var v=vals(R[i],re);if(v.length)return v;var only=function(r){return r&&/^[\\d\\s.,g|<%]+$/i.test(r)};return only(R[i-1])?vals(R[i-1]):only(R[i+1])?vals(R[i+1]):v}
+    function pick(v){return v.length?(v[col]!=null&&v.length>1?v[col]:v[0]):null}
+    R.forEach(function(r,i){
+      if(o.k===null&&/kcal/i.test(r)){var a=[],m,re=/(\\d+(?:[.,]\\d+)?)\\s*(?:\\(?\\s*)?kcal/gi;while((m=re.exec(r)))a.push(num1(m[1]));
+        if(!a.length){var z=vals(r,/kcal\\)?/i);if(/kj/i.test(r)&&z.length>1){var kc=[];for(var j=0;j+1<z.length;j++)if(Math.abs(z[j]/4.184-z[j+1])<=Math.max(3,z[j+1]*.03))kc.push(z[j+1]);a=kc.length?kc:z}else a=z}
+        o.k=pick(a)}
+      if(/ges(ä|a)ttigt|davon|saturate|zucker|sugar/i.test(r)&&!/^\\s*(fett|kohlen)/i.test(r))return;
+      if(o.f===null&&/\\bfett(?!s)|\\bfat\\b|mati(è|e)res grasses/i.test(r))o.f=pick(near(i,/fett|\\bfat\\b|mati(è|e)res grasses/i));
+      if(o.c===null&&/kohlen|carbohyd|glucides/i.test(r))o.c=pick(near(i,/kohlen\\S*|carbohyd\\S*|glucides/i));
+      if(o.p===null&&/eiwei|prot(e|é)in/i.test(r))o.p=pick(near(i,/eiwei\\S*|prot(e|é)in\\S*/i))});
+    if(o.k===null)R.forEach(function(r){var m=r.match(/(\\d{2,4})\\s*kj\\D{0,4}(\\d{1,3})/i);if(o.k===null&&m)o.k=+m[2]});
+    // kJ gegenprüfen: 1 kcal = 4,184 kJ. Passt der gelesene kcal-Wert nicht, zählt der umgerechnete.
+    var kj=[];R.forEach(function(r){var m,re=/(\\d{2,4})\\s*kj/gi;while((m=re.exec(r)))kj.push(+m[1])});var kk=pick(kj);
+    if(kk&&kk<=3780&&(o.k===null||Math.abs(o.k-kk/4.184)>Math.max(4,o.k*.06)))o.k=Math.round(kk/4.184);
+    ["p","c","f"].forEach(function(x){if(o[x]>100)o[x]=null});if(o.k>902)o.k=null;
+    var s=4*(o.p||0)+4*(o.c||0)+9*(o.f||0);o.ok=o.k!==null&&o.p!==null&&o.c!==null&&o.f!==null&&Math.abs(s-o.k)<=Math.max(25,o.k*.2);return o}
+  window.__mampfTable=table;
+  window.__mampfVision=async function(file){var v=await vision([await toImg(file)]);return table(v.rows)};
   function images(o){return Promise.all((o.images||[]).map(function(f){return typeof f==="string"?f:toImg(f)}))}
 
   var COACH="Du bist der Mampf-Coach in einer Kalorienzähler-App. Antworte auf Deutsch, per Du, locker und kurz (höchstens 80 Wörter), ohne Markdown, Listen mit \\"- \\".\\n"+
@@ -163,8 +190,16 @@ export function appleAiShim(transport: string): string {
 
   async function coach(sys,ctx,msg,hist,imgs,opts){
     var tools=opts.tools,has=function(n){return tools.find(function(t){return t.name===n})},quiet=/Ohne-Zahlen-Modus/.test(ctx),acts=[];
-    var lastA=(hist.filter(function(m){return m.role==="assistant"}).slice(-1)[0]||{}).content||"",sug=String(lastA).match(/^Ich sehe: (.+?)\\. Stimmt das\\?/);
+    var lastA=(hist.filter(function(m){return m.role==="assistant"}).slice(-1)[0]||{}).content||"",sug=String(lastA).match(/^Ich sehe: (.+?)(?:, wie beim letzten Mal)?\\. Stimmt das\\?/),fixed=null;
+    // Korrektur eines Fotos: "Nein, das war ein Döner", "nur 2 Stück", "150 g".
+    if(!imgs.length&&sug&&!/\\?\\s*$/.test(msg)){var rest=msg.trim().replace(/^(nein|nee|ne|nö|falsch|doch)[\\s,.!]*/i,"").replace(/^(das|es)\\s+(war|waren|ist|sind)\\s+/i,"").replace(/^nur\\s+/i,"").trim(),one=sug[1].indexOf(",")<0,q;
+      if(rest!==msg.trim()&&!rest)return "Okay, was war es dann? Schreib es mir kurz, zum Beispiel „Döner 400 g“.";
+      if(/^(danke|egal|lass|vergiss|abbrechen|nichts)/i.test(rest))return "Okay, ich trage nichts ein.";
+      if(one&&(q=rest.match(/^(\\d{1,2})\\s*(stück|scheiben?)?$/i)))fixed=q[1]+" "+sug[1].replace(/^\\d+\\s+/,"");
+      else if(one&&(q=rest.match(/^(\\d{2,4})\\s*(g|gramm|ml)$/i)))fixed=sug[1].replace(/\\s*\\d+\\s*(g|ml)$/,"")+" "+q[1]+" g";
+      else if(rest!==msg.trim())fixed=rest}
     if(!imgs.length&&sug&&/^(ja|jap|jo|jup|yes|stimmt|genau|passt|richtig|korrekt|trag (es |das )?ein)\\b/i.test(msg.trim())){msg=sug[1];acts=["add_to_diary"]}
+    else if(fixed){msg=fixed;acts=["add_to_diary"]}
     else if(imgs.length)acts=/Speisekarte/.test(msg)?[]:/Kassenbon/.test(msg)?["save_pantry"]:["add_to_diary"];
     else if(risky(msg))return HELP;
     else if(!/trag|einplan|plan (das|es|den)/i.test(msg)&&(/\\?\\s*$/.test(msg)||/^(was|wie|kann|darf|soll|welche|warum|gib|erstell|schreib|mach mir)/i.test(msg)))acts=[];
@@ -175,7 +210,10 @@ export function appleAiShim(transport: string): string {
     var said=[];
     for(var i=0;i<acts.length;i++){var n=acts[i],t=has(n),a,r;if(!t)continue;
       if(n==="add_to_diary"&&imgs.length&&!hintOf(msg)){var seen=await see(imgs);
-        var pre=seen?await foods(seen,[]):[],sum=pre.reduce(function(a,x){return a+x.kcal},0),det=pre.length&&!quiet?" ("+pre.map(function(x){return x.amount}).join(", ")+", zusammen etwa "+sum+" kcal)":"";
+        var ln=seen&&window.__mampfLearn?window.__mampfLearn.find(seen):null,pp=has("propose_items");
+        var pre=ln?ln.items:seen?await foods(seen,[]):[];
+        if(pp&&pre.length){await pp.execute({seen:seen,label:ln?ln.label:seen,known:!!ln,items:pre});said.push("Ich sehe: "+seen+". Stimmt das?");continue}
+        var sum=pre.reduce(function(a,x){return a+x.kcal},0),det=pre.length&&!quiet?" ("+pre.map(function(x){return x.amount}).join(", ")+", zusammen etwa "+sum+" kcal)":"";
         said.push(seen?"Ich sehe: "+seen+". Stimmt das?"+det+" Dann antworte mit „ja“, und ich trage es ein. Sonst schreib mir kurz, was es war und wie groß, zum Beispiel „1 Mini-Riegel“.":"Auf dem Foto erkenne ich das leider nicht sicher. Schreib mir kurz, was es war, zum Beispiel „1 Mars Mini“, dann trage ich es ein.");continue}
       if(n==="add_to_diary"){var items=await foods(imgs.length?hintOf(msg):msg,[]);if(!items.length)continue;
         r=await t.execute({meal:mealNow(ctx,msg),items:items});var k=items.reduce(function(s,x){return s+x.kcal},0);

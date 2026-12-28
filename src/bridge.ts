@@ -4,6 +4,7 @@ import { Platform } from 'react-native';
 import { aiShim } from './aiShim';
 import { appleAiShim } from './appleAiShim';
 import { appleAiStatus } from '../modules/mampf-apple-ai';
+import { hasNative } from '../modules/mampf-native';
 import { sharedShim } from './sharedShim';
 
 const AI_URL = process.env.EXPO_PUBLIC_SUPABASE_URL || '';
@@ -34,8 +35,15 @@ export function bridgeScript(saved: Record<string, string>, platform: string, au
   P.setItem=function(k,v){set.call(this,k,v);if(this===localStorage&&String(k).indexOf("mampf:")===0)post({t:"ls",op:"set",k:String(k),v:String(v)})};
   P.removeItem=function(k){rem.call(this,k);if(this===localStorage&&String(k).indexOf("mampf:")===0)post({t:"ls",op:"remove",k:String(k)})};
   P.clear=function(){clr.call(this);if(this===localStorage)post({t:"ls",op:"clear"})};
-  window.__mampfNative={platform:${JSON.stringify(platform)},store:${STORE},apple:${APPLE},send:post};
+  window.__mampfNative={platform:${JSON.stringify(platform)},store:${STORE},apple:${APPLE},ios:${hasNative},send:post};
+  // iPhone-Funktionen (modules/mampf-native): call(name, arg) liefert { ok } oder { err }.
+  var nn=0,wait={};window.__mampfNativeRes=function(m){var r=wait[m.id];if(r){delete wait[m.id];r(m)}};
+  window.__mampfNative.call=function(name,arg){return new Promise(function(res){var id=++nn;wait[id]=res;post({t:"native",id:id,name:name,arg:arg||{}})})};
+  // Diktieren über die Spracherkennung des iPhones.
+  var dP=[],dF=[],dS=[];window.__mampfSpeech=function(e){if(e.final){if(e.text)dF.forEach(function(f){f({text:e.text})})}else dP.forEach(function(f){f({text:e.text})});if(e.state==="idle")dS.forEach(function(f){f({state:"idle"})})};
+  var dict={onPartial:function(f){dP.push(f)},onFinal:function(f){dF.push(f)},onState:function(f){dS.push(f)},
+    start:async function(){var r=await window.__mampfNative.call("speechStart");if(r.err){var e=new Error(r.err);e.code=r.err;throw e}},stop:function(){return window.__mampfNative.call("speechStop")}};
   var downloads={save:function(o){post({t:"save",name:String(o&&o.filename||"mampf.json"),data:String(o&&o.data||"")});return Promise.resolve()}};
-  window.claude={use:async function(n){return n==="downloads"?downloads:null}};
+  window.claude={use:async function(n){return n==="downloads"?downloads:n==="dictation"&&${hasNative}?dict:null}};
 })();${aiScript()}${AI_URL && AI_KEY && auth ? sharedShim(AI_URL, AI_KEY, auth.token, auth.uid) : ''}true;`;
 }
