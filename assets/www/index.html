@@ -1829,7 +1829,7 @@ $("delYes").onclick=async()=>{$("delYes").disabled=true;
   for(const k of await allKeys()){delete cache[k];if(col){try{const r=col.doc(k);if(r.delete)await r.delete();else await r.set({})}catch(e){}}else{try{localStorage.removeItem(LS+k)}catch(e){}}}
   if(gdb&&myId){for(const c of ["progress","reports","challenges"]){try{const r=gdb.collection(c).doc(myId);if(r.delete)await r.delete()}catch(e){}}}
   for(const k in cache)delete cache[k];prof=JSON.parse(PROF0);day=new Date();cur={e:[],sp:[],ml:0};prevDay=null;carry=0;lastSync="";
-  $("delConfirm").classList.add("hide");$("delYes").disabled=false;view("today");await loadDay();toast("Alle Daten gelöscht");obOpen()};
+  $("delConfirm").classList.add("hide");$("delYes").disabled=false;view("today");await loadDay();planRem();toast("Alle Daten gelöscht");obOpen()};
 async function boot(){
   render();loadBig();
   let db=null,user=null;
