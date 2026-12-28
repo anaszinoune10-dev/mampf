@@ -26,6 +26,12 @@ enum AppleAICore {
     return "unsupported"
   }
 
+  private static let notFood: Set<String> = [
+    "food", "plate", "tableware", "utensil", "fork", "knife", "spoon", "bowl", "tool", "structure", "wood_processed", "material", "textile",
+    "container", "basket_container", "carton", "art", "decoration", "polka_dots", "bouquet", "foliage", "plant", "table", "furniture",
+    "tablecloth", "people", "adult", "hand", "document", "printed_page", "machine", "consumer_electronics", "computer", "interior_room", "blue_sky", "outdoor",
+  ]
+
   /// Fotos mit Apples eingebauter Bilderkennung (Vision, kostenlos, auf dem Gerät) auswerten:
   /// Text auf Verpackungen (OCR), Bildinhalt (Klassifikation) und Barcodes. Liefert JSON { text, labels, codes }.
   static func analyze(requestJSON: String) -> String {
@@ -48,7 +54,9 @@ enum AppleAICore {
       for o in text.results ?? [] {
         if let c = o.topCandidates(1).first, c.confidence >= 0.3 { texts.append(c.string) }
       }
-      let top = (classify.results ?? []).filter { $0.confidence >= 0.15 }.sorted { $0.confidence > $1.confidence }.prefix(8)
+      // Geschirr, Tisch und Deko verdrängen sonst das Essen aus der kurzen Liste.
+      let top = (classify.results ?? []).filter { $0.confidence >= 0.12 && !notFood.contains($0.identifier) }
+        .sorted { $0.confidence > $1.confidence }.prefix(8)
       for o in top { labels.append("\(o.identifier.replacingOccurrences(of: "_", with: " ")) \(Int(o.confidence * 100)) %") }
       for o in barcode.results ?? [] {
         if let v = o.payloadStringValue, !codes.contains(v) { codes.append(v) }

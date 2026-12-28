@@ -21,57 +21,117 @@ export function appleAiShim(transport: string): string {
     "Döner 350 g | 215/11/20/10; Dürüm 400 g | 215/10/22/10; Pizza 400 g | 245/10/30/9; Burger 220 g | 250/13/20/13; Sushi 1 Stück 30 g | 150/6/28/2; Salat 150 g | 20/1/3/0; Gemüse 150 g | 30/2/5/0; Suppe 300 g | 45/2/5/2; "+
     "Schokolade 25 g | 540/7/56/31; Chips 50 g | 540/6/50/35; Kuchen 120 g | 350/5/45/16; Eis 1 Kugel 50 g | 200/4/24/10; Nüsse 30 g | 610/20/15/52; Öl 10 g | 880/0/0/100; "+
     "Cola 330 g | 42/0/11/0; Saft 200 g | 45/0/10/0; Bier 500 g | 42/0/3/0; Wein 200 g | 80/0/2/0; Kaffee mit Milch 200 g | 15/1/1/1; Proteinshake 300 g | 50/8/3/1.";
-  var ROWS=TAB.replace(/\\.$/,"").split("; ").map(function(x){var m=x.match(/^(.*?) (\\d+) g \\| (.*)$/),v=m[3].split("/").map(Number);return {n:m[1],g:+m[2],v:v}});
-  function norm(s){return String(s).toLowerCase().replace(/\\(.*?\\)/g,"").replace(/^(scheiben?|teller|portion|glas|dose|flasche|tasse|stück|1 kugel)\\s+/,"").replace(/ (1 stück|1 kugel|gekocht|paniert)$/,"").replace(/^eier$/,"ei").replace(/^(brote|vollkornbrot|mischbrot)$/,"brot").replace(/^semmeln?$/,"brötchen").replace(/^(äpfel)$/,"apfel").replace(/^bananen$/,"banane").trim()}
-  function row(name){var n=norm(name);return ROWS.find(function(r){return norm(r.n)===n})}
+  // Weitere Richtwerte, die nicht im Prompt stehen (sonst wird er für das kleine Modell zu lang).
+  var TAB2="Croissant 60 g | 406/8/45/21; Brezel 85 g | 290/9/56/3; Laugenstange 85 g | 290/9/56/3; Bagel 90 g | 265/10/51/2; Baguette 60 g | 260/9/54/1; Körnerbrötchen 70 g | 280/10/46/6; Fladenbrot 100 g | 260/8/52/2; "+
+    "Pizzastück 110 g | 250/10/30/9; Omelett 120 g | 155/11/1/12; Spiegelei 55 g | 190/13/1/15; Sandwich 180 g | 240/11/25/10; Wrap 250 g | 210/10/23/8; Frikadelle 100 g | 240/17/8/15; Bratwurst 100 g | 290/13/1/26; Leberkäse 120 g | 280/12/1/25; Fischstäbchen 30 g | 200/13/18/8; Chicken Nugget 18 g | 250/15/16/14; Garnelen 100 g | 90/20/0/1; Speck 20 g | 330/16/1/29; Kochschinken 20 g | 110/20/1/3; Salami 10 g | 380/22/1/32; Hackfleisch 125 g | 235/20/0/17; Tofu 100 g | 144/15/3/8; "+
+    "Lasagne 350 g | 160/8/13/8; Curry mit Reis 400 g | 140/7/17/5; Gebratener Reis 300 g | 165/5/26/4; Gebratene Nudeln 350 g | 160/6/21/5; Ramen 500 g | 90/5/10/3; Bowl 450 g | 140/8/15/5; Kartoffelpüree 200 g | 100/2/14/4; Bratkartoffeln 200 g | 150/3/20/6; Knödel 90 g | 130/4/25/1; Kroketten 100 g | 220/4/28/10; "+
+    "Schokoriegel 45 g | 480/5/62/23; Praline 12 g | 550/6/52/35; Keks 10 g | 480/6/65/21; Muffin 90 g | 390/5/48/19; Donut 60 g | 420/6/47/23; Waffel 70 g | 320/7/40/15; Pfannkuchen 90 g | 210/7/26/9; Gummibärchen 40 g | 343/7/77/0; Popcorn 30 g | 450/9/60/18; "+
+    "Orange 150 g | 47/1/9/0; Mandarine 70 g | 50/1/11/0; Birne 160 g | 57/0/13/0; Kiwi 75 g | 60/1/11/1; Pfirsich 130 g | 42/1/9/0; Erdbeeren 150 g | 32/1/6/0; Himbeeren 100 g | 36/1/5/0; Heidelbeeren 100 g | 57/1/12/0; Weintrauben 100 g | 69/1/16/0; Melone 200 g | 32/1/7/0; Ananas 100 g | 52/0/12/0; Mango 150 g | 62/1/14/0; "+
+    "Tomate 100 g | 18/1/3/0; Gurke 100 g | 15/1/2/0; Paprika 150 g | 31/1/5/0; Karotte 80 g | 41/1/7/0; Brokkoli 200 g | 34/3/3/0; Avocado 80 g | 160/2/2/15; Erbsen 100 g | 82/6/11/1; Mais 80 g | 90/3/16/1; Pilze 100 g | 25/3/1/0; Bohnen 100 g | 100/7/15/1; "+
+    "Mozzarella 125 g | 254/18/1/20; Feta 50 g | 264/14/4/21; Frischkäse 30 g | 240/6/4/23; Quark 250 g | 67/12/4/0; Honig 20 g | 320/0/80/0; Ketchup 20 g | 105/1/24/0; Mayonnaise 15 g | 700/1/2/77; Soße 60 g | 90/2/7/6; "+
+    "Kaffee 200 g | 2/0/0/0; Tee 250 g | 1/0/0/0; Cappuccino 200 g | 40/2/3/2; Latte Macchiato 300 g | 55/3/5/3; Kakao 250 g | 80/3/11/3; Limonade 330 g | 40/0/10/0; Energydrink 250 g | 46/0/11/0; Smoothie 250 g | 55/1/12/0; Eistee 330 g | 28/0/7/0; Cola Zero 330 g | 0/0/0/0.";
+  function rows(T){return T.replace(/\\.$/,"").split("; ").map(function(x){var m=x.match(/^(.*?) (\\d+) g \\| (.*)$/),v=m[3].split("/").map(Number);return {n:m[1],g:+m[2],v:v}})}
+  var ROWS=rows(TAB),ALL=ROWS.concat(rows(TAB2));
+  var ALIAS={eier:"ei",brote:"brot",vollkornbrot:"brot",mischbrot:"brot",graubrot:"brot",bauernbrot:"brot",weißbrot:"brot","weißes brot":"brot","dunkles brot":"brot",schwarzbrot:"brot",roggenbrot:"brot",toastscheibe:"toast",laugenbrötchen:"laugenstange",brotscheibe:"brot",brotscheiben:"brot",semmel:"brötchen",semmeln:"brötchen",kaisersemmel:"brötchen",schrippe:"brötchen",weizenbrötchen:"brötchen",mohnbrötchen:"brötchen",sesambrötchen:"brötchen",vollkornbrötchen:"körnerbrötchen",mehrkornbrötchen:"körnerbrötchen",
+    toastbrot:"toast",toastbrote:"toast",toasts:"toast",toastscheiben:"toast",äpfel:"apfel",bananen:"banane",brezeln:"brezel",breze:"brezel",pretzel:"brezel",brezn:"brezel",laugenbrezel:"brezel",croissants:"croissant",bagels:"bagel",pizzastücke:"pizzastück",pizzaecke:"pizzastück","pizza margherita":"pizza","pizza salami":"pizza",omelette:"omelett",omelettes:"omelett",omeletts:"omelett",spiegeleier:"spiegelei","gekochtes ei":"ei","gekochte eier":"ei",
+    sandwiches:"sandwich",wraps:"wrap",frikadellen:"frikadelle",bulette:"frikadelle",buletten:"frikadelle",bratwürste:"bratwurst","chicken nuggets":"chicken nugget",nuggets:"chicken nugget",schnitzel:"schnitzel","wiener schnitzel":"schnitzel","paniertes schnitzel":"schnitzel","pommes frites":"pommes",kartoffel:"kartoffeln",spaghetti:"nudeln",penne:"nudeln",pasta:"nudeln","spaghetti mit bolognese":"spaghetti bolognese","spaghetti mit tomatensauce":"nudeln mit tomatensauce","nudeln mit bolognese":"spaghetti bolognese",würste:"bratwurst",würstchen:"bratwurst",cocacola:"cola","coca-cola":"cola","coca cola":"cola","coca-cola zero":"cola zero","döner kebab":"döner",dönertasche:"döner",kebab:"döner",hamburger:"burger",cheeseburger:"burger",
+    schokoladenriegel:"schokoriegel",pralinen:"praline",kekse:"keks",cookie:"keks",cookies:"keks",muffins:"muffin",donuts:"donut",waffeln:"waffel",orangen:"orange",mandarinen:"mandarine",birnen:"birne",kiwis:"kiwi",erdbeere:"erdbeeren",himbeere:"himbeeren",trauben:"weintrauben",tomaten:"tomate",kirschtomaten:"tomate",gurken:"gurke",gurkenscheiben:"gurke",karotten:"karotte",möhre:"karotte",möhren:"karotte",champignons:"pilze",orangensaft:"saft",apfelsaft:"saft","schwarzer kaffee":"kaffee",espresso:"kaffee",milchkaffee:"kaffee mit milch",limo:"limonade",rotwein:"wein",weißwein:"wein",blattsalat:"salat","grüner salat":"salat","gemischter salat":"salat",beilagensalat:"salat",gouda:"käse",cheddar:"käse",schinken:"kochschinken",aufschnitt:"wurst","nuss-nougat-creme":"nutella",konfitüre:"marmelade",sauce:"soße",hähnchen:"hähnchenbrust",hähnchenfilet:"hähnchenbrust",lachsfilet:"lachs"};
+  function norm(s){var n=String(s).toLowerCase().replace(/\\(.*?\\)/g,"").trim().replace(/^(scheiben?|teller|schale|schüssel|portion(en)?|gl(as|äser)|dosen?|flaschen?|tassen?|stück(e)?|stapel|handvoll|kugeln?)\\s+/,"").replace(/ (1 stück|1 kugel|gekocht|paniert)$/,"").trim();return ALIAS.hasOwnProperty(n)?ALIAS[n]:n}
+  function row(name){var n=norm(name),find=function(n){return ALL.find(function(r){return norm(r.n)===n})};return find(n)||(n.length>4?find(norm(n.replace(/(en|n|s|e)$/,"")))||find(norm(n.replace(/n$/,""))):undefined)}
   var FOODSYS="Du bist Ernährungsexperte und schätzt Mahlzeiten mit deutschen Standardwerten. Nenne jede gegessene Speise genau einmal. Fertige Gerichte (Spaghetti Bolognese, Döner, Pizza) sind EIN Lebensmittel. Lass nichts weg und erfinde nichts dazu. Wasser und Sport gehören nicht dazu.\\n"+
     "Beispiel: \\"2 Brote mit Käse und ein Saft\\" ergibt drei Einträge: Brot anzahl 2, Scheibe Käse anzahl 2, Saft anzahl 1. \\"3 Eier mit Speck\\" ergibt Ei anzahl 3 und Speck.\\n"+
     "Ein Schokoriegel wiegt meist 20 bis 60 g, ein Mini-Riegel etwa 15 bis 20 g. Belag wie Käse zählt je Brötchen oder Brot eine Scheibe. Nennt die Person ein Gewicht, nimm genau das und anzahl 1.\\n"+
     "Übliches Gewicht: "+ROWS.map(function(r){return r.n+" "+r.g+" g"}).join(", ")+".";
   function num(x,max){x=+x;return isFinite(x)?Math.max(0,Math.min(max,x)):0}
   // Aus Gewicht und Werten pro 100 g rechnen. Passen kcal und Nährstoffe nicht zusammen, zählt die Summe der Nährstoffe nicht mehr als die kcal-Angabe.
-  function toItem(x){var cnt=num(x.anzahl,50)||1,am=String(x.amount).match(/^(\\d+)(?!\\d|[.,/])\\s*(?!\\s*(g|ml|l|kg)\\b)/);if(cnt===1&&am&&+am[1]>1&&+am[1]<=20)cnt=+am[1];if(x.cnt)cnt=x.cnt;var g=piece(x.name,num(x.gramm,3000),0)*cnt,R=row(x.name),v=R?R.v:[num(x.kcal100,900),num(x.protein100,100),num(x.carbs100,100),num(x.fat100,100)],k=v[0],p=v[1],c=v[2],f=v[3],sum=4*p+4*c+9*f;
+  function toItem(x){var cnt=num(x.anzahl,50)||1,am=String(x.amount).match(/^(\\d+)(?!\\d|[.,/])\\s*(?!\\s*(g|ml|l|kg)\\b)/);if(cnt===1&&am&&+am[1]>1&&+am[1]<=20)cnt=+am[1];if(x.cnt)cnt=x.cnt;var R=row(x.name),g=piece(x.name,R&&x.std?R.g:num(x.gramm,3000)||(R?R.g:100),0)*cnt,v=R?R.v:[num(x.kcal100,900),num(x.protein100,100),num(x.carbs100,100),num(x.fat100,100)],k=v[0],p=v[1],c=v[2],f=v[3],sum=4*p+4*c+9*f;
     if(!R&&sum>0&&k>0&&sum>k*1.25){var q=k/sum;p*=q;c*=q;f*=q}
-    var r=function(v){return Math.round(v*g/10)/10};return {name:x.name,amount:/^\\s*\\d*\\s*$/.test(x.amount)||norm(x.amount)===norm(x.name)?(cnt>1?cnt+" Stück, ":"")+Math.round(g)+" g":x.amount,kcal:Math.round(k*g/100),protein:r(p),carbs:r(c),fat:r(f)}}
+    var r=function(v){return Math.round(v*g/10)/10};return {name:x.name,amount:x.cnt>1||/^\\s*[\\d.,]*\\s*(g|gramm|ml)?\\s*$/i.test(x.amount)||norm(x.amount)===norm(x.name)?(cnt>1?cnt+" Stück, ":"")+Math.round(g)+" g":/\\d\\s*(g|ml|l|kg)\\b/.test(x.amount)?x.amount:x.amount+", "+Math.round(g)+" g",kcal:Math.round(k*g/100),protein:r(p),carbs:r(c),fat:r(f)}}
   // Fotos: Erst nur beschreiben lassen, was wirklich zu sehen ist (ohne Lebensmittel-Liste, die das kleine Modell zum Raten verleitet).
   // Gerechnet wird danach immer über den Text, so wie bei einer getippten Eingabe.
-  var SEE=obj({essen:{type:"boolean",description:"Ist auf dem Foto wirklich Essen oder ein Getränk zu sehen?"},aufschrift:{type:"string",description:"Lesbare Marke oder Aufschrift auf einer Verpackung, sonst leer"},produkt:{type:"string",description:"Was genau zu sehen ist, mit Marke und Anzahl, z. B. 1 Mars Mini, 2 Brötchen mit Käse. Leer, wenn unklar."}},["essen","aufschrift","produkt"]);
+  var SEE=obj({essen:{type:"boolean",description:"Ist auf dem Foto wirklich Essen oder ein Getränk zu sehen?"},aufschrift:{type:"string",description:"Lesbare Marke oder Aufschrift auf einer Verpackung, sonst leer"},produkt:{type:"string",description:"Was genau zu sehen ist, mit Marke, Anzahl, Belag und Beilagen, z. B. 1 Mars Mini, 2 Brötchen mit Käse, 1 Schnitzel mit Pommes."},lebensmittel:{type:"array",description:"Alle Lebensmittel aus produkt einzeln, auch Belag, Aufstrich und Beilagen. Leer, wenn unklar.",items:obj({name:{type:"string",description:"Genauer deutscher Name in der Einzahl, bei Verpackungen mit Marke, z. B. Mars Mini, Brötchen, Käse"},anzahl:{type:"number",description:"Wie viele Stück oder Scheiben zu sehen sind"}},["name","anzahl"])}},["essen","aufschrift","produkt","lebensmittel"]);
   // Apples eingebaute Bilderkennung (Vision): liest Text, erkennt den Bildinhalt und Barcodes. Kostenlos, auf dem Gerät.
   async function vision(imgs){try{var v=JSON.parse(await ask({analyze:true,prompt:"",images:imgs}));return v&&typeof v==="object"?v:{}}catch(e){return {}}}
-  var HIT={};
+  var HIT={},SEEN={};
+  // Produktdatenbank der Oberfläche (index.html stellt sie als window.__mampfFoods bereit).
+  function db(){return window.__mampfFoods||{list:[],get:function(){return null},lookup:async function(){return null}}}
   // Barcode auf dem Foto: exaktes Produkt aus der Datenbank (oder live von Open Food Facts).
   async function byCode(codes){for(var i=0;i<(codes||[]).length;i++){var c=String(codes[i]),ids=["o"+c];if(c.length===12)ids.push("o0"+c);if(c.length===13&&c[0]==="0")ids.push("o"+c.slice(1));
-      var f=null;try{if(typeof BIGMAP!=="undefined")f=ids.map(function(x){return BIGMAP.get(x)}).find(Boolean)||null;if(!f&&typeof offLookup==="function")f=await offLookup(c)}catch(e){}
-      if(f&&f.n&&f.k>=0){var t=f.n.replace(/[()]/g,"")+(f.b&&f.n.toLowerCase().indexOf(f.b.toLowerCase())<0?" von "+f.b.replace(/[()]/g,""):"");HIT[key(words(t))]=f;return "1 "+t}}return ""}
-  async function see(imgs){var v=await vision(imgs),bc=await byCode(v.codes);if(bc)return bc;
+      var f=null;try{f=ids.map(function(x){return db().get(x)}).find(Boolean)||null;if(!f)f=await db().lookup(c)}catch(e){}
+      if(f&&f.n&&f.k>=0){var t=f.n.replace(/[()]/g,"")+(f.b&&f.n.toLowerCase().indexOf(f.b.toLowerCase())<0?" von "+f.b.replace(/[()]/g,""):"");t=t.replace(/\\d+\\s*x\\s*(?=\\d)/gi,"").replace(/\\d+([.,]\\d+)?\\s*(g|ml|l|kg)\\b/gi,"").replace(/\\s+/g," ").trim();HIT[key(words(t))]=f;return {t:t,f:f}}}return null}
+  // Gewicht auf der Verpackung ("52,7 g", "0,33 l"), nur wenn es zu einer Einzelportion passt. Auf der Nährwerttabelle stehen andere Zahlen.
+  function printed(text){if(/n(ä|a)hrwert|nutrition|energie|brennwert|eiwei(ß|ss)|kohlenhydrat/i.test(text))return "";var re=/(\\d+(?:[.,]\\d+)?)\\s*(g|ml|cl|l)(?![a-z])/gi,m,out=[];
+    if(/\\d\\s*[x×]\\s*\\d/i.test(text))return "";while((m=re.exec(text))){var u=m[2].toLowerCase(),n=parseFloat(m[1].replace(",","."))*(u==="l"?1000:u==="cl"?10:1);if(u==="g"?n>=10&&n<=120:n>=100&&n<=500)out.push(Math.round(n)+(u==="g"?" g":" ml"))}
+    return out.filter(function(x,i){return out.indexOf(x)===i}).length===1?" "+out[0]:""}
+  async function see(imgs){var v=await vision(imgs),bc=await byCode(v.codes),pw=printed(String(v.text||""));if(bc)return "1 "+bc.t+(bc.f.por===100?pw:"");
     var tip=(v.text?"\\nText auf dem Foto (sicher gelesen): "+String(v.text).slice(0,600):"")+((v.labels||[]).length?"\\nBildinhalt laut iPhone-Bilderkennung (englisch, mit Sicherheit): "+v.labels.join(", "):"");
-    var o=JSON.parse(await ask({system:"Du beschreibst Fotos für eine Kalorien-App. Nenne NUR, was wirklich auf dem Foto zu sehen ist. Lies zuerst Marken und Aufschriften auf Verpackungen. Rate nicht und erfinde nichts. Bist du unsicher, lass produkt leer. Achte auf die Form: Toast ist eine flache, viereckige Scheibe mit heller, weicher Rinde; ein Brötchen ist rund oder oval, hoch und hat eine feste, oft knusprige Kruste; Brot ist eine große Scheibe mit dunkler Rinde; ein Croissant ist hörnchenförmig; eine Brezel hat die typische Schlingenform. Zähle die Teile genau.",prompt:"Was ist auf diesem Foto zu sehen?"+(tip?"\\n\\nHinweise vom iPhone, nutze sie:"+tip+"\\nPasst ein gelesener Markenname zum Bild, nimm genau dieses Produkt.":""),images:imgs,schema:SEE}));
-    var p=String(o.produkt||"").trim(),a=String(o.aufschrift||"").trim();if(a&&p.toLowerCase().indexOf(a.toLowerCase())<0)p=(p?p+" ("+a+")":a);var h=p&&product(p);if(h)return h.cnt+" "+h.f.n.replace(/[()]/g,"")+(h.given?" "+Math.round(h.g)+" g":"");return o.essen&&p?p:""}
+    var o=JSON.parse(await ask({system:"Du beschreibst Fotos für eine Kalorien-App. Nenne NUR, was wirklich auf dem Foto zu sehen ist. Lies zuerst Marken und Aufschriften auf Verpackungen. Rate nicht und erfinde nichts. Fertige Gerichte (Pizza, Döner, Burger, Spaghetti Bolognese) sind EIN Lebensmittel, Beilagen und Belag zählen einzeln. Teller, Besteck und Deko gehören nicht dazu. Zähle die Teile genau.\\n"+
+        "Achte auf die Form: Toast ist eine flache, viereckige Scheibe, oft diagonal zu Dreiecken geschnitten; ein Brötchen ist rund oder oval, hoch und hat rundum Kruste; Brot ist eine Scheibe mit dunkler Rinde. Flaches paniertes Fleisch ist Schnitzel, Fladenbrot gefüllt mit Fleisch und Salat ist Döner, Nudeln mit Hackfleischsoße sind Spaghetti Bolognese.",
+      prompt:"Was ist auf diesem Foto zu sehen?"+(tip?"\\n\\nHinweise vom iPhone, nutze sie:"+tip+"\\nPasst ein gelesener Markenname zum Bild, nimm genau dieses Produkt.":""),images:imgs,schema:SEE}));
+    var a=String(o.aufschrift||"").trim(),L=(o.lebensmittel||[]).map(function(x){return {n:String(x.name||"").replace(/^\\d+\\s*x?\\s+/,"").replace(/[(),]/g," ").replace(/\\s+/g," ").trim(),c:Math.max(1,Math.min(20,Math.round(+x.anzahl)||1))}}).map(function(x){if(BULK.test(norm(x.n)))x.c=1;if(norm(x.n)==="pizza"&&(x.c>1||pizza(String(o.produkt))))x.n="Pizzastück";return x}).filter(function(x){return x.n&&!/^(teller|besteck|wasser|gewürze?|kräuter|deko|serviette|gr(ü|u)nes blatt|blatt)$/i.test(x.n)});
+    L=L.filter(function(x,i){return L.findIndex(function(y){return norm(y.n)===norm(x.n)})===i});
+    if(!o.essen&&!a)return "";
+    // Verpacktes Produkt: Name plus Aufschrift genau in der Datenbank suchen, dann zählt das Gewicht von der Packung.
+    if(L.length<=1&&a){var n=L[0]?L[0].n:"",h=product(n+" "+a,true)||product(a,true);if(h){var pn=h.f.n.replace(/[()]/g,"").replace(/\\d+([.,]\\d+)?\\s*(g|ml|l|kg)\\b/gi,"").trim();HIT[key(words(pn))]=h.f;return (L[0]?L[0].c:1)+" "+pn+(L[0]&&L[0].c>1?"":pw)}
+      if(!n)return o.essen?a:"";if(!o.essen&&!row(n))return "";if(!row(n)&&n.toLowerCase().indexOf(a.toLowerCase())<0)L[0].n=n+" ("+a+")"}
+    if(!o.essen&&!a)return "";
+    // Was die iPhone-Bilderkennung sehr sicher sieht, das Modell aber vergessen hat, kommt dazu.
+    (v.labels||[]).forEach(function(l){var m=String(l).match(/^(.*) (\\d+) %$/),g=m&&+m[2]>=60&&LABEL[m[1]];if(!g)return;
+      if(g==="Sushi"){L=L.filter(function(x){return !/lachs|fisch|reis|thunfisch|garnelen/.test(norm(x.n))})}
+      if(!L.some(function(x){return norm(x.n)===norm(g)||norm(x.n).indexOf(norm(g))>=0||MEALY.test(norm(x.n))&&g!=="Pommes"}))L.push({n:g,c:g==="Sushi"?8:1})});
+    if(L.some(function(x){return /curry/i.test(x.n)&&!/wurst/i.test(x.n)})&&L.some(function(x){return norm(x.n)==="reis"}))L=[{n:"Curry mit Reis",c:1}];
+    // Belag und Beilage stecken bei Burger, Döner und Sandwich schon in den Werten.
+    if(L.some(function(x){return /^(burger|döner|dürüm|sandwich|wrap)$/.test(norm(x.n))}))L=L.filter(function(x){return !/^(käse|salat|tomate|gurke|zwiebeln?|brötchen|frikadelle|fleisch|soße|ketchup|toast|brot)$/.test(norm(x.n))});
+    // Brot, Brötchen und Toast verwechselt das kleine Modell leicht. Eine gezielte Frage nur nach der Form ist deutlich treffsicherer.
+    var isBread=function(x){return /^(brot|brötchen|körnerbrötchen|toast|bagel|baguette)$/.test(norm(x.n))},br=L.filter(isBread),only=L.length>0&&L.every(function(x){return TOP.test(norm(x.n))});
+    if(br.length===1||only){try{
+        var opt=Object.keys(BREAD).filter(function(k){return !(br.length&&/scheiben? /i.test(String(o.produkt))&&BREAD[k]==="Brötchen")});if(only)opt.push("kein Brot zu sehen");
+        var w=JSON.parse(await ask({system:"Du bestimmst die Art eines Gebäcks auf einem Foto. Achte nur auf Form und Farbe des Gebäcks, nicht auf den Belag.",prompt:"Welches Gebäck ist auf dem Foto?",images:imgs,schema:obj({form:{type:"string",enum:opt}},["form"])})).form;
+        if(BREAD[w]){if(only)L.unshift({n:BREAD[w],c:1});else if(!(BREAD[w]==="Brötchen"&&norm(br[0].n)==="körnerbrötchen"))br[0].n=BREAD[w]}}catch(e){}}
+    var s=L.map(function(x){return x.c+" "+x.n}).join(", ");if(L.length)SEEN[s]=L;return s}
+  // Davon zählt eine Portion, nicht jedes einzelne Stück auf dem Teller.
+  var BULK=/beere|trauben|kartoffel|pommes|nudel|spaghetti|reis|salat|gemüse|erbsen|mais|pilze|bohnen|nüsse|chips|gummibärchen|popcorn|müsli|haferflocken|kroketten|soße|ketchup|mayonnaise|brokkoli|gurke$|butter|marmelade/;
+  var TOP=/^(käse|wurst|kochschinken|salami|butter|marmelade|nutella|frischkäse|honig)$/,MEALY=/spaghetti bolognese|nudeln|lasagne|pizza|currywurst|bowl|curry|auflauf|suppe|kuchen/;
+  var LABEL={banana:"Banane",fries:"Pommes",sushi:"Sushi",apple:"Apfel",pretzel:"Brezel",croissant:"Croissant",pizza:"Pizza",spaghetti:"Nudeln",hamburger:"Burger",donut:"Donut",doughnut:"Donut",waffle:"Waffel",pancake:"Pfannkuchen",muffin:"Muffin"};
+  var BREAD={"flache viereckige Toastscheibe oder Toast-Dreieck":"Toast","ganzes rundes oder ovales Brötchen, hoch, rundum Kruste":"Brötchen","aufgeschnittenes belegtes Brötchen":"Brötchen","Scheibe dunkles Brot, Graubrot oder Vollkornbrot":"Brot","Ring mit Loch in der Mitte (Bagel)":"Bagel","langes Baguette":"Baguette"};
   // Produkte in der mitgelieferten Datenbank (BIG in index.html) nachschlagen: echte Nährwerte statt Schätzung.
   // Es zählt nur ein Treffer, bei dem alle Wörter gleich sind, sonst käme z. B. bei "Mars" ein Mars-Eis heraus.
-  function words(t){return String(t).toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/ß/g,"ss").replace(/\\d+([.,]\\d+)?\\s*(g|ml|l|kg|gramm)\\b/g," ").replace(/[^a-z0-9]+/g," ").trim().split(" ").filter(function(w){return w&&!/^(stuck|packung|dose|flasche|becher|riegel|x)$/.test(w)}).map(function(w){return w.length>3?w.replace(/s$/,""):w})}
+  function words(t){return String(t).toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/ß/g,"ss").replace(/\\d+([.,]\\d+)?\\s*(g|ml|l|kg|gramm)\\b/g," ").replace(/[^a-z0-9]+/g," ").trim().split(" ").filter(function(w){return w&&!/^(stuck|packung|dose|flasche|becher|riegel|bar|schokoriegel|x)$/.test(w)}).map(function(w){return w.length>3?w.replace(/s$/,""):w})}
   function key(w){return w.filter(function(x,i){return w.indexOf(x)===i}).sort().join(" ")}
   var IDX=null,IDXN=0;
-  function index(){var L=typeof BIG!=="undefined"?BIG:[];if(IDX&&IDXN===L.length)return IDX;IDX={};IDXN=L.length;
+  function index(){var L=db().list;if(IDX&&IDXN===L.length)return IDX;IDX={};IDXN=L.length;
     L.forEach(function(f){if(f.src!=="o"||!(f.k>=0))return;var n=words(f.n),a=key(n),b=key(n.concat(words(f.b)));[a,b].forEach(function(k,i){if(!k||(i&&k===a))return;var o=IDX[k];
       if(!o||(o.por===100&&f.por!==100&&f.por>=5&&!(SNACK.test(f.n)&&f.por>120)))IDX[k]=f})});return IDX}
-  function product(text){var t=String(text).trim(),m=t.match(/^(\\d{1,2})\\s*(x|stück)?\\s+(?!(g|ml|l|kg)\\b)/i),cnt=m?+m[1]||1:1,g=t.match(/(\\d+(?:[.,]\\d+)?)\\s*(kg|g|ml|l)\\b/i),par=t.match(/\\(([^)]*)\\)/);
+  // Allgemeine Wörter wie "Salat" oder "Spaghetti" stehen auch als Produktname in der Datenbank. Ein Produkt zählt nur, wenn eine Marke genannt oder gelesen wurde.
+  var BRAND=/snickers|twix|\\bmars\\b|bounty|duplo|hanuta|knoppers|kit ?kat|balisto|milky ?way|yogurette|toffifee|kinder ?(riegel|bueno|schokolade|country|pingui)|nutella|\\bcoca|\\bfanta\\b|sprite|red bull|monster|milka|haribo|pringles|oreo|corny|ritter sport|müllermilch|actimel/i;
+  var BARS={snicker:50,"mar":51,twix:50,bounty:57,duplo:18,hanuta:22,knopper:25,kitkat:42,"kat kit":42,balisto:37,"milky way":22,milkyway:22};
+  function branded(f,q){if(BRAND.test(q))return true;var n=words(f.n),w=words(q);return words(f.b).some(function(b){return b.length>2&&w.indexOf(b)>=0&&n.indexOf(b)<0})}
+  function product(text,read){var t=String(text).trim(),m=t.match(/^(\\d{1,2})\\s*(x|stück)?\\s+(?!(g|ml|l|kg)\\b)/i),cnt=m?+m[1]||1:1,g=t.match(/(\\d+(?:[.,]\\d+)?)\\s*(kg|g|ml|l)\\b/i),par=t.match(/\\(([^)]*)\\)/);
     if(m)t=t.slice(m[0].length);var body=t.replace(/\\(.*?\\)/g," "),I=index(),f=null;
     var hk=key(words(t));if(HIT[hk])f=HIT[hk];
-    if(!f)[body+" "+(par?par[1]:""),body,par?par[1]:""].map(function(q){return key(words(q))}).sort(function(a,b){return b.split(" ").length-a.split(" ").length}).forEach(function(k){if(!f&&k)f=I[k]||null});if(!f)return null;
-    var gr=g?parseFloat(g[1].replace(",","."))*(/^(kg|l)$/i.test(g[2])?1000:1):0;return {f:f,cnt:cnt,g:gr>=1&&gr<=2000?gr:f.por,given:gr>=1&&gr<=2000}}
+    if(!f)[body+" "+(par?par[1]:""),body,par?par[1]:""].map(function(q){return key(words(q))}).sort(function(a,b){return b.split(" ").length-a.split(" ").length}).forEach(function(k){if(!f&&k){f=I[k]||null;if(f&&!read&&!branded(f,t))f=null}});if(!f)return null;
+    var gr=g?parseFloat(g[1].replace(",","."))*(/^(kg|l)$/i.test(g[2])?1000:1):0;return {f:f,cnt:cnt,g:gr>=1&&gr<=2000?gr:BARS[key(words(f.n))]&&!/mini/i.test(f.n)?(/\\bminis?\\b/i.test(t)?18:BARS[key(words(f.n))]):f.por,given:gr>=1&&gr<=2000}}
   // Plausibilität: Ein Riegel, Keks oder eine Süßigkeit wiegt pro Stück nie Hunderte Gramm (Datenbank hat teils Packungs- statt Stückgewichte).
-  var SNACK=/riegel|\bbar\b|bars?\b|keks|cookie|praline|bonbon|schokobon|waffel|kinder|snickers|twix|mars|bounty|duplo|hanuta|knoppers|kitkat|lion|balisto|milky way|yogurette|toffifee/i;
+  var SNACK=/riegel|\\bbars?\\b|keks|cookie|praline|bonbon|schokobon|waffel|kinder|snickers|twix|\\bmars\\b|bounty|duplo|hanuta|knoppers|kitkat|\\blion\\b|balisto|milky way|yogurette|toffifee/i;
   function piece(name,g,por){if(SNACK.test(name)&&g>120)return por>0&&por<=120?por:40;return g}
   function productItem(h){h.g=piece(h.f.n,h.g,h.f.por);var f=h.f,g=h.g*h.cnt,r=function(v){return Math.round(v*g/10)/10};return {name:f.n,amount:(h.cnt>1?h.cnt+" Stück, ":"")+Math.round(g)+" g",kcal:Math.round(f.k*g/100),protein:r(f.p),carbs:r(f.c),fat:r(f.f)}}
   function hintOf(msg){return String(msg||"").replace(/\\(Foto[^)]*\\)/g,"").trim()}
+  function pizza(s){return /(scheiben?|stücke?|ecken?|viertel|dreiecke?)\\s+(\\S+\\s+)?pizza|pizza-?\\s?(stück|ecke|scheibe|slice)/i.test(s)}
+  // Rührei besteht schon aus den genannten Eiern; Belag gilt für jedes Brot.
+  function topping(it){var bread=it.filter(function(x){return /^(brot|brötchen|körnerbrötchen|toast|bagel)$/.test(norm(x.name))})[0],bn=bread?Math.max(num(bread.anzahl,20),+((String(bread.amount).match(/^\\d+/)||[])[0])||1):1;
+    if(it.some(function(x){return norm(x.name)==="ei"}))it=it.filter(function(x){return norm(x.name)!=="rührei"&&!/^\\d+ eier/.test(norm(x.name))});
+    if(bn>1&&bn<=6)it.forEach(function(x){if(/^(käse|wurst|kochschinken|salami|butter|marmelade|nutella|frischkäse|honig)$/.test(norm(x.name))&&num(x.anzahl,50)<=1&&num(x.gramm,3000)<=30)x.cnt=bn});
+    return it}
   async function foods(text,imgs){if(imgs.length){text=hintOf(text)||await see(imgs);if(!text)return [];imgs=[]}
+    // Vom Foto erkannt und alles mit Richtwert oder Datenbank-Produkt: direkt rechnen, ohne das Modell nochmal schätzen zu lassen.
+    var sl=SEEN[text],found=sl&&sl.map(function(x){return pizza(x.n)?{name:"Pizzastück",R:1}:{name:x.n,R:row(x.n),h:row(x.n)?null:product(x.n)}});
+    if(sl&&found.every(function(x){return x.R||x.h}))return topping(sl.map(function(x,i){return {name:found[i].name,h:found[i].h,anzahl:x.c,amount:"",gramm:0,std:1}})).map(function(x){if(!x.h)return toItem(x);x.h.cnt=x.cnt||x.anzahl;return productItem(x.h)});
     var hit=product(text);if(hit&&!row(text.replace(/^\\d+\\s+/,"")))return [productItem(hit)];
     var o=JSON.parse(await ask({system:FOODSYS,prompt:"Gegessen: "+text,images:imgs,schema:FOODS}));
-    var it=o.items||[],bread=it.filter(function(x){return /^(brot|brötchen|toast)$/.test(norm(x.name))})[0],bn=bread?Math.max(num(bread.anzahl,20),+((String(bread.amount).match(/^\\d+/)||[])[0])||1):1;
-    // Rührei besteht schon aus den genannten Eiern; Belag gilt für jedes Brot.
-    if(it.some(function(x){return norm(x.name)==="ei"}))it=it.filter(function(x){return norm(x.name)!=="rührei"&&!/^\\d+ eier/.test(norm(x.name))});
-    if(bn>1&&bn<=6)it.forEach(function(x){if(/^(käse|wurst|butter|marmelade|nutella)$/.test(norm(x.name))&&num(x.anzahl,50)<=1&&num(x.gramm,3000)<=30)x.cnt=bn});
+    var it=topping(o.items||[]);
+    // Nennt die Person kein Gewicht und keine Größe, gilt das übliche Gewicht aus der Tabelle.
+    if(!/\\d\\s*(g|gramm|kg|ml|l|liter)\\b|klein|gro(ß|ss)|halb|mini|riesig|viertel|½/i.test(text))it.forEach(function(x){x.std=1});
+    if(pizza(text))it.forEach(function(x){if(norm(x.name)==="pizza")x.name="Pizzastück"});
     it=it.filter(function(x,i,l){return l.findIndex(function(y){return norm(y.name)===norm(x.name)})===i});
     return it.map(function(x){var h=row(x.name)?null:product(x.name);if(!h)return toItem(x);h.cnt=x.cnt||num(x.anzahl,50)||1;return productItem(h)}).filter(function(x){return x.name&&x.kcal>=0})}
 

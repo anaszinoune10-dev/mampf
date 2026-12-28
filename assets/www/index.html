@@ -1078,6 +1078,8 @@ async function offLookup(code){try{
   let k=n["energy-kcal_100g"];if(k==null&&n.energy_100g!=null)k=n.energy_100g/4.184;const name=(p.product_name_de||p.product_name||"").trim();if(k==null||!name)return null;
   const sq=parseFloat(p.serving_quantity),ok=sq>0&&sq<2000;
   return {id:"o"+code,n:name,b:String(p.brands||"").split(",")[0].trim(),k:+k,p:+(n.proteins_100g||0),c:+(n.carbohydrates_100g||0),f:+(n.fat_100g||0),por:ok?sq:100,pl:ok?"Portion":"100 g",src:"o"}}catch(e){return null}}
+// Der Coach (appleAiShim.ts) läuft außerhalb dieses Blocks und braucht die Produktdatenbank für Barcodes und echte Nährwerte.
+window.__mampfFoods={get list(){return BIG},get:id=>BIGMAP.get(id)||null,lookup:offLookup};
 window.__mampfScan=async code=>{if(!code)return;
   const ids=["o"+code];if(code.length===12)ids.push("o0"+code);if(code.length===13&&code[0]==="0")ids.push("o"+code.slice(1));
   const find=()=>ids.map(i=>BIGMAP.get(i)||(prof.rf||[]).find(f=>f.id===i)).find(Boolean);
