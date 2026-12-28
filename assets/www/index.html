@@ -317,7 +317,7 @@ input[type=text]:focus,input[type=number]:focus,input[type=search]:focus,select:
 @keyframes fadein{0%{opacity:0}100%{opacity:1}}
 @keyframes floaty{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-12px) rotate(6deg)}}
 @keyframes halo{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.08);opacity:1}}
-.ring svg circle:first-of-type{stroke:rgba(255,255,255,.42)}
+.ring svg circle:first-of-type{stroke:rgba(255,255,255,.42)}.fr svg circle:first-of-type{stroke:#e4eefc}.fr .num.long{font-size:clamp(19px,5.4vw,25px)}
 .top .bar{background:rgba(255,255,255,.42)}
 :root{--p:#ff5a3c;--kh:#12a58a;--f:#8b5cf6}
 .top::before{width:340px;height:340px;top:-170px;left:auto;right:-140px;background:radial-gradient(circle,rgba(255,255,255,.38),rgba(255,255,255,0) 70%)}
@@ -1486,9 +1486,9 @@ const clock=t=>new Date(t).toLocaleTimeString(LOC,{hour:"2-digit",minute:"2-digi
 function fastPhase(h){return h<4?"Verdauungsphase: Dein Körper verarbeitet die letzte Mahlzeit.":h<8?"Der Blutzucker pendelt sich ein.":h<12?"Die Kohlenhydrat-Speicher leeren sich langsam.":h<16?"Dein Körper greift jetzt stärker auf Fettreserven zurück.":h<24?"Zielzone. Stark durchgezogen!":"Über 24 Stunden: bitte nur mit ärztlicher Begleitung."}
 function fastStreak(){const f=fst(),okDays=new Set(f.log.filter(x=>(x.e-x.s)/36e5>=x.g).map(x=>key(new Date(x.e))));let n=0,d=new Date();if(!okDays.has(key(d)))d=addDays(d,-1);while(okDays.has(key(d))){n++;d=addDays(d,-1)}return n}
 function fastTick(){const f=fst(),ring=$("fArc").closest(".ring"),tip=$("fTip");
-  if(f.start){const ms=Date.now()-f.start,h=ms/36e5,p=Math.min(1,h/f.plan),done=h>=f.plan,col=done?"#12a58a":"#2f80ed";$("fTime").textContent=hms(ms);$("fLbl").textContent=`von ${f.plan} h`;
+  if(f.start){const ms=Date.now()-f.start,h=ms/36e5,p=Math.min(1,h/f.plan),done=h>=f.plan,col=done?"#12a58a":"#2f80ed";$("fTime").textContent=hms(ms);$("fTime").classList.toggle("long",ms>=36e6);$("fLbl").textContent=`von ${f.plan} h`;
     $("fArc").setAttribute("stroke-dashoffset",314*(1-p));$("fArc").setAttribute("stroke",col);tip.style.display="";tip.style.transform=`rotate(${p*360}deg)`;tip.setAttribute("stroke",col);ring.classList.toggle("done",done);return {h,done}}
-  $("fTime").textContent="0:00:00";$("fLbl").textContent="Essfenster";$("fArc").setAttribute("stroke-dashoffset",314);$("fArc").setAttribute("stroke","#2f80ed");tip.style.display="none";ring.classList.remove("done");return null}
+  $("fTime").textContent="0:00:00";$("fTime").classList.remove("long");$("fLbl").textContent="Essfenster";$("fArc").setAttribute("stroke-dashoffset",314);$("fArc").setAttribute("stroke","#2f80ed");tip.style.display="none";ring.classList.remove("done");return null}
 function renderFast(){const f=fst();$("fastPlans").innerHTML=FPLANS.map(h=>`<button class="${f.plan===h?"on":""}" data-fp="${h}">${h}:${24-h}</button>`).join("");
   const r=fastTick();
   if(r){const h=r.h;
