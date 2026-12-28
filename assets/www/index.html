@@ -1896,7 +1896,9 @@ async function boot(){
 boot();
 {const ls=$("langSel");if(ls){let cur="auto";try{cur=localStorage.getItem("mampf:lang")||"auto"}catch(e){}
   ls.innerHTML=LANGS.map(([v,n])=>`<option value="${v}"${v===cur?" selected":""}>${v==="auto"?T(n):n}</option>`).join("");
-  ls.onchange=()=>{try{localStorage.setItem("mampf:lang",ls.value)}catch(e){}location.reload()}}}
+  ls.onchange=()=>{try{localStorage.setItem("mampf:lang",ls.value)}catch(e){}
+    // In der App neu laden lassen, damit der gespeicherte Stand (mit neuer Sprache) übernommen wird
+    if(window.__mampfNative&&window.__mampfNative.send)window.__mampfNative.send({t:"reload"});else location.reload()}}}
 }
 
 </script>

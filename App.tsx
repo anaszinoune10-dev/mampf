@@ -156,6 +156,7 @@ export default function App() {
     try {
       const m = JSON.parse(e.nativeEvent.data);
       if (m.t === 'ls') applyChange(m.op, m.k, m.v);
+      else if (m.t === 'reload') setWebKey((k) => k + 1); // z. B. nach Sprachwechsel: mit aktuellem Stand neu laden
       else if (m.t === 'scan') setScan(true);
       else if (m.t === 'save') shareFile(m.name, m.data);
       else if (m.t === 'ai')
