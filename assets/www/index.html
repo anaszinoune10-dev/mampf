@@ -159,7 +159,7 @@ td.c,th.c{text-align:center}
 .nonum .ring .num{font-size:clamp(24px,7vw,32px)}
 .pantry{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin:-4px 0 8px}
 .fastwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;align-items:center;margin:8px 0 12px}
-.fr{max-width:170px}.fr .num{font-size:clamp(28px,8vw,38px)}
+.fr{max-width:170px}.fr .num{font-size:clamp(22px,6.4vw,30px)}.fr #fArc,.fr #fTip{transition:stroke-dashoffset .9s linear,transform .9s linear,stroke .4s,fill .4s}.fr.done svg{animation:fGlow 1.8s ease-in-out infinite}@keyframes fGlow{0%,100%{filter:drop-shadow(0 0 3px rgba(18,165,138,.45))}50%{filter:drop-shadow(0 0 12px rgba(18,165,138,.9))}}
 .style{display:flex;justify-content:space-between;gap:12px;align-items:center}
 .style.on{border-color:var(--ink);border-width:2px}
 .style .btn{width:auto;flex:none;padding:0 16px}
@@ -503,7 +503,7 @@ h1,h2,h3,.logo{letter-spacing:-.025em!important}
       <p class="note" style="margin:-6px 0 12px">Wähle die Methode, die zu dir passt. Mampfi und der Coach richten sich danach.</p>
       <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Intervallfasten</b><span class="note" style="margin:0">gratis, ohne Abo</span></div>
         <div class="chips" id="fastPlans"></div>
-        <div class="fastwrap"><div class="ring fr"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--line)" stroke-width="12"/><circle id="fArc" cx="60" cy="60" r="50" fill="none" stroke="var(--c)" stroke-width="12" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" style="transition:stroke-dashoffset .5s"/></svg>
+        <div class="fastwrap"><div class="ring fr"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="#e4eefc" stroke-width="12"/><circle id="fArc" cx="60" cy="60" r="50" fill="none" stroke="#2f80ed" stroke-width="12" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314"/><circle id="fTip" cx="110" cy="60" r="7.5" fill="#fff" stroke="#2f80ed" stroke-width="3.5" style="transform-origin:60px 60px;display:none"/></svg>
           <div class="mid"><div class="num" id="fTime">0:00</div><div class="lbl" id="fLbl">nicht gestartet</div></div></div>
           <div><p id="fPhase" style="margin:0;font-weight:600"></p><p class="note" id="fEnd"></p><p class="note" id="fStreak"></p></div></div>
         <div class="row2"><button class="btn y" id="fBtn">Fasten starten</button><label>Begonnen um<input type="time" id="fStartT"></label></div>
@@ -1480,20 +1480,27 @@ function waterInfo(){const w=+$("gW").value||prof.w,a=+$("gAct").value||prof.act
 // ---- Programme: Fasten ----
 const FPLANS=[12,14,16,18,20];
 const fst=()=>prof.fast||(prof.fast={plan:16,start:null,log:[]});
+const hms=ms=>{const t=Math.max(0,Math.floor(ms/1000));return Math.floor(t/3600)+":"+pad(Math.floor(t/60)%60)+":"+pad(t%60)};
 const hm=ms=>{const m=Math.max(0,Math.floor(ms/60000));return Math.floor(m/60)+":"+pad(m%60)};
 const clock=t=>new Date(t).toLocaleTimeString(LOC,{hour:"2-digit",minute:"2-digit"});
 function fastPhase(h){return h<4?"Verdauungsphase: Dein Körper verarbeitet die letzte Mahlzeit.":h<8?"Der Blutzucker pendelt sich ein.":h<12?"Die Kohlenhydrat-Speicher leeren sich langsam.":h<16?"Dein Körper greift jetzt stärker auf Fettreserven zurück.":h<24?"Zielzone. Stark durchgezogen!":"Über 24 Stunden: bitte nur mit ärztlicher Begleitung."}
 function fastStreak(){const f=fst(),okDays=new Set(f.log.filter(x=>(x.e-x.s)/36e5>=x.g).map(x=>key(new Date(x.e))));let n=0,d=new Date();if(!okDays.has(key(d)))d=addDays(d,-1);while(okDays.has(key(d))){n++;d=addDays(d,-1)}return n}
+function fastTick(){const f=fst(),ring=$("fArc").closest(".ring"),tip=$("fTip");
+  if(f.start){const ms=Date.now()-f.start,h=ms/36e5,p=Math.min(1,h/f.plan),done=h>=f.plan,col=done?"#12a58a":"#2f80ed";$("fTime").textContent=hms(ms);$("fLbl").textContent=`von ${f.plan} h`;
+    $("fArc").setAttribute("stroke-dashoffset",314*(1-p));$("fArc").setAttribute("stroke",col);tip.style.display="";tip.style.transform=`rotate(${p*360}deg)`;tip.setAttribute("stroke",col);ring.classList.toggle("done",done);return {h,done}}
+  $("fTime").textContent="0:00:00";$("fLbl").textContent="Essfenster";$("fArc").setAttribute("stroke-dashoffset",314);$("fArc").setAttribute("stroke","#2f80ed");tip.style.display="none";ring.classList.remove("done");return null}
 function renderFast(){const f=fst();$("fastPlans").innerHTML=FPLANS.map(h=>`<button class="${f.plan===h?"on":""}" data-fp="${h}">${h}:${24-h}</button>`).join("");
-  if(f.start){const ms=Date.now()-f.start,h=ms/36e5;$("fTime").textContent=hm(ms);$("fLbl").textContent=`von ${f.plan} h`;$("fArc").setAttribute("stroke-dashoffset",314*(1-Math.min(1,h/f.plan)));$("fArc").setAttribute("stroke",h>=f.plan?"var(--ok)":"var(--c)");
+  const r=fastTick();
+  if(r){const h=r.h;
     $("fPhase").textContent=fastPhase(h);$("fEnd").textContent=h>=f.plan?`Ziel seit ${clock(f.start+f.plan*36e5)} Uhr erreicht. Du darfst essen!`:`Ziel erreicht um ${clock(f.start+f.plan*36e5)} Uhr.`;
     $("fBtn").textContent="Fasten beenden";$("fStartT").value=clock(f.start)}
-  else{const l=f.log[f.log.length-1];$("fTime").textContent="0:00";$("fLbl").textContent="Essfenster";$("fArc").setAttribute("stroke-dashoffset",314);
+  else{const l=f.log[f.log.length-1];
     $("fPhase").textContent="Starte nach deiner letzten Mahlzeit.";$("fEnd").textContent=l?`Letztes Fasten: ${hm(l.e-l.s)} h${(l.e-l.s)/36e5>=l.g?", Ziel geschafft":""}`:"";$("fBtn").textContent="Fasten starten";$("fStartT").value=""}
   const st=fastStreak();$("fStreak").textContent=st?`Serie: ${st} ${st===1?"Tag":"Tage"} am Stück`:""}
 $("fastPlans").addEventListener("click",e=>{const b=e.target.closest("[data-fp]");if(!b)return;fst().plan=+b.dataset.fp;saveProf();renderFast()});
 $("fBtn").onclick=()=>{const f=fst();if(f.start){f.log=[...f.log,{s:f.start,e:Date.now(),g:f.plan}].slice(-60);const ok=(Date.now()-f.start)/36e5>=f.plan;f.start=null;toast(ok?"Fasten geschafft!":"Fasten beendet")}else{f.start=Date.now();toast(`${f.plan}:${24-f.plan} gestartet`)}saveProf();renderFast();renderBuddy()};
 $("fStartT").onchange=e=>{const f=fst();if(!e.target.value)return;const [h,m]=e.target.value.split(":").map(Number);const d=new Date();d.setHours(h,m,0,0);if(d.getTime()>Date.now())d.setDate(d.getDate()-1);f.start=d.getTime();saveProf();renderFast();renderBuddy()};
+setInterval(()=>{if(fst().start&&!$("v-prog").classList.contains("hide")&&!document.hidden){const was=$("fArc").closest(".ring").classList.contains("done"),r=fastTick();if(r&&r.done!==was)renderFast()}},1000);
 setInterval(()=>{if(!$("v-prog").classList.contains("hide"))renderFast();if(fst().start&&!$("v-today").classList.contains("hide"))renderBuddy()},30000);
 
 // ---- Programme: Ernährungsformen ----
