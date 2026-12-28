@@ -1217,7 +1217,7 @@ $("nonumOn").onchange=e=>{prof.nonum=e.target.checked;saveProf();render();toast(
 let dict=null,micT=null,micFin="",micCb=null;
 function micStart(inp,btn,cb){if(!dict)return;if(micT){dict.stop().catch(()=>{});return}
   micT={inp,btn};micFin=inp.value.trim()?inp.value.trim()+" ":"";micCb=cb;btn.classList.add("on");
-  dict.start().catch(e=>{btn.classList.remove("on");micT=null;if(e&&e.code==="not_granted"){dict=null;$("aiMic").classList.add("hide");$("cMic").classList.add("hide")}else toast("Mikrofon gerade nicht verfügbar")})}
+  dict.start().catch(e=>{btn.classList.remove("on");micT=null;if(e&&e.code==="not_granted"&&IOS())toast("Bitte Mikrofon und Spracherkennung für Mampf in den iPhone-Einstellungen erlauben");else if(e&&e.code==="not_granted"){dict=null;$("aiMic").classList.add("hide");$("cMic").classList.add("hide")}else toast("Mikrofon gerade nicht verfügbar")})}
 $("aiMic").onclick=()=>micStart($("aiIn"),$("aiMic"),t=>{if(sample)runAI(t);else{$("q").value=t;renderPick()}});
 $("cMic").onclick=()=>micStart($("cIn"),$("cMic"),t=>coachSend(t));
 

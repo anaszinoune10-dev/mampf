@@ -15,7 +15,7 @@ final class MampfSpeech {
 
   func start() async -> [String: Any] {
     if task != nil { finish(); return ["ok": true] }
-    let speechOK = await withCheckedContinuation { c in SFSpeechRecognizer.requestAuthorization { c.resume(returning: $0 == .authorized) } }
+    let speechOK = await Self.askSpeech()
     let micOK = speechOK ? await Self.askMic() : false
     guard speechOK, micOK else { return ["err": "not_granted"] }
     guard let rec = SFSpeechRecognizer(locale: Locale(identifier: "de-DE")), rec.isAvailable else { return ["err": "unavailable"] }
@@ -36,8 +36,7 @@ final class MampfSpeech {
       try engine.start()
       request = req
       last = ""
-      task = rec.recognitionTask(with: req) { [weak self] result, error in
-        let text = result?.bestTranscription.formattedString, final = result?.isFinal ?? false, failed = error != nil
+      task = Self.recognize(rec, req) { [weak self] text, final, failed in
         Task { @MainActor in self?.handle(text: text, final: final, failed: failed) }
       }
       wait(6)
@@ -51,6 +50,16 @@ final class MampfSpeech {
   /// Der Tap läuft auf dem Audio-Thread, deshalb außerhalb des MainActors erstellen.
   private nonisolated static func tap(_ input: AVAudioInputNode, format: AVAudioFormat, request: SFSpeechAudioBufferRecognitionRequest) {
     input.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in request.append(buffer) }
+  }
+
+  // Die Rückrufe von iOS kommen auf anderen Threads, deshalb auch diese außerhalb des MainActors.
+  private nonisolated static func askSpeech() async -> Bool {
+    await withCheckedContinuation { c in SFSpeechRecognizer.requestAuthorization { c.resume(returning: $0 == .authorized) } }
+  }
+
+  private nonisolated static func recognize(_ rec: SFSpeechRecognizer, _ req: SFSpeechAudioBufferRecognitionRequest,
+                                            _ on: @escaping @Sendable (String?, Bool, Bool) -> Void) -> SFSpeechRecognitionTask {
+    rec.recognitionTask(with: req) { result, error in on(result?.bestTranscription.formattedString, result?.isFinal ?? false, error != nil) }
   }
 
   private nonisolated static func askMic() async -> Bool {
