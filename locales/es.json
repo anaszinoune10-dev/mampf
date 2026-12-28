@@ -1,0 +1,10 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Mampf",
+    "NSCameraUsageDescription": "Mampf usa la cámara para escanear códigos de barras y fotografiar comidas.",
+    "NSPhotoLibraryUsageDescription": "Mampf lee una foto de tu comida para estimar las calorías.",
+    "NSMicrophoneUsageDescription": "Mampf escucha cuando tocas el micrófono para que puedas dictar tu comida.",
+    "NSSpeechRecognitionUsageDescription": "Mampf convierte tu voz en texto para que puedas dictar tu comida.",
+    "NSHealthShareUsageDescription": "Mampf lee pasos, entrenamientos y peso para que no tengas que introducirlos a mano."
+  }
+}

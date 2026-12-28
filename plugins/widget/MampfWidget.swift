@@ -6,6 +6,7 @@ import WidgetKit
 struct Today: Decodable {
   var d = "", goal = 2000.0, base = 2000.0, eaten = 0.0
   var quiet = false
+  var lang = "de"
 
   static func load(for date: Date) -> Today {
     let query: [CFString: Any] = [
@@ -35,6 +36,20 @@ struct Provider: TimelineProvider {
   }
 }
 
+/// Widget-Texte in der App-Sprache (de, en, zh, es, fr, pt).
+private let WT: [String: [String: String]] = [
+  "en": ["Leer": "Empty", "Halb voll": "Half full", "Voll": "Full", "dein Teller": "your plate", "kcal übrig": "kcal left", "kcal drüber": "kcal over", "Foto": "Photo", "Barcode": "Barcode", "Coach": "Coach"],
+  "zh": ["Leer": "空", "Halb voll": "半满", "Voll": "满", "dein Teller": "你的餐盘", "kcal übrig": "千卡剩余", "kcal drüber": "千卡超出", "Foto": "照片", "Barcode": "条形码", "Coach": "教练"],
+  "es": ["Leer": "Vacío", "Halb voll": "Medio lleno", "Voll": "Lleno", "dein Teller": "tu plato", "kcal übrig": "kcal restantes", "kcal drüber": "kcal de más", "Foto": "Foto", "Barcode": "Código", "Coach": "Coach"],
+  "fr": ["Leer": "Vide", "Halb voll": "À moitié plein", "Voll": "Plein", "dein Teller": "ton assiette", "kcal übrig": "kcal restantes", "kcal drüber": "kcal en trop", "Foto": "Photo", "Barcode": "Code-barres", "Coach": "Coach"],
+  "pt": ["Leer": "Vazio", "Halb voll": "Meio cheio", "Voll": "Cheio", "dein Teller": "seu prato", "kcal übrig": "kcal restantes", "kcal drüber": "kcal a mais", "Foto": "Foto", "Barcode": "Código", "Coach": "Coach"],
+]
+private func tr(_ s: String, _ lang: String) -> String { WT[lang]?[s] ?? s }
+private let sysLang: String = {
+  let l = String((Locale.preferredLanguages.first ?? "de").prefix(2))
+  return ["de", "en", "zh", "es", "fr", "pt"].contains(l) ? l : "en"
+}()
+
 private let ink = Color(red: 0.086, green: 0.078, blue: 0.071)
 private let yellow = Color(red: 1, green: 0.78, blue: 0.173)
 
@@ -47,11 +62,11 @@ struct Ring: View {
       Circle().trim(from: 0, to: part).stroke(ink, style: StrokeStyle(lineWidth: 10, lineCap: .round)).rotationEffect(.degrees(-90))
       VStack(spacing: 0) {
         if today.quiet {
-          Text(part < 0.35 ? "Leer" : part < 0.75 ? "Halb voll" : "Voll").font(.system(size: 17, weight: .heavy))
-          Text("dein Teller").font(.system(size: 11, weight: .medium))
+          Text(tr(part < 0.35 ? "Leer" : part < 0.75 ? "Halb voll" : "Voll", today.lang)).font(.system(size: 17, weight: .heavy))
+          Text(tr("dein Teller", today.lang)).font(.system(size: 11, weight: .medium))
         } else {
-          Text(Int(abs(left).rounded()).formatted(.number.locale(Locale(identifier: "de_DE")))).font(.system(size: 24, weight: .heavy)).minimumScaleFactor(0.6).lineLimit(1)
-          Text(left >= 0 ? "kcal übrig" : "kcal drüber").font(.system(size: 11, weight: .medium))
+          Text(Int(abs(left).rounded()).formatted(.number.locale(Locale(identifier: today.lang)))).font(.system(size: 24, weight: .heavy)).minimumScaleFactor(0.6).lineLimit(1)
+          Text(tr(left >= 0 ? "kcal übrig" : "kcal drüber", today.lang)).font(.system(size: 11, weight: .medium))
         }
       }.padding(12)
     }.foregroundStyle(ink).padding(5)
@@ -68,9 +83,9 @@ struct MampfWidgetView: View {
         HStack(spacing: 16) {
           Ring(today: entry.today)
           VStack(spacing: 8) {
-            button("Foto", "camera.fill", "mampf://foto")
-            button("Barcode", "barcode.viewfinder", "mampf://scan")
-            button("Coach", "bubble.left.fill", "mampf://coach")
+            button(tr("Foto", entry.today.lang), "camera.fill", "mampf://foto")
+            button(tr("Barcode", entry.today.lang), "barcode.viewfinder", "mampf://scan")
+            button(tr("Coach", entry.today.lang), "bubble.left.fill", "mampf://coach")
           }
         }
       } else {
@@ -87,11 +102,19 @@ struct MampfWidgetView: View {
   }
 }
 
+private let WN: [String: (String, String)] = [
+  "en": ("Mampf today", "Calories left and quick logging."),
+  "zh": ("Mampf 今天", "剩余卡路里和快速记录。"),
+  "es": ("Mampf hoy", "Calorías restantes y registro rápido."),
+  "fr": ("Mampf aujourd’hui", "Calories restantes et saisie rapide."),
+  "pt": ("Mampf hoje", "Calorias restantes e registro rápido."),
+]
+
 @main
 struct MampfWidget: Widget {
   var body: some WidgetConfiguration {
     StaticConfiguration(kind: "MampfToday", provider: Provider()) { MampfWidgetView(entry: $0) }
-      .configurationDisplayName("Mampf heute").description("Übrige Kalorien und schneller Eintrag.")
+      .configurationDisplayName(WN[sysLang]?.0 ?? "Mampf heute").description(WN[sysLang]?.1 ?? "Übrige Kalorien und schneller Eintrag.")
       .supportedFamilies([.systemSmall, .systemMedium])
   }
 }

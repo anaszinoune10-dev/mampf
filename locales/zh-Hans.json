@@ -1,0 +1,10 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Mampf",
+    "NSCameraUsageDescription": "Mampf 使用相机扫描条形码和拍摄餐食。",
+    "NSPhotoLibraryUsageDescription": "Mampf 读取你的餐食照片来估算卡路里。",
+    "NSMicrophoneUsageDescription": "当你点击麦克风时，Mampf 会聆听，方便你用语音记录饮食。",
+    "NSSpeechRecognitionUsageDescription": "Mampf 将你的语音转换为文字，方便你用语音记录饮食。",
+    "NSHealthShareUsageDescription": "Mampf 读取步数、训练和体重，你无需手动输入。"
+  }
+}

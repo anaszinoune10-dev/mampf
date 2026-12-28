@@ -17,6 +17,7 @@ import { handleLoginUrl, supabase } from './src/supabase';
 import { startSync, stopSync } from './src/sync';
 import type { Session } from '@supabase/supabase-js';
 import { buy, initPurchases, linkUser, manageSubscription, restore, type ProState } from './src/purchases';
+import { t } from './src/i18n';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -110,10 +111,10 @@ export default function App() {
       }
       if (!link || link === last) return;
       last = link;
-      const r = await handleLoginUrl(link).catch(() => ({ ok: false, text: 'Anmelden hat nicht geklappt. Bitte prüfe dein Internet und fordere einen neuen Link an.' }));
+      const r = await handleLoginUrl(link).catch(() => ({ ok: false, text: t('Anmelden hat nicht geklappt. Bitte prüfe dein Internet und fordere einen neuen Link an.') }));
       if (!r) return;
       setAccOpen(!r.ok);
-      Alert.alert(r.ok ? 'Willkommen!' : 'Hoppla', r.text);
+      Alert.alert(t(r.ok ? 'Willkommen!' : 'Hoppla'), r.text);
     };
     Linking.getInitialURL().then(open).catch(() => {});
     const sub = Linking.addEventListener('url', (e) => open(e.url));
@@ -186,7 +187,7 @@ export default function App() {
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         {error ? (
           <View style={styles.center}>
-            <Text style={styles.err}>Mampf konnte nicht starten: {error}</Text>
+            <Text style={styles.err}>{t('Mampf konnte nicht starten: {0}', String(error))}</Text>
           </View>
         ) : !dir || !authChecked ? (
           <View style={styles.center}>

@@ -20,7 +20,16 @@
         "NSPhotoLibraryUsageDescription": "Mampf liest ein Foto deiner Mahlzeit, um die Kalorien zu schätzen.",
         "NSMicrophoneUsageDescription": "Mampf hört zu, wenn du auf das Mikrofon tippst, damit du dein Essen einsprechen kannst.",
         "NSSpeechRecognitionUsageDescription": "Mampf wandelt deine Sprache in Text um, damit du dein Essen einsprechen kannst.",
-        "NSHealthShareUsageDescription": "Mampf liest Schritte, Trainings und Gewicht, damit du sie nicht von Hand eintragen musst."
+        "NSHealthShareUsageDescription": "Mampf liest Schritte, Trainings und Gewicht, damit du sie nicht von Hand eintragen musst.",
+        "CFBundleAllowMixedLocalizations": true,
+        "CFBundleLocalizations": [
+          "de",
+          "en",
+          "zh-Hans",
+          "es",
+          "fr",
+          "pt"
+        ]
       },
       "usesAppleSignIn": true
     },
@@ -63,6 +72,14 @@
         }
       ],
       "expo-apple-authentication"
-    ]
+    ],
+    "locales": {
+      "de": "./locales/de.json",
+      "en": "./locales/en.json",
+      "zh-Hans": "./locales/zh-Hans.json",
+      "es": "./locales/es.json",
+      "fr": "./locales/fr.json",
+      "pt": "./locales/pt.json"
+    }
   }
 }

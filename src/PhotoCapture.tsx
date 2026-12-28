@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
+import { t } from './i18n';
 
 type Props = { visible: boolean; onResult: (jpegBase64: string | null) => void };
 
@@ -34,18 +35,18 @@ export function PhotoCapture({ visible, onResult }: Props) {
           <CameraView ref={cam} style={StyleSheet.absoluteFill} facing="back" />
         ) : (
           <View style={s.center}>
-            <Text style={s.msg}>Mampf braucht die Kamera, um dein Essen zu fotografieren.</Text>
+            <Text style={s.msg}>{t('Mampf braucht die Kamera, um dein Essen zu fotografieren.')}</Text>
             <Pressable style={s.btn} onPress={() => (perm && !perm.canAskAgain ? Linking.openSettings() : requestPerm())}>
-              <Text style={s.btnT}>{perm && !perm.canAskAgain ? 'Einstellungen öffnen' : 'Kamera erlauben'}</Text>
+              <Text style={s.btnT}>{t(perm && !perm.canAskAgain ? 'Einstellungen öffnen' : 'Kamera erlauben')}</Text>
             </Pressable>
           </View>
         )}
         <View style={s.bar}>
           <Pressable style={s.cancel} onPress={() => onResult(null)}>
-            <Text style={s.cancelT}>Abbrechen</Text>
+            <Text style={s.cancelT}>{t('Abbrechen')}</Text>
           </Pressable>
           {perm?.granted && (
-            <Pressable style={s.shutter} onPress={shoot} accessibilityLabel="Foto aufnehmen">
+            <Pressable style={s.shutter} onPress={shoot} accessibilityLabel={t('Foto aufnehmen')}>
               {busy ? <ActivityIndicator color="#1d1d1b" /> : null}
             </Pressable>
           )}

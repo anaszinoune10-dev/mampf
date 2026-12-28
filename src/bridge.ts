@@ -42,7 +42,7 @@ export function bridgeScript(saved: Record<string, string>, platform: string, au
   // Diktieren über die Spracherkennung des iPhones.
   var dP=[],dF=[],dS=[];window.__mampfSpeech=function(e){if(e.final){if(e.text)dF.forEach(function(f){f({text:e.text})})}else dP.forEach(function(f){f({text:e.text})});if(e.state==="idle")dS.forEach(function(f){f({state:"idle"})})};
   var dict={onPartial:function(f){dP.push(f)},onFinal:function(f){dF.push(f)},onState:function(f){dS.push(f)},
-    start:async function(){var r=await window.__mampfNative.call("speechStart");if(r.err){var e=new Error(r.err);e.code=r.err;throw e}},stop:function(){return window.__mampfNative.call("speechStop")}};
+    start:async function(){var r=await window.__mampfNative.call("speechStart",{locale:typeof LOC!=="undefined"?LOC:"de-DE"});if(r.err){var e=new Error(r.err);e.code=r.err;throw e}},stop:function(){return window.__mampfNative.call("speechStop")}};
   var downloads={save:function(o){post({t:"save",name:String(o&&o.filename||"mampf.json"),data:String(o&&o.data||"")});return Promise.resolve()}};
   window.claude={use:async function(n){return n==="downloads"?downloads:n==="dictation"&&${hasNative}?dict:null}};
 })();${aiScript()}${AI_URL && AI_KEY && auth ? sharedShim(AI_URL, AI_KEY, auth.token, auth.uid) : ''}true;`;

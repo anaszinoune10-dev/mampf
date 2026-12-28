@@ -1,7 +1,7 @@
 import AVFoundation
 import Speech
 
-/// Spracherkennung auf Deutsch, wenn möglich komplett auf dem iPhone. Hört nach kurzer Pause von selbst auf.
+/// Spracherkennung in der App-Sprache, wenn möglich komplett auf dem iPhone. Hört nach kurzer Pause von selbst auf.
 @MainActor
 final class MampfSpeech {
   private let send: ([String: Any]) -> Void
@@ -13,12 +13,12 @@ final class MampfSpeech {
 
   nonisolated init(send: @escaping ([String: Any]) -> Void) { self.send = send }
 
-  func start() async -> [String: Any] {
+  func start(locale: String = "de-DE") async -> [String: Any] {
     if task != nil { finish(); return ["ok": true] }
     let speechOK = await Self.askSpeech()
     let micOK = speechOK ? await Self.askMic() : false
     guard speechOK, micOK else { return ["err": "not_granted"] }
-    guard let rec = SFSpeechRecognizer(locale: Locale(identifier: "de-DE")), rec.isAvailable else { return ["err": "unavailable"] }
+    guard let rec = SFSpeechRecognizer(locale: Locale(identifier: locale)), rec.isAvailable else { return ["err": "unavailable"] }
     do {
       let session = AVAudioSession.sharedInstance()
       try session.setCategory(.record, mode: .measurement, options: .duckOthers)
@@ -27,7 +27,7 @@ final class MampfSpeech {
       req.shouldReportPartialResults = true
       req.requiresOnDeviceRecognition = rec.supportsOnDeviceRecognition
       req.taskHint = .dictation
-      req.contextualStrings = ["Magerquark", "Skyr", "Döner", "Brötchen", "Franzbrötchen", "Hafermilch", "Currywurst", "Proteinshake"]
+      if locale.hasPrefix("de") { req.contextualStrings = ["Magerquark", "Skyr", "Döner", "Brötchen", "Franzbrötchen", "Hafermilch", "Currywurst", "Proteinshake"] }
       let input = engine.inputNode, format = input.outputFormat(forBus: 0)
       guard format.sampleRate > 0, format.channelCount > 0 else { throw NSError(domain: "mampf", code: 1) }
       input.removeTap(onBus: 0)

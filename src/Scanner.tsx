@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Linking, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { CameraView, useCameraPermissions, type BarcodeScanningResult } from 'expo-camera';
 import * as Haptics from 'expo-haptics';
+import { t } from './i18n';
 
 type Props = { visible: boolean; onResult: (code: string | null) => void };
 
@@ -42,23 +43,23 @@ export function Scanner({ visible, onResult }: Props) {
           <View style={s.center}>
             <Text style={s.msg}>
               {perm && !perm.canAskAgain
-                ? 'Mampf darf die Kamera nicht nutzen. Erlaube den Zugriff in den Einstellungen, um Barcodes zu scannen.'
-                : 'Mampf braucht die Kamera, um den Barcode zu lesen.'}
+                ? t('Mampf darf die Kamera nicht nutzen. Erlaube den Zugriff in den Einstellungen, um Barcodes zu scannen.')
+                : t('Mampf braucht die Kamera, um den Barcode zu lesen.')}
             </Text>
             <Pressable style={s.btn} onPress={() => (perm && !perm.canAskAgain ? Linking.openSettings() : requestPerm())}>
-              <Text style={s.btnT}>{perm && !perm.canAskAgain ? 'Einstellungen öffnen' : 'Kamera erlauben'}</Text>
+              <Text style={s.btnT}>{t(perm && !perm.canAskAgain ? 'Einstellungen öffnen' : 'Kamera erlauben')}</Text>
             </Pressable>
           </View>
         )}
         {perm?.granted && (
           <View pointerEvents="none" style={s.overlay}>
             <View style={s.frame} />
-            <Text style={s.hint}>Halte den Barcode in den Rahmen</Text>
+            <Text style={s.hint}>{t('Halte den Barcode in den Rahmen')}</Text>
           </View>
         )}
         <View style={s.bar}>
           <Pressable style={s.barBtn} onPress={() => onResult(null)}>
-            <Text style={s.barT}>Abbrechen</Text>
+            <Text style={s.barT}>{t('Abbrechen')}</Text>
           </Pressable>
           {perm?.granted && (
             <Pressable style={s.barBtn} onPress={() => setTorch((t) => !t)}>

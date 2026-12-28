@@ -3,12 +3,13 @@ import { Directory, File, Paths } from 'expo-file-system';
 
 // Version der mitgelieferten Web-Oberfläche. Bei jeder Änderung an assets/www erhöhen,
 // damit die Dateien beim nächsten Start neu kopiert werden.
-export const WWW_VERSION = '2026-12-28.3';
+export const WWW_VERSION = '2026-12-28.4';
 
 const FILES: [number, string][] = [
   [require('../assets/www/index.html'), 'index.html'],
   [require('../assets/www/foods.mdb'), 'foods.json'],
   [require('../assets/www/foods2.mdb'), 'foods2.json'],
+  [require('../assets/www/i18n.mdb'), 'i18n.json'],
 ];
 
 /** Kopiert index.html und die Datenbanken in den Dokumentordner und gibt den Ordner zurück. */

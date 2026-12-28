@@ -1,5 +1,6 @@
 import { Linking, Platform } from 'react-native';
 import Purchases, { LOG_LEVEL, PURCHASES_ERROR_CODE, type CustomerInfo, type PurchasesPackage } from 'react-native-purchases';
+import { t } from './i18n';
 
 // Pro-Abo über RevenueCat (verwaltet App-Store- und Google-Play-Abos).
 // In RevenueCat: Entitlement "pro", Offering "default" mit den Paketen "$rc_annual" (29,99 €, 7 Tage gratis) und "$rc_monthly" (3,99 €).
@@ -67,25 +68,25 @@ export async function linkUser(uid: string | null) {
 
 /** Kauf starten. Rückgabe: Fehlermeldung für die Oberfläche oder null. */
 export async function buy(plan: 'year' | 'month'): Promise<string | null> {
-  if (!configured) return 'Käufe sind in dieser Testversion noch nicht eingerichtet.';
+  if (!configured) return t('Käufe sind in dieser Testversion noch nicht eingerichtet.');
   const p = plan === 'year' ? pkgs.year : pkgs.month;
-  if (!p) return 'Das Abo ist gerade nicht verfügbar. Bitte später erneut versuchen.';
+  if (!p) return t('Das Abo ist gerade nicht verfügbar. Bitte später erneut versuchen.');
   try {
     await Purchases.purchasePackage(p);
     return null;
   } catch (e: any) {
     if (e?.userCancelled || e?.code === PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR) return '';
-    return 'Der Kauf hat nicht geklappt. Es wurde nichts berechnet.';
+    return t('Der Kauf hat nicht geklappt. Es wurde nichts berechnet.');
   }
 }
 
 export async function restore(): Promise<string> {
-  if (!configured) return 'Käufe sind in dieser Testversion noch nicht eingerichtet.';
+  if (!configured) return t('Käufe sind in dieser Testversion noch nicht eingerichtet.');
   try {
     const info = await Purchases.restorePurchases();
-    return info.entitlements.active[ENTITLEMENT] ? 'Pro ist wiederhergestellt.' : 'Kein aktives Pro-Abo gefunden.';
+    return info.entitlements.active[ENTITLEMENT] ? t('Pro ist wiederhergestellt.') : t('Kein aktives Pro-Abo gefunden.');
   } catch {
-    return 'Wiederherstellen hat nicht geklappt. Bitte später erneut versuchen.';
+    return t('Wiederherstellen hat nicht geklappt. Bitte später erneut versuchen.');
   }
 }
 

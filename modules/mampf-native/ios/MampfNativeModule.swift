@@ -12,7 +12,7 @@ public class MampfNativeModule: Module {
       let arg = ((try? JSONSerialization.jsonObject(with: Data(json.utf8))) as? [String: Any]) ?? [:]
       var out: [String: Any]
       switch name {
-      case "speechStart": out = await self.speech.start()
+      case "speechStart": out = await self.speech.start(locale: arg["locale"] as? String ?? "de-DE")
       case "speechStop": await self.speech.stop(); out = ["ok": true]
       case "notifyAsk": out = await MampfNotify.ask()
       case "notifySet": out = await MampfNotify.set(arg["items"] as? [[String: Any]] ?? [])

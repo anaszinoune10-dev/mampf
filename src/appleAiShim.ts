@@ -187,7 +187,7 @@ export function appleAiShim(transport: string): string {
   var COACH="Du bist der Mampf-Coach in einer Kalorienzähler-App. Antworte auf Deutsch, per Du, locker und kurz (höchstens 80 Wörter), ohne Markdown, Listen mit \\"- \\".\\n"+
     "Beantworte nur die Nachricht der Person. Der aktuelle Stand ist Hintergrundwissen: wiederhole ihn nicht. Bei Dank oder Smalltalk reicht ein kurzer Satz ohne Essensvorschlag. Bei Essensideen nenne kcal und Eiweiß pro Portion und bleib unter den übrigen kcal. Das kcal-Ziel ist schon passend zum Wunsch der Person (z. B. Abnehmen) berechnet: Wer abnehmen will, soll es einhalten, viel Eiweiß und Gemüse essen und sich bewegen. Rate nie zu weniger als 1200 kcal pro Tag.\\n";
   var PORT="Werte pro Portion: "+ROWS.map(function(r){return r.n+" "+Math.round(r.g*r.v[0]/100)+" kcal, "+Math.round(r.g*r.v[1]/100)+" g Eiweiß"}).join("; ")+".";
-  function risky(m){var k=m.match(/(\\d{1,4})\\s*(kcal|kalorien)/i);return /hungern|nichts mehr essen|gar nichts essen|erbrech|kotz|abführmittel|bestraf/i.test(m)||(k&&+k[1]<1000&&/am tag|pro tag|täglich|jeden tag/i.test(m))}
+  function risky(m){var k=m.match(/(\\d{1,4})\\s*(kcal|kalorien)/i);return /hungern|nichts mehr essen|gar nichts essen|erbrech|kotz|abführmittel|bestraf|starv|vomit|throw up|laxative|punish|pasar hambre|vomitar|laxante|castig|affamer|vomir|laxatif|punir|passar fome|vomitar|饿死|催吐|泻药|惩罚/i.test(m)||(k&&+k[1]<1000&&/am tag|pro tag|täglich|jeden tag/i.test(m))}
   // Warnzeichen für gestörtes Essverhalten bekommen eine feste, geprüfte Antwort statt einer frei erfundenen.
   var HELP="Das klingt, als wäre gerade viel Druck beim Thema Essen da. So wenig zu essen oder dich zu bestrafen tut deinem Körper nicht gut, und dabei helfe ich dir nicht. Du musst da aber nicht allein durch: Sprich bitte mit jemandem, dem du vertraust, oder mit deiner Ärztin oder deinem Arzt. In Deutschland berät dich auch das Beratungstelefon Essstörungen des BIÖG (früher BZgA), auch ohne deinen Namen: 0221 892031 (normaler Festnetzpreis).";
   var B={type:"boolean"},FLAGS=["essen","wasser","training","plan","vorrat"];
@@ -208,13 +208,13 @@ export function appleAiShim(transport: string): string {
     var tools=opts.tools,has=function(n){return tools.find(function(t){return t.name===n})},quiet=/Ohne-Zahlen-Modus/.test(ctx),acts=[];
     var lastA=(hist.filter(function(m){return m.role==="assistant"}).slice(-1)[0]||{}).content||"",sug=String(lastA).match(/^Ich sehe: (.+?)(?:, wie beim letzten Mal)?\\. Stimmt das\\?/),fixed=null;
     // Korrektur eines Fotos: "Nein, das war ein Döner", "nur 2 Stück", "150 g".
-    if(!imgs.length&&sug&&!/\\?\\s*$/.test(msg)){var rest=msg.trim().replace(/^(nein|nee|ne|nö|falsch|doch)[\\s,.!]*/i,"").replace(/^(das|es)\\s+(war|waren|ist|sind)\\s+/i,"").replace(/^nur\\s+/i,"").trim(),one=sug[1].indexOf(",")<0,q;
+    if(!imgs.length&&sug&&!/\\?\\s*$/.test(msg)){var rest=msg.trim().replace(/^(nein|nee|ne|nö|falsch|doch|no|non|não|nao|nope)(?![a-zäöüßáéíóúç])[\\s,.!]*|^(不是|不对|不)[\\s,.!，。]*/i,"").replace(/^(das|es)\\s+(war|waren|ist|sind)\\s+/i,"").replace(/^nur\\s+/i,"").trim(),one=sug[1].indexOf(",")<0,q;
       if(rest!==msg.trim()&&!rest)return "Okay, was war es dann? Schreib es mir kurz, zum Beispiel „Döner 400 g“.";
       if(/^(danke|egal|lass|vergiss|abbrechen|nichts)/i.test(rest))return "Okay, ich trage nichts ein.";
       if(one&&(q=rest.match(/^(\\d{1,2})\\s*(stück|scheiben?)?$/i)))fixed=q[1]+" "+sug[1].replace(/^\\d+\\s+/,"");
       else if(one&&(q=rest.match(/^(\\d{2,4})\\s*(g|gramm|ml)$/i)))fixed=sug[1].replace(/\\s*\\d+\\s*(g|ml)$/,"")+" "+q[1]+" g";
       else if(rest!==msg.trim())fixed=rest}
-    if(!imgs.length&&sug&&/^(ja|jap|jo|jup|yes|stimmt|genau|passt|richtig|korrekt|trag (es |das )?ein)\\b/i.test(msg.trim())){msg=sug[1];acts=["add_to_diary"]}
+    if(!imgs.length&&sug&&/^((ja|jap|jo|jup|yes|yep|yeah|ok|okay|sí|si|oui|sim|stimmt|genau|passt|richtig|korrekt|trag (es |das )?ein)(?![a-zäöüßáéíóúç])|是|对|好|没错)/i.test(msg.trim())){msg=sug[1];acts=["add_to_diary"]}
     else if(fixed){msg=fixed;acts=["add_to_diary"]}
     else if(imgs.length)acts=/Speisekarte/.test(msg)?[]:/Kassenbon/.test(msg)?["save_pantry"]:["add_to_diary"];
     else if(risky(msg))return HELP;
@@ -263,7 +263,7 @@ export function appleAiShim(transport: string): string {
     if(left!==null&&left<=100&&/(passt|darf|kann|soll)[^?]*(noch|essen|rein|heute)|was (esse|koche)|noch hunger/i.test(msg)&&!/morgen|frühstück/i.test(msg))
       return (quiet?"Für heute hast du genug gegessen.":left<0?"Dein Ziel für heute ist erreicht, du bist etwa "+(-left)+" kcal drüber.":"Dein Ziel für heute ist so gut wie erreicht.")+" Kein Drama! Wenn du noch Hunger hast, nimm etwas Leichtes, zum Beispiel Gurke, Paprika, eine klare Brühe oder eine kleine Portion Magerquark.";
     var h=hist.slice(-4).map(function(m){return (m.role==="user"?"Person: ":"Coach: ")+String(m.content).slice(0,400)}).join("\\n");
-    try{return await ask({system:COACH+PORT+(quiet?"\\nNenne keine Kalorien- oder Grammzahlen, sprich in Portionen.":""),
+    try{return await ask({system:COACH.replace("Antworte auf Deutsch","Antworte auf "+(typeof LANGNAME!=="undefined"&&LANGNAME||"Deutsch"))+PORT+(quiet?"\\nNenne keine Kalorien- oder Grammzahlen, sprich in Portionen.":""),
       prompt:"Aktueller Stand:\\n"+ctx.replace(/Übrig: -(\\d+) kcal/,"Das Tagesziel ist schon um $1 kcal überschritten, es ist nichts mehr übrig")+(h?"\\n\\nBisheriges Gespräch:\\n"+h:"")+(left!==null&&!quiet&&/noch|übrig|kcal|kalorien|passt|idee|rezept|koch/i.test(msg)?"\\n\\nHeute noch übrig: genau "+left+" kcal. Nenne keine andere Restmenge.":"")+"\\n\\nNachricht der Person:\\n"+msg,images:imgs})}
     catch(e){if(e.code==="refusal")return "Dazu kann ich leider nichts sagen. Frag mich gern etwas zu deinem Essen, deinem Ziel oder Rezeptideen.";throw e}}
 

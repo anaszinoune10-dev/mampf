@@ -538,6 +538,7 @@ h1,h2,h3,.logo{letter-spacing:-.025em!important}
       <div class="card hide" id="accCard"><b>Dein Mampf-Konto</b><p class="note" id="accNote">Mit einem Konto sind deine Daten gesichert und auf jedem Handy da.</p><button class="btn t" id="accBtn">Anmelden oder Konto erstellen</button></div>
       <div class="card"><b>Einführung</b><p class="note">Die Begrüßung mit Mampfi noch einmal durchgehen und dabei dein Ziel neu berechnen.</p><button class="btn ghost" id="obAgain">Begrüßung erneut ansehen</button></div>
       <div class="card"><b>Einwilligung Gesundheitsdaten</b><p class="note" id="consentNote"></p><div id="consentBox"></div></div>
+      <div class="card"><b>Sprache</b><p class="note">Mampf passt sich deinem iPhone an. Hier kannst du die Sprache selbst wählen.</p><select id="langSel" data-notr></select></div>
       <div class="card"><b>Deine Daten</b><p class="note" id="acctStore"></p>
         <button class="btn ghost" id="expBtn">Alle Daten exportieren (JSON)</button>
         <div style="height:8px"></div><button class="btn ghost danger" id="delBtn">Alle Daten löschen</button>
@@ -745,6 +746,45 @@ h1,h2,h3,.logo{letter-spacing:-.025em!important}
 </div>
 
 <script>
+// ---- Sprachen: Deutsch ist der Quelltext, andere Sprachen übersetzen die Oberfläche beim Anzeigen (i18n.json) ----
+const LANGS=[["auto","Automatisch (wie iPhone)"],["de","Deutsch"],["en","English"],["zh","中文"],["es","Español"],["fr","Français"],["pt","Português"]];
+const LANG=(()=>{let l="auto";try{l=localStorage.getItem("mampf:lang")||"auto"}catch(e){}if(l!=="auto"&&LANGS.some(x=>x[0]===l))return l;
+  for(const x of (navigator.languages||[navigator.language||"de"])){const c=String(x).slice(0,2).toLowerCase();if(c!=="au"&&LANGS.some(y=>y[0]===c))return c}return "en"})();
+const LOC={de:"de-DE",en:"en-GB",zh:"zh-CN",es:"es-ES",fr:"fr-FR",pt:"pt-BR"}[LANG]||"de-DE";
+const LANGNAME={de:"Deutsch",en:"Englisch",zh:"Chinesisch (vereinfacht)",es:"Spanisch",fr:"Französisch",pt:"Portugiesisch"}[LANG];
+window.MAMPF_LANG=LANG;document.documentElement.lang=LANG==="zh"?"zh-Hans":LANG;
+const TR={d:null,p:[]};
+function trKey(t){const d=TR.d;if(!d)return null;const v=d[t];if(v!=null)return v;
+  for(const x of TR.p){const m=x[0].exec(t);if(m)return x[1].replace(/\{(\d)\}/g,(_,i)=>{const g=m[+i+1]||"",c=g.trim(),r=c?trKey(c):null;return r!=null?g.replace(c,r):g})}
+  let m=/^([„"«(✓✕+•·\s\p{Extended_Pictographic}\uFE0F]+)(.+?)([“"»)]*[.:!?…]?)$/u.exec(t);if(m&&m[2]!==t){const r=trKey(m[2]);if(r!=null)return m[1]+r+m[3]}
+  m=/^(.+?)([“"»)]+[.:!?…]?|[.:!?…])$/.exec(t);if(m){const r=trKey(m[1]);if(r!=null)return r+m[2]}
+  if(t.includes(" · ")){const ps=t.split(" · "),rs=ps.map(x=>trKey(x.trim()));if(rs.some(x=>x!=null))return ps.map((x,i)=>rs[i]??x).join(" · ")}
+  m=/^(.+?) \((\d+(?:[.,]\d+)?) ?(g|ml|kg|l)\)$/.exec(t);if(m){const r=trKey(m[1]);if(r!=null)return r+" ("+m[2]+" "+m[3]+")"}
+  m=/^(\d+(?:[.,]\d+)? ?(?:g|ml|×|x)?) (.+)$/.exec(t);if(m){const r=trKey(m[2]);if(r!=null)return m[1]+" "+r}
+  return null}
+const QT={en:["“","”"],pt:["“","”"],zh:["“","”"],es:["«","»"],fr:["« "," »"]}[LANG];
+function trText(s){if(!TR.d||s==null)return null;const core=String(s).replace(/\s+/g," ").trim();if(!core)return null;
+  // Dezimalkomma aus deutschen Zahlen (z. B. „0,5“) im Englischen und Chinesischen als Punkt zeigen
+  if(!/[A-Za-zÄÖÜäöüß]/.test(core)){if((LANG==="en"||LANG==="zh")&&/^[−+±]?\d+,\d+$/.test(core))return String(s).replace(",",".");return null}
+  let r=trKey(core);if(r==null)return null;if(QT)r=r.replace(/„([^“]*)“/g,QT[0]+"$1"+QT[1]);
+  return String(s).match(/^\s*/)[0]+r+String(s).match(/\s*$/)[0]}
+const T=s=>trText(s)??s;
+const DEC=x=>LANG==="en"||LANG==="zh"?String(x):String(x).replace(".",",");
+const TRATTR=["placeholder","title","aria-label","alt"];
+function trNode(n){if(!TR.d)return;
+  if(n.nodeType===3){if(n.__tr===n.nodeValue)return;const p=n.parentNode;if(p&&(/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName)||p.closest&&p.closest("[data-notr]")))return;const r=trText(n.nodeValue);if(r!=null&&r!==n.nodeValue)n.nodeValue=r;n.__tr=n.nodeValue;return}
+  if(n.nodeType!==1||n.hasAttribute("data-notr"))return;
+  for(const a of TRATTR){const v=n.getAttribute(a);if(v&&n["__tr_"+a]!==v){const r=trText(v);if(r!=null&&r!==v)n.setAttribute(a,r);n["__tr_"+a]=n.getAttribute(a)}}
+  for(let c=n.firstChild;c;c=c.nextSibling)trNode(c)}
+function trSetup(dict){const esc=x=>x.replace(/[.*+?^$()|[\]\\]/g,"\\$&");TR.d={};const P=[];
+  for(const k in dict){const v=dict[k];if(!v)continue;if(/\{\d\}/.test(k)){const re=new RegExp("^"+esc(k).replace(/\{(\d)\}/g,"(.+?)")+"$");P.push([re,v,k.replace(/\{\d\}/g,"").length])}else TR.d[k]=v}
+  TR.p=P.sort((a,b)=>b[2]-a[2]);TR.ready=1;trNode(document.documentElement);document.title=T(document.title);
+  new MutationObserver(ms=>{for(const m of ms){if(m.type==="childList")m.addedNodes.forEach(trNode);else trNode(m.target)}}).observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:TRATTR});
+  const C=window.confirm,A=window.alert;window.confirm=m=>C.call(window,T(m));window.alert=m=>A.call(window,T(m))}
+if(LANG!=="de"){document.documentElement.style.visibility="hidden";const show=()=>{document.documentElement.style.visibility=""};setTimeout(show,1500);
+  fetch("i18n.json").then(r=>r.json()).then(all=>{const d=all[LANG];if(d){const go=()=>{trSetup(d);show()};document.readyState==="loading"?document.addEventListener("DOMContentLoaded",go):go()}else show()}).catch(show)}
+</script>
+<script>
 {
 // [name, kcal/100g, protein, carbs, fat, portion g, portion label, category]
 const DB=[
@@ -878,15 +918,15 @@ const saveDay=()=>{store.set("d-"+key(day),cur);if(key(day)===today())syncProgre
 
 function renderTop(){
   const g=goals(),t=tot(cur.e),left=g.k-t.k;
-  $("left").textContent=r0(Math.abs(left)).toLocaleString("de-DE");
+  $("left").textContent=r0(Math.abs(left)).toLocaleString(LOC);
   $("leftLbl").textContent=left>=0?"kcal übrig":"kcal drüber";
   const frac=Math.min(t.k/g.k,1);$("ringArc").setAttribute("stroke-dashoffset",314*(1-frac));
   $("ringArc").setAttribute("stroke",left<0?"#e8432a":"#161412");
-  $("sGoal").textContent=r0(g.k).toLocaleString("de-DE");$("sEat").textContent=r0(t.k).toLocaleString("de-DE");
+  $("sGoal").textContent=r0(g.k).toLocaleString(LOC);$("sEat").textContent=r0(t.k).toLocaleString(LOC);
   $("macros").innerHTML=[["Eiweiß","p","var(--p)"],["Kohlenhydrate","c","var(--kh)"],["Fett","f","var(--f)"]].map(([n,k,c])=>
     `<div class="mac"><div class="row"><span>${n}</span><span class="numy">${r0(t[k])} / ${r0(g[k])} g</span></div><div class="bar"><i style="width:${Math.min(100,t[k]/g[k]*100)}%;background:${c}"></i></div></div>`).join("");
   const today=key(new Date()),k=key(day);
-  $("dLbl").textContent=k===today?"Heute":k===key(addDays(new Date(),-1))?"Gestern":day.toLocaleDateString("de-DE",{weekday:"short",day:"numeric",month:"long"});
+  $("dLbl").textContent=k===today?"Heute":k===key(addDays(new Date(),-1))?"Gestern":day.toLocaleDateString(LOC,{weekday:"short",day:"numeric",month:"long"});
   $("sFlex").classList.toggle("hide",!(PRO()&&prof.flex));$("sFlex").textContent=`Wochenkonto ${carry>=0?"+":"−"}${Math.abs(r0(carry))}`;
   $("proBtn").textContent=STORE()?(storePro&&storePro.active?"Pro aktiv":trialDays()?`Pro-Test · ${trialDays()} T.`:"Pro holen"):prof.pro?"Pro aktiv":trialDays()?`Pro-Test · ${trialDays()} T.`:"Pro holen";$("proBtn").classList.toggle("pro",PRO());
   document.body.classList.toggle("nonum",!!prof.nonum);
@@ -905,7 +945,7 @@ function render(){renderTop();renderMeals();renderSport();sendWidget()}
 async function calcCarry(){if(!(PRO()&&prof.flex))return 0;const dow=(day.getDay()+6)%7;let c=0;
   for(let i=dow;i>=1;i--){const v=await store.get("d-"+key(addDays(day,-i)));if(v&&v.e&&v.e.length)c+=prof.kcal-tot(v.e).k}
   return Math.max(-400,Math.min(400,c))}
-const lit=n=>(Math.round(n*100)/100).toLocaleString("de-DE");
+const lit=n=>(Math.round(n*100)/100).toLocaleString(LOC);
 // Richtwert: 35 ml je kg Körpergewicht plus Zuschlag für Bewegung, 1,5 bis 4,5 l
 const autoWater=(w,act)=>Math.min(4.5,Math.max(1.5,Math.round((w*0.035+({"1.2":0,"1.375":0.3,"1.55":0.5,"1.725":0.8}[String(act)]||0))*10)/10));
 const waterGoal=()=>prof.water||autoWater(prof.w,prof.act);
@@ -937,9 +977,12 @@ async function loadBig(){for(const [file,last] of [["foods.json",0],["foods2.jso
     const add=d.f.map(x=>({id:x[0],n:x[1],b:x[2],k:x[3],p:x[4],c:x[5],f:x[6],por:x[7],pl:x[8],src:x[0][0],s:fold(x[1]+" "+x[2]+" "+(x[9]||""))}));
     BIG=BIG.concat(add);add.forEach(f=>BIGMAP.set(f.id,f));bigState=last?"ok":"more"}catch(e){bigState=BIG.length?"ok":"fail";break}
     if($("sheetWrap").classList.contains("open"))renderPick()}}
+// In anderen Sprachen zusätzlich nach dem übersetzten Namen suchen (deutscher Name bleibt suchbar).
+const trName=f=>LANG!=="de"&&(TR.d||{})[f.n]||"";
+const sKey=f=>{if(LANG==="de")return f.s||(f.s=fold(f.n));if(f.s2)return f.s2;const s=(f.s||fold(f.n))+" "+fold(trName(f));if(TR.ready)f.s2=s;return s};
 function searchFoods(q){const toks=fold(q).split(/\s+/).filter(Boolean);if(!toks.length)return[];
-  const hit=f=>toks.every(t=>(f.s||(f.s=fold(f.n))).includes(t));const out=[];
-  const score=(f,rank,i)=>{const nn=fold(f.n);return rank*1000+(nn.startsWith(toks[0])?0:nn.includes(" "+toks[0])?150:300)+Math.min(200,nn.length*2)+(rank===3?Math.min(300,i/40):0)};
+  const hit=f=>{const s=sKey(f);return toks.every(t=>s.includes(t))};const out=[];
+  const score=(f,rank,i)=>{const nn=fold(trName(f)||f.n);return rank*1000+(nn.startsWith(toks[0])?0:nn.includes(" "+toks[0])?150:300)+Math.min(200,nn.length*2)+(rank===3?Math.min(300,i/40):0)};
   prof.custom.forEach(f=>{if(hit(f))out.push([score(f,0,0),f])});
   DB.forEach(f=>{if(hit(f))out.push([score(f,0.2,0),f])});
   for(let i=0;i<BIG.length;i++){const f=BIG[i];if(hit(f))out.push([score(f,f.src==="s"?1:3,i),f]);if(out.length>3000)break}
@@ -960,7 +1003,7 @@ function renderPick(){renderFavs();
     :`<li class="note" style="padding:12px 4px">${q?(bigState==="loading"?"Die große Datenbank lädt noch …":"Nichts gefunden."):"Noch keine eigenen Lebensmittel."}</li>`)
     +(q&&!recMode?`<li><button data-cook="1"><span><b>„${esc(qs)}“ selbst kochen</b><small>Mit eigenen Zutaten und Gramm berechnen</small></span><b>›</b></button></li>`:"")
     +(q?`<li><button data-aiq="1"><span><b>„${esc(qs)}“ ${sample?"mit KI schätzen":"selbst anlegen"}</b><small>${sample?"Mampf schätzt die Nährwerte in Sekunden":"mit eigenen Nährwerten speichern"}</small></span><b>›</b></button></li>`:"");
-  $("dbNote").textContent=bigState==="more"?`${(BIG.length+DB.length).toLocaleString("de-DE")} Lebensmittel geladen, weitere laden …`:bigState==="ok"?`${(BIG.length+DB.length).toLocaleString("de-DE")} Lebensmittel und Produkte durchsuchbar.`:bigState==="loading"?"Große Datenbank lädt …":"";
+  $("dbNote").textContent=bigState==="more"?`${(BIG.length+DB.length).toLocaleString(LOC)} Lebensmittel geladen, weitere laden …`:bigState==="ok"?`${(BIG.length+DB.length).toLocaleString(LOC)} Lebensmittel und Produkte durchsuchbar.`:bigState==="loading"?"Große Datenbank lädt …":"";
 }
 // ---- Sport ----
 // [Name, MET] nach Compendium of Physical Activities (2024), gerundet
@@ -971,7 +1014,7 @@ const spCalc=(met,min)=>Math.max(0,Math.round((met-1)*prof.w*min/60));
 function openSport(){$("spQ").value="";$("stIn").value="";$("stNote").textContent="";renderSpRes();$("spPick").classList.remove("hide");$("spAmt").classList.add("hide");show("sportView");$("sheetWrap").classList.add("open");setTimeout(()=>$("spQ").focus(),250)}
 function spMatch(q){const ts=fold(q).split(/\s+/).filter(Boolean),a=[],b=[];
   for(const x of SPORTS){const n=fold(x[0]);if(ts.every(t=>n.includes(t)))a.push(x);else{const h=n+" "+fold(SPG[x[2]][0]+" "+SPG[x[2]][1]);if(ts.every(t=>h.includes(t)))b.push(x)}}return a.concat(b)}
-function spLi([n,met]){return `<li><button data-sp="${esc(n)}"><span>${esc(n)}<small>30 min · MET ${String(met).replace(".",",")}</small></span><b class="numy">${spCalc(met,30)} kcal</b></button></li>`}
+function spLi([n,met]){return `<li><button data-sp="${esc(n)}"><span>${esc(n)}<small>30 min · MET ${DEC(met)}</small></span><b class="numy">${spCalc(met,30)} kcal</b></button></li>`}
 function renderSpRes(){const q=$("spQ").value.trim();let h="";
   if(q){h=spMatch(q).map(spLi).join("")}
   else{const rec=(prof.sprec||[]).map(n=>SPORTS.find(x=>x[0]===n)).filter(Boolean);
@@ -979,7 +1022,7 @@ function renderSpRes(){const q=$("spQ").value.trim();let h="";
     SPG.forEach((g,i)=>{h+=`<li class="sphd">${esc(g[0])}</li>`+SPORTS.filter(x=>x[2]===i).map(spLi).join("")})}
   $("spRes").innerHTML=h||'<li class="note" style="padding:10px 4px">Nicht gefunden. Schreib es dem Coach, zum Beispiel „45 min Squash“.</li>'}
 function renderSpAmt(){const min=Math.max(0,parseFloat($("spMin").value)||0),k=spCalc(spSel[1],min),f=prof.spf==null?0.5:prof.spf;
-  $("spKcal").textContent=k;$("spCredit").textContent=Math.round(k*f);$("spMet").textContent=String(spSel[1]).replace(".",",");$("spKg").textContent=String(prof.w).replace(".",",");
+  $("spKcal").textContent=k;$("spCredit").textContent=Math.round(k*f);$("spMet").textContent=DEC(spSel[1]);$("spKg").textContent=DEC(prof.w);
   $("spMins").innerHTML=[10,15,20,30,45,60,90,120].map(m=>`<button class="${m===min?"on":""}" data-spm="${m}">${m} min</button>`).join("")}
 $("spQ").oninput=renderSpRes;
 $("spRes").addEventListener("click",e=>{const b=e.target.closest("[data-sp]");if(!b)return;spSel=SPORTS.find(x=>x[0]===b.dataset.sp);$("spName").textContent=spSel[0];$("spMin").value=30;renderSpAmt();$("spPick").classList.add("hide");$("spAmt").classList.remove("hide")});
@@ -993,9 +1036,9 @@ function addSport(n,min,k){cur.sp=[...(cur.sp||[]),{n:String(n).slice(0,60),min:
 $("spAdd").onclick=()=>{const min=parseFloat($("spMin").value)||0;if(!min)return;const twin=hkTwin(cur.sp,spSel[0],min,1);if(twin&&!confirm(`Aus Apple Health ist schon ${twin.n}, ${twin.min} min eingetragen. Trotzdem zusätzlich eintragen?`))return;addSport(spSel[0],min,spCalc(spSel[1],min));
   prof.sprec=[spSel[0],...(prof.sprec||[]).filter(x=>x!==spSel[0])].slice(0,5);saveProf();closeSheet();toast(`${spSel[0]} eingetragen`)};
 const stKcal=n=>Math.round(n*0.0005*prof.w);
-$("stIn").oninput=()=>{const n=parseInt($("stIn").value)||0;$("stNote").textContent=n?`≈ ${stKcal(n)} kcal Mehrverbrauch bei ${String(prof.w).replace(".",",")} kg`:""};
+$("stIn").oninput=()=>{const n=parseInt($("stIn").value)||0;$("stNote").textContent=n?`≈ ${stKcal(n)} kcal Mehrverbrauch bei ${DEC(prof.w)} kg`:""};
 $("stAdd").onclick=()=>{const n=parseInt($("stIn").value)||0;if(n<=0)return;const old=(cur.sp||[]).find(x=>x.steps);cur.sp=(cur.sp||[]).filter(x=>!x.steps);
-  cur.sp.push({n:`${n.toLocaleString("de-DE")} Schritte`,steps:n,min:0,k:stKcal(n),t:Date.now()});saveDay();render();closeSheet();toast(old?"Schritte aktualisiert":"Schritte eingetragen")};
+  cur.sp.push({n:`${n.toLocaleString(LOC)} Schritte`,steps:n,min:0,k:stKcal(n),t:Date.now()});saveDay();render();closeSheet();toast(old?"Schritte aktualisiert":"Schritte eingetragen")};
 function renderSport(){const sp=cur.sp||[],b=spBurn(),cr=spCredit(),mins=sp.reduce((a,x)=>a+(x.min||0),0);
   $("sportCard").innerHTML=`<h3><span>Sport <small class="numy">${b?`${b} kcal`:""}</small></span><button class="add" id="spOpen" aria-label="Sport hinzufügen">+</button></h3>${sp.map((x,i)=>
     `<div class="ent"><div class="n"><div>${esc(x.n)}</div><small>${x.min?x.min+" min":"Schritte"}${x.hk?" · Apple Health":""}<span class="numy"> · +${Math.round(x.k*(prof.spf==null?0.5:prof.spf))} kcal Budget</span></small></div><span class="k numy">${x.k}</span><button class="x" data-spdel="${i}" aria-label="Löschen">✕</button></div>`).join("")}
@@ -1047,7 +1090,7 @@ $("rIng").addEventListener("input",e=>{const i=e.target.dataset.ig;if(i==null)re
 $("rIng").addEventListener("click",e=>{const d=e.target.closest("[data-idel]");if(d){rec.ing.splice(+d.dataset.idel,1);renderRec()}});
 function recFromUI(){rec.n=$("rName").value.trim()||"Selbst gekocht";rec.serv=Math.max(1,Math.round(parseFloat($("rServ").value)||1));return rec}
 $("rLog").onclick=()=>{if(!rec.ing.length){$("rNote").textContent="Füge zuerst Zutaten hinzu.";return}recFromUI();const t=recTot(rec),ate=Math.max(0,parseFloat($("rAte").value)||0),fr=ate/rec.serv;
-  addEntry({n:rec.n,a:`${r1(ate).toLocaleString("de-DE")} von ${rec.serv} Portionen`,k:t.k*fr,p:t.p*fr,c:t.c*fr,f:t.f*fr,ing:rec.ing.map(x=>`${r0(x.g*fr)} g ${x.n}`)});
+  addEntry({n:rec.n,a:`${r1(ate).toLocaleString(LOC)} von ${rec.serv} Portionen`,k:t.k*fr,p:t.p*fr,c:t.c*fr,f:t.f*fr,ing:rec.ing.map(x=>`${r0(x.g*fr)} g ${x.n}`)});
   const nm=rec.n;recMode=false;rec=null;closeSheet();toast(`${nm} eingetragen`)};
 $("rSave").onclick=()=>{if(!rec.ing.length){$("rNote").textContent="Füge zuerst Zutaten hinzu.";return}recFromUI();const list=prof.recipes||[];
   if(!rec.id&&!PRO()&&list.length>=3){limitNote("rNote","Basic speichert bis zu 3 Gerichte. Mit Pro unbegrenzt.");return}
@@ -1122,7 +1165,7 @@ function renderAmt(){const g=grams()/100;$("aPrev").innerHTML=[["kcal",sel.k*g],
 function addEntry(e){cur.e.push({...e,m:meal,t:Date.now()});saveDay();render()}
 function addSel(){const g=grams();if(!g)return;const q=parseFloat($("aQty").value);
   if(recMode){rec.ing.push({n:sel.n+(sel.b?" ("+sel.b+")":""),g:r1(g),k:sel.k,p:sel.p,c:sel.c,f:sel.f});renderRec();show("recView");toast(`${sel.n} hinzugefügt`);return}
-  addEntry({n:sel.n,a:sel.unit==="g"?`${r0(g)} g`:`${r1(q).toLocaleString("de-DE")} × ${sel.pl}`,k:sel.k*g/100,p:sel.p*g/100,c:sel.c*g/100,f:sel.f*g/100});
+  addEntry({n:sel.n,a:sel.unit==="g"?`${r0(g)} g`:`${r1(q).toLocaleString(LOC)} × ${sel.pl}`,k:sel.k*g/100,p:sel.p*g/100,c:sel.c*g/100,f:sel.f*g/100});
   prof.recent=[sel.id,...prof.recent.filter(x=>x!==sel.id)].slice(0,15);
   if(!/^[bc]/.test(sel.id)){const {s:_,unit:__,...keep}=sel;prof.rf=[keep,...(prof.rf||[]).filter(x=>x.id!==sel.id)].slice(0,15)}saveProf();closeSheet();toast(`${sel.n} eingetragen`)}
 
@@ -1232,7 +1275,7 @@ const CHIPS=[["Was passt noch rein?","Was kann ich heute noch essen, damit ich m
  ["Essensplan 7 Tage","Erstelle mir einen 7-Tage-Essensplan passend zu meinem Kalorienziel, meinen Makros und meiner Ernährungsform, mit Frühstück, Mittag, Abend und Snack mit kcal pro Tag, und danach eine Einkaufsliste nach Abteilungen sortiert.",1],
  ["Wochen-Rückblick","Mach einen ehrlichen Rückblick auf meine letzten 7 Tage und gib mir 3 konkrete Tipps für nächste Woche."],
  ["Heißhunger","Ich habe gerade Heißhunger auf Süßes. Was hilft jetzt und passt in mein Budget?"]];
-const COACH_SYS=`Du bist der Mampf-Coach in einer Kalorienzähler-App. Antworte auf Deutsch, locker und kurz (höchstens 120 Wörter), ohne Markdown (keine Sternchen, keine Rauten), Listen mit "- ".
+const COACH_SYS=`Du bist der Mampf-Coach in einer Kalorienzähler-App. Antworte auf ${LANGNAME}, locker und kurz (höchstens 120 Wörter), ohne Markdown (keine Sternchen, keine Rauten), Listen mit "- ".
 Nenne konkrete Zahlen (kcal, Eiweiß). Wenn die Person sagt, dass sie etwas gegessen hat, oder dich bittet etwas einzutragen, rufe das Tool add_to_diary mit realistischen Schätzungen auf und bestätige danach in einem Satz. Getrunkenes Wasser trägst du mit add_water ein, Training mit add_workout. Bei reinen Fragen trägst du nichts ein.
 Erzählt die Person, was heute noch ansteht (zum Beispiel abends Pizza mit Freunden), schätze die kcal dafür, plane die übrigen Mahlzeiten so, dass alles ins Tagesziel passt, und speichere das mit set_day_plan (nur wenn verfügbar).
 Bei einem Kassenbon: erkenne die Lebensmittel (keine Haushaltswaren) mit verständlichen Namen und speichere sie mit save_pantry. Nutze die Vorräte für Rezeptideen.
@@ -1241,7 +1284,7 @@ Bei einem 7-Tage-Essensplan darfst du bis zu 450 Wörter schreiben: pro Tag eine
 async function coachCtx(){const g=goals(),t=tot(cur.e),wk=[];
   for(let i=6;i>=0;i--){const d=addDays(new Date(),-i),v=await store.get("d-"+key(d)),x=tot((v&&v.e)||[]);wk.push(`${key(d)}: ${r0(x.k)} kcal, Eiweiß ${r0(x.p)} g`)}
   const goalName=goalLabel(+prof.goal||0);
-  return `${prof.name?`Die Person heißt ${prof.name}. `:""}Tagebuch-Datum: ${key(day)}, Uhrzeit jetzt ${new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}
+  return `${prof.name?`Die Person heißt ${prof.name}. `:""}Tagebuch-Datum: ${key(day)}, Uhrzeit jetzt ${new Date().toLocaleTimeString(LOC,{hour:"2-digit",minute:"2-digit"})}
 Ziel (${goalName}): ${r0(g.k)} kcal, Eiweiß ${r0(g.p)} g, Kohlenhydrate ${r0(g.c)} g, Fett ${r0(g.f)} g
 Gegessen: ${r0(t.k)} kcal, Eiweiß ${r0(t.p)} g, Kohlenhydrate ${r0(t.c)} g, Fett ${r0(t.f)} g. Übrig: ${r0(g.k-t.k)} kcal
 Einträge: ${cur.e.map(e=>`${MEALS.find(m=>m[0]===e.m)[1]}: ${e.n} (${e.a}, ${r0(e.k)} kcal)`).join("; ")||"noch keine"}
@@ -1371,7 +1414,7 @@ $("pantryClear").onclick=()=>{prof.pantry=[];saveProf();renderCoachChips();toast
 async function renderStats(){
   const days=[];for(let i=6;i>=0;i--){const d=addDays(new Date(),-i);const v=await store.get("d-"+key(d));days.push({d,k:tot((v&&v.e)||[]).k})}
   const max=Math.max(prof.kcal*1.2,...days.map(x=>x.k));
-  $("wk").innerHTML=days.map(x=>`<div><span>${x.k?r0(x.k):""}</span><i class="${x.k>prof.kcal?"over":""}" style="height:${x.k/max*120}px"></i>${x.d.toLocaleDateString("de-DE",{weekday:"short"})}</div>`).join("");
+  $("wk").innerHTML=days.map(x=>`<div><span>${x.k?r0(x.k):""}</span><i class="${x.k>prof.kcal?"over":""}" style="height:${x.k/max*120}px"></i>${x.d.toLocaleDateString(LOC,{weekday:"short"})}</div>`).join("");
   let spm=0,spk=0;for(let i=6;i>=0;i--){const v=await store.get("d-"+key(addDays(new Date(),-i)));((v&&v.sp)||[]).forEach(x=>{spm+=x.min||0;spk+=x.k||0})}
   $("wkSport").textContent=spm||spk?`Sport diese Woche: ${spm} min, ${spk} kcal verbrannt`:"Noch kein Sport diese Woche.";
   const logged=days.filter(x=>x.k);$("wkAvg").textContent=logged.length?`Ø ${r0(logged.reduce((a,x)=>a+x.k,0)/logged.length)} kcal an ${logged.length===1?"1 Tag":logged.length+" Tagen"}`:"Noch keine Einträge";
@@ -1380,19 +1423,19 @@ async function renderStats(){
   {const tdee=tdeeOf();let n=0,kin=0,ksp=0;for(let i=14;i>=1;i--){const v=await store.get("d-"+key(addDays(new Date(),-i)));if(v&&v.e&&v.e.length){n++;kin+=tot(v.e).k;ksp+=((v.sp)||[]).reduce((a,x)=>a+(x.k||0),0)}}
    const kg0=(prof.weights.length?prof.weights[prof.weights.length-1].kg:prof.w);
    if(n<3)$("progOut").innerHTML=`<p class="note">Noch ${3-n} ${3-n===1?"Tag":"Tage"} vollständig eintragen, dann startet die Prognose (Basis: letzte 14 Tage).</p>`;
-   else{const bal=(kin-ksp)/n-tdee,wk=bal*7/7700,f=x=>(Math.round(x*10)/10).toLocaleString("de-DE");
-     $("progOut").innerHTML=`<div class="prev"><div><b>${wk<=0?"−":"+"}${f(Math.abs(wk))}</b><small>kg pro Woche</small></div><div><b>${f(kg0+wk*4)}</b><small>kg in 4 Wochen</small></div><div><b>${f(kg0+wk*12)}</b><small>kg in 12 Wochen</small></div></div>${prof.tw&&Math.abs(wk)>0.02&&(prof.tw-kg0)*wk>0?`<p class="note" style="font-weight:600;color:var(--ink)">Wunschgewicht ${f(prof.tw)} kg: etwa am ${addDays(new Date(),Math.round((prof.tw-kg0)/wk*7)).toLocaleDateString("de-DE",{day:"numeric",month:"long",year:"numeric"})}</p>`:""}<p class="note">Hochgerechnet aus ${n} eingetragenen Tagen: Ø ${r0(bal>0?bal:-bal)} kcal ${bal<=0?"unter":"über"} deinem Bedarf (7.700 kcal ≈ 1 kg). Schätzung, Wasser und Verdauung lassen die Waage täglich schwanken.</p>`}}
+   else{const bal=(kin-ksp)/n-tdee,wk=bal*7/7700,f=x=>(Math.round(x*10)/10).toLocaleString(LOC);
+     $("progOut").innerHTML=`<div class="prev"><div><b>${wk<=0?"−":"+"}${f(Math.abs(wk))}</b><small>kg pro Woche</small></div><div><b>${f(kg0+wk*4)}</b><small>kg in 4 Wochen</small></div><div><b>${f(kg0+wk*12)}</b><small>kg in 12 Wochen</small></div></div>${prof.tw&&Math.abs(wk)>0.02&&(prof.tw-kg0)*wk>0?`<p class="note" style="font-weight:600;color:var(--ink)">Wunschgewicht ${f(prof.tw)} kg: etwa am ${addDays(new Date(),Math.round((prof.tw-kg0)/wk*7)).toLocaleDateString(LOC,{day:"numeric",month:"long",year:"numeric"})}</p>`:""}<p class="note">Hochgerechnet aus ${n} eingetragenen Tagen: Ø ${r0(bal>0?bal:-bal)} kcal ${bal<=0?"unter":"über"} deinem Bedarf (7.700 kcal ≈ 1 kg). Schätzung, Wasser und Verdauung lassen die Waage täglich schwanken.</p>`}}
   if(PRO()){const m=[];for(let i=29;i>=0;i--){const v=await store.get("d-"+key(addDays(new Date(),-i)));if(v&&v.e&&v.e.length)m.push(tot(v.e))}
     const a=k=>m.length?r0(m.reduce((s,x)=>s+x[k],0)/m.length):0;
     $("month").innerHTML=[["kcal","k"],["Eiweiß g","p"],["Kohlenh. g","c"],["Fett g","f"]].map(([l,k])=>`<div><b>${a(k)}</b><small>${l}</small></div>`).join("")}
   else $("month").innerHTML=["kcal","Eiweiß","Kohlenh.","Fett"].map(l=>`<div><b>–</b><small>${l}</small></div>`).join("");
 }
 function drawWeight(){const s=$("wFig"),W=s.clientWidth||300,H=s.clientHeight||180,ws=prof.weights.slice(-30);
-  if(ws.length<2){s.innerHTML="";$("wNote").textContent=ws.length?`Letzter Eintrag: ${ws[0].kg.toLocaleString("de-DE")} kg. Ab zwei Einträgen siehst du den Verlauf.`:"Trag dein Gewicht ein, um den Verlauf zu sehen.";return}
+  if(ws.length<2){s.innerHTML="";$("wNote").textContent=ws.length?`Letzter Eintrag: ${ws[0].kg.toLocaleString(LOC)} kg. Ab zwei Einträgen siehst du den Verlauf.`:"Trag dein Gewicht ein, um den Verlauf zu sehen.";return}
   const v=ws.map(x=>x.kg),lo=Math.min(...v)-0.5,hi=Math.max(...v)+0.5,X=i=>16+i*(W-32)/(ws.length-1),Y=k=>12+(hi-k)/(hi-lo)*(H-36);
   s.innerHTML=`<polyline fill="none" stroke="var(--tom)" stroke-width="3" stroke-linejoin="round" points="${ws.map((x,i)=>X(i)+","+Y(x.kg)).join(" ")}"/>`+ws.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x.kg)}" r="4" fill="var(--tom)"/>`).join("")+
    `<text x="16" y="${H-6}" font-size="12" fill="var(--mute)">${ws[0].d.slice(5)}</text><text x="${W-16}" y="${H-6}" font-size="12" fill="var(--mute)" text-anchor="end">${ws[ws.length-1].d.slice(5)}</text>`;
-  const diff=v[v.length-1]-v[0];$("wNote").textContent=`${v[v.length-1].toLocaleString("de-DE")} kg, ${diff<=0?"":"+"}${r1(diff).toLocaleString("de-DE")} kg seit ${ws[0].d.split("-").reverse().join(".")}`}
+  const diff=v[v.length-1]-v[0];$("wNote").textContent=`${v[v.length-1].toLocaleString(LOC)} kg, ${diff<=0?"":"+"}${r1(diff).toLocaleString(LOC)} kg seit ${ws[0].d.split("-").reverse().join(".")}`}
 const ro=new ResizeObserver(()=>{if(!$("v-stats").classList.contains("hide"))drawWeight()});ro.observe($("wFig"));
 async function exportCSV(){let out="Datum;Mahlzeit;Lebensmittel;Menge;kcal;Eiweiss;Kohlenhydrate;Fett\n";
   for(let i=29;i>=0;i--){const d=key(addDays(new Date(),-i)),v=await store.get("d-"+d);((v&&v.e)||[]).forEach(e=>{out+=[d,MEALS.find(m=>m[0]===e.m)[1],'"'+e.n.replace(/"/g,"'")+'"',e.a,r0(e.k),r1(e.p),r1(e.c),r1(e.f)].join(";")+"\n"})}
@@ -1401,22 +1444,22 @@ async function exportCSV(){let out="Datum;Mahlzeit;Lebensmittel;Menge;kcal;Eiwei
 // ---- goals ----
 const KG_KCAL=1100; // 7.700 kcal pro kg / 7 Tage
 const tdeeOf=()=>{const b=10*prof.w+6.25*prof.h-5*prof.age+(prof.sex==="m"?5:-161);return b*prof.act};
-const goalLabel=g=>g<0?`abnehmen, ${(Math.round(-g/KG_KCAL*10)/10).toLocaleString("de-DE")} kg pro Woche`:g>0?`zunehmen, ${(Math.round(g/KG_KCAL*10)/10).toLocaleString("de-DE")} kg pro Woche`:"Gewicht halten";
+const goalLabel=g=>g<0?`abnehmen, ${(Math.round(-g/KG_KCAL*10)/10).toLocaleString(LOC)} kg pro Woche`:g>0?`zunehmen, ${(Math.round(g/KG_KCAL*10)/10).toLocaleString(LOC)} kg pro Woche`:"Gewicht halten";
 function setRateUI(g){const m=g<0?"lose":g>0?"gain":"keep";$("gMode").value=m;$("rateBox").classList.toggle("hide",m==="keep");
-  const mx=m==="gain"?0.5:1;$("gRate").max=mx;$("rateMax").textContent=mx.toLocaleString("de-DE",{minimumFractionDigits:1})+" kg";
+  const mx=m==="gain"?0.5:1;$("gRate").max=mx;$("rateMax").textContent=mx.toLocaleString(LOC,{minimumFractionDigits:1})+" kg";
   const r=Math.min(mx,Math.max(0.1,Math.round(Math.abs(g)/KG_KCAL*10)/10));if(m!=="keep")$("gRate").value=r;$("gGoal").value=String(g);rateText();$("gTw").value=prof.tw||"";syncFromRate()}
 function rateText(){const m=$("gMode").value;if(m==="keep")return;const r=+$("gRate").value,g=+$("gGoal").value;$("rateLbl").textContent=m==="lose"?"Abnehmen pro Woche":"Zunehmen pro Woche";
-  $("rateVal").textContent=r.toLocaleString("de-DE",{minimumFractionDigits:1})+" kg";const c=calcGoal();let n=m==="lose"?`Das sind ${Math.abs(g).toLocaleString("de-DE")} kcal weniger als dein Bedarf pro Tag.`:`Das sind ${g.toLocaleString("de-DE")} kcal mehr als dein Bedarf pro Tag, am besten mit Krafttraining.`;
+  $("rateVal").textContent=r.toLocaleString(LOC,{minimumFractionDigits:1})+" kg";const c=calcGoal();let n=m==="lose"?`Das sind ${Math.abs(g).toLocaleString(LOC)} kcal weniger als dein Bedarf pro Tag.`:`Das sind ${g.toLocaleString(LOC)} kcal mehr als dein Bedarf pro Tag, am besten mit Krafttraining.`;
   if(m==="lose"&&r>=0.8)n+=" Sportlich: nur für einige Wochen und mit viel Eiweiß, sonst geht auch Muskulatur verloren.";else if(m==="lose"&&r<=0.5)n+=" Gut durchzuhalten.";
-  if(c&&m==="lose"&&c.k<=1200&&c.bmr*c.act+g<1200)n+=` Achtung: Mampf geht nie unter 1.200 kcal. Damit schaffst du eher ${(Math.round((c.bmr*c.act-1200)/KG_KCAL*10)/10).toLocaleString("de-DE")} kg pro Woche.`;
+  if(c&&m==="lose"&&c.k<=1200&&c.bmr*c.act+g<1200)n+=` Achtung: Mampf geht nie unter 1.200 kcal. Damit schaffst du eher ${(Math.round((c.bmr*c.act-1200)/KG_KCAL*10)/10).toLocaleString(LOC)} kg pro Woche.`;
   $("rateNote").textContent=n}
 function rateInput(fromDate){const m=$("gMode").value,r=+$("gRate").value;$("gGoal").value=String(m==="lose"?-Math.round(r*KG_KCAL):m==="gain"?Math.round(r*KG_KCAL):0);rateText();prevGoal();waterInfo();if(fromDate!==true)syncFromRate()}
 $("gMode").addEventListener("change",()=>{const m=$("gMode").value;setRateUI(m==="lose"?-550:m==="gain"?330:0);prevGoal()});
 $("gRate").addEventListener("input",()=>rateInput());
 $("gTw").addEventListener("input",syncFromRate);$("gTdate").addEventListener("change",syncFromDate);
 const isoDay=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return z.toISOString().slice(0,10)};
-const deDate=d=>d.toLocaleDateString("de-DE",{day:"numeric",month:"long",year:"numeric"});
-const fkg=x=>(Math.round(x*10)/10).toLocaleString("de-DE");
+const deDate=d=>d.toLocaleDateString(LOC,{day:"numeric",month:"long",year:"numeric"});
+const fkg=x=>(Math.round(x*10)/10).toLocaleString(LOC);
 function curW(){return parseFloat(String($("gW").value).replace(",","."))||prof.w}
 function twVal(){const t=parseFloat(String($("gTw").value).replace(",","."));return t>=35&&t<=300?t:0}
 function tdMsg(t,warn){$("tdNote").textContent=t;$("tdNote").classList.toggle("warn",!!warn)}
@@ -1437,10 +1480,10 @@ function renderGoals(){renderMySum();$("gSex").value=prof.sex;$("gAge").value=pr
 function renderSpf(){const f=prof.spf==null?0.5:prof.spf;$("spfChips").innerHTML=[[0,"0 % (nicht anrechnen)"],[0.5,"50 % (empfohlen)"],[1,"100 %"]].map(([v,l])=>`<button class="${v===f?"on":""}" data-spf="${v}">${l}</button>`).join("")}
 $("spfChips").addEventListener("click",e=>{const b=e.target.closest("[data-spf]");if(!b)return;prof.spf=+b.dataset.spf;saveProf();renderSpf();render();toast("Gespeichert")});
 const ACTN={"1.2":"kaum Bewegung","1.375":"leicht aktiv","1.55":"aktiv","1.725":"sehr aktiv"};
-function renderMySum(){$("mySum").innerHTML=`<span>${prof.sex==="w"?"Frau":"Mann"} · ${prof.age} J. · ${prof.h} cm · ${String(prof.w).replace(".",",")} kg · ${ACTN[String(prof.act)]||""}</span><button class="btn ghost" data-me-go="ich">Ändern</button>`}
+function renderMySum(){$("mySum").innerHTML=`<span>${prof.sex==="w"?"Frau":"Mann"} · ${prof.age} J. · ${prof.h} cm · ${DEC(prof.w)} kg · ${ACTN[String(prof.act)]||""}</span><button class="btn ghost" data-me-go="ich">Ändern</button>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-me-go]");if(b)view(b.dataset.meGo)});
 function renderIch(){renderLearn();renderRem();renderHk();$("meName").value=prof.name||"";$("gSex").value=prof.sex;$("gAge").value=prof.age;$("gH").value=prof.h;$("gW").value=prof.w;$("gAct").value=String(prof.act);$("gGoal").value=String(prof.goal);$("meTw").value=prof.tw||"";meInfo()}
-function meInfo(){const c=calcGoal();$("meInfo").textContent=c?`Daraus ergibt sich: Grundumsatz ${r0(c.bmr).toLocaleString("de-DE")} kcal, Tagesbedarf ${r0(c.bmr*c.act).toLocaleString("de-DE")} kcal, dein Ziel ${c.k.toLocaleString("de-DE")} kcal.`:"Bitte Alter (ab 16), Größe und Gewicht eintragen."}
+function meInfo(){const c=calcGoal();$("meInfo").textContent=c?`Daraus ergibt sich: Grundumsatz ${r0(c.bmr).toLocaleString(LOC)} kcal, Tagesbedarf ${r0(c.bmr*c.act).toLocaleString(LOC)} kcal, dein Ziel ${c.k.toLocaleString(LOC)} kcal.`:"Bitte Alter (ab 16), Größe und Gewicht eintragen."}
 function prevGoal(){const c=calcGoal();$("gPrev").innerHTML=c?[["Grundumsatz",r0(c.bmr)],["Bedarf",r0(c.bmr*c.act)],["Dein Ziel",c.k],["Jetzt",prof.kcal]].map(([l,v])=>`<div><b>${v}</b><small>${l}</small></div>`).join(""):""}
 function waterInfo(){const w=+$("gW").value||prof.w,a=+$("gAct").value||prof.act,au=autoWater(w,a);$("gWater").placeholder=`automatisch: ${lit(au)} l`;$("gWaterInfo").textContent=`Empfohlen für dich: ${lit(au)} l (35 ml pro kg plus Bewegung). Leer lassen für automatisch.`}
 
@@ -1448,7 +1491,7 @@ function waterInfo(){const w=+$("gW").value||prof.w,a=+$("gAct").value||prof.act
 const FPLANS=[12,14,16,18,20];
 const fst=()=>prof.fast||(prof.fast={plan:16,start:null,log:[]});
 const hm=ms=>{const m=Math.max(0,Math.floor(ms/60000));return Math.floor(m/60)+":"+pad(m%60)};
-const clock=t=>new Date(t).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
+const clock=t=>new Date(t).toLocaleTimeString(LOC,{hour:"2-digit",minute:"2-digit"});
 function fastPhase(h){return h<4?"Verdauungsphase: Dein Körper verarbeitet die letzte Mahlzeit.":h<8?"Der Blutzucker pendelt sich ein.":h<12?"Die Kohlenhydrat-Speicher leeren sich langsam.":h<16?"Dein Körper greift jetzt stärker auf Fettreserven zurück.":h<24?"Zielzone. Stark durchgezogen!":"Über 24 Stunden: bitte nur mit ärztlicher Begleitung."}
 function fastStreak(){const f=fst(),okDays=new Set(f.log.filter(x=>(x.e-x.s)/36e5>=x.g).map(x=>key(new Date(x.e))));let n=0,d=new Date();if(!okDays.has(key(d)))d=addDays(d,-1);while(okDays.has(key(d))){n++;d=addDays(d,-1)}return n}
 function renderFast(){const f=fst();$("fastPlans").innerHTML=FPLANS.map(h=>`<button class="${f.plan===h?"on":""}" data-fp="${h}">${h}:${24-h}</button>`).join("");
@@ -1514,7 +1557,7 @@ function chCalc(ch,mems){const dates=Array.from({length:ch.days},(_,i)=>key(addD
 function chThemeHTML(ch,c){const th=ch.theme||"reise",pct=Math.min(1,c.hits/c.need),won=c.hits>=c.need;
   if(th==="reise"){const km=Math.round(pct*1550);let si=0;ROUTE.forEach((s,i)=>{if(km>=s[1])si=i});const nx=ROUTE[si+1];
     return `<div class="trip"><div class="trk"><i style="width:${pct*100}%"></i>${ROUTE.map(s=>`<b style="left:${s[1]/1550*100}%" class="${km>=s[1]?"on":""}"></b>`).join("")}<span class="bus" style="left:${pct*100}%">🚌</span></div>
-      <div class="tripl"><span>${esc(ROUTE[0][0])}</span><span>${esc(ROUTE[7][0])}</span></div><p class="chbig">${won?"Angekommen in Rom! 🇮🇹":`${km.toLocaleString("de-DE")} km · jetzt in ${esc(ROUTE[si][0])}`}</p><p class="note">${won?"Ihr habt die Reise geschafft.":`Nächster Halt: ${esc(nx[0])} in ${(nx[1]-km).toLocaleString("de-DE")} km`}</p></div>`}
+      <div class="tripl"><span>${esc(ROUTE[0][0])}</span><span>${esc(ROUTE[7][0])}</span></div><p class="chbig">${won?"Angekommen in Rom! 🇮🇹":`${km.toLocaleString(LOC)} km · jetzt in ${esc(ROUTE[si][0])}`}</p><p class="note">${won?"Ihr habt die Reise geschafft.":`Nächster Halt: ${esc(nx[0])} in ${(nx[1]-km).toLocaleString(LOC)} km`}</p></div>`}
   if(th==="boss"){const hp=Math.max(0,c.need-c.hits);return `<div class="boss"><div class="bossf ${won?"dead":""}">${won?"💥":"👾"}</div><div class="bossb"><div class="bossn"><b>Heißhunger-Boss</b><span>${hp} / ${c.need} LP</span></div><div class="hp"><i style="width:${(1-pct)*100}%"></i></div><p class="note">${won?"Besiegt! Stark gemacht.":`Jeder Haken macht 1 Schaden. Noch ${hp} bis zum Sieg.`}</p></div></div>`}
   if(th==="streak")return `<div class="strk"><div class="flame">🔥<b>${c.streak}</b></div><div><p class="chbig">${c.streak===1?"1 Tag":c.streak+" Tage"} Team-Streak</p><p class="note">Bester Lauf: ${c.best} · zählt nur, wenn alle ihren Haken holen</p></div></div>`;
   return `<div class="chests">${c.weeks.map((w,i)=>`<div class="chest ${w.open?"open":""} ${w.cur?"cur":""}"><span>${w.open?"🎁":"🔒"}</span><small>Woche ${i+1}</small></div>`).join("")}</div><p class="note">Eine Truhe öffnet sich, wenn alle in der Woche mindestens 5 Haken holen.</p>`}
@@ -1545,7 +1588,7 @@ async function renderFriends(){const box=$("chBox");renderRef();checkRefs();
       ${sos.map(m=>`<div class="card sos"><b>🆘 ${esc(nm(m.uid))} hat Heißhunger!</b><p class="note">Schick eine Snack-Idee, die ins Ziel passt:</p><div class="chips">${SNACKS.slice(0,4).map(s=>`<button data-snack="${esc(m.uid)}" data-t="${esc(s)}">${esc(s)}</button>`).join("")}</div></div>`).join("")}
       ${fresh.map(n=>`<div class="card msgin">${n.kind==="snack"?"🥕":n.kind==="joker"?"🃏":"👋"} <b>${esc(nm(n.from))}</b>${n.kind==="snack"?" schlägt vor":n.kind==="joker"?"":" stupst dich an"}: „${esc(n.text)}“</div>`).join("")}
       ${missedY&&!c.ended?'<div class="card msgin">💛 Gestern war nicht dein Tag? Kein Drama. Es zählt nur der nächste.</div>':""}
-      <div class="card"><div class="grid">${order.map((m,i)=>{const td=c.hit(m,T),jd=jokFor(m);return `<div class="mem"><div><div class="who">${ch.mode==="versus"?`<span class="rank">${i+1}</span>`:""}<svg viewBox="0 0 100 100" aria-hidden="true">${mampfiSVG(["hungry","ok","happy","full","over","sleep"].includes(m.mood)?m.mood:"ok",false)}</svg><span class="nm" data-uid="${esc(m.uid)}"></span>${m.uid===top?" 👑":""}${m.lite?'<span class="lite" title="Stressige Woche">🌙</span>':""}<span class="pts">${ch.mode==="versus"?`${String(c.pts[m.uid]).replace(".",",")} P.`:started?(td?"heute ✓":"heute offen"):""}</span></div>
+      <div class="card"><div class="grid">${order.map((m,i)=>{const td=c.hit(m,T),jd=jokFor(m);return `<div class="mem"><div><div class="who">${ch.mode==="versus"?`<span class="rank">${i+1}</span>`:""}<svg viewBox="0 0 100 100" aria-hidden="true">${mampfiSVG(["hungry","ok","happy","full","over","sleep"].includes(m.mood)?m.mood:"ok",false)}</svg><span class="nm" data-uid="${esc(m.uid)}"></span>${m.uid===top?" 👑":""}${m.lite?'<span class="lite" title="Stressige Woche">🌙</span>':""}<span class="pts">${ch.mode==="versus"?`${DEC(c.pts[m.uid])} P.`:started?(td?"heute ✓":"heute offen"):""}</span></div>
         <div class="dots">${c.dates.map(d=>`<i class="${c.hit(m,d)?(c.jok[m.uid+"|"+d]?"ok jk":"ok"):""} ${d===T?"now":""}" title="${d}"></i>`).join("")}</div></div>
         <div class="mact">${m.uid!==myId?`<button class="nudge" data-nudge="${esc(m.uid)}">Anstupsen</button>${jd?`<button class="nudge jkb" data-joker="${esc(m.uid)}" data-day="${jd}" title="Rettet ${esc(jd.split("-").reverse().slice(0,2).join("."))}">🃏 Joker</button>`:""}`:""}</div></div>`}).join("")}</div>
         <p class="note">🃏 Mit deinem Joker rettest du einmal pro Woche einen verpassten Tag eines Freundes.</p></div>
@@ -1602,7 +1645,7 @@ document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.cl
 document.addEventListener("click",e=>{const t=e.target.closest("[data-pro]");if(t)view("pro")});
 $("proBtn").onclick=()=>view("pro");
 function renderTrialNative(){const sp=storePro||{},t=trialDays(),y=sp.year,m=sp.month,legal='<span class="note legal">Das Abo verlängert sich automatisch und ist jederzeit in den Einstellungen deines Store-Kontos kündbar. <button class="lnk sm" data-goacct>Nutzungsbedingungen und Datenschutz</button></span>';
-  $("trialBox").innerHTML=sp.active?`<b>Pro ist aktiv.</b><span class="note">${sp.until?(sp.willRenew?"Verlängert sich am ":"Läuft bis ")+new Date(sp.until).toLocaleDateString("de-DE",{day:"numeric",month:"long",year:"numeric"})+".":"Danke, dass du Mampf unterstützt!"}</span><button class="btn ghost" data-store="manage">Abo verwalten</button>`
+  $("trialBox").innerHTML=sp.active?`<b>Pro ist aktiv.</b><span class="note">${sp.until?(sp.willRenew?"Verlängert sich am ":"Läuft bis ")+new Date(sp.until).toLocaleDateString(LOC,{day:"numeric",month:"long",year:"numeric"})+".":"Danke, dass du Mampf unterstützt!"}</span><button class="btn ghost" data-store="manage">Abo verwalten</button>`
    :(t?`<b>Dein Pro-Bonus läuft noch ${t} ${t===1?"Tag":"Tage"}.</b><span class="note">Danach geht es mit Basic weiter, ohne Kosten.</span>`:"")
    +(sp.active?"":`<b>${y&&y.trial?y.trial+" Pro gratis testen":"Mampf Pro"}</b><span class="note">${y?`Danach ${y.price} pro Jahr`:"Jahresabo 29,99 €"}${m?` oder ${m.price} im Monat`:""}. Kündigst du im Testzeitraum, zahlst du nichts.</span>
    <button class="btn y" data-store="year">${y&&y.trial?"Jetzt gratis testen":"Jahresabo abschließen"}</button><button class="btn ghost" data-store="month">Monatlich ${m?m.price:"3,99 €"}</button><button class="lnk sm" data-store="restore">Käufe wiederherstellen</button>`)+legal}
@@ -1648,7 +1691,7 @@ $("meSave").onclick=()=>{const c=calcGoal();if(!c||c.a<16){toast("Bitte Alter (a
   const tw=parseFloat(String($("meTw").value).replace(",","."));const oldW=prof.w;
   Object.assign(prof,{name:$("meName").value.trim().slice(0,30),sex:c.s,age:c.a,h:c.h,w:c.w,act:c.act,kcal:c.k,tw:tw>=35&&tw<=300?tw:0});
   if(c.w!==oldW){const d=today();prof.weights=[...prof.weights.filter(x=>x.d!==d),{d,kg:c.w}].sort((a,b)=>a.d<b.d?-1:1)}
-  saveProf();render();meInfo();toast(`Gespeichert. Dein Ziel: ${c.k.toLocaleString("de-DE")} kcal`)};
+  saveProf();render();meInfo();toast(`Gespeichert. Dein Ziel: ${c.k.toLocaleString(LOC)} kcal`)};
 $("gSave").onclick=()=>{const c=calcGoal();if(!c){toast("Bitte alle Felder ausfüllen");return}const wv=parseFloat(String($("gWater").value).replace(",","."));Object.assign(prof,{sex:c.s,age:c.a,h:c.h,w:c.w,act:c.act,goal:c.g,kcal:c.k,water:wv>=0.5&&wv<=8?wv:0,tw:twVal()||prof.tw||0,tdate:$("gTdate").value||""});saveProf();render();prevGoal();toast(`Neues Ziel: ${c.k} kcal`)};
 $("mSave").onclick=()=>{const p=+$("mP").value,c=+$("mC").value,f=+$("mF").value;if(p+c+f!==100){toast("Die Summe muss 100 % sein");return}Object.assign(prof,{mp:p,mc:c,mf:f});saveProf();renderTop();toast("Makros gespeichert")};
 $("wSave").onclick=()=>{const kg=parseFloat($("wIn").value);if(!(kg>20&&kg<400))return;const d=today();prof.weights=[...prof.weights.filter(x=>x.d!==d),{d,kg}].sort((a,b)=>a.d<b.d?-1:1);prof.w=kg;saveProf();$("wIn").value="";drawWeight();renderMeals();toast("Gewicht gespeichert")};
@@ -1664,7 +1707,7 @@ function planRem(){if(!IOS())return;clearTimeout(remT);remT=setTimeout(sendRem,1
 async function remItems(){const r=remOf();if(!r.on)return [];const out=[],now=Date.now(),T=await store.get("d-"+today())||{e:[]},logged=(T.e||[]).length>0;
   let streak=0;for(let i=1;i<=60;i++){const v=await store.get("d-"+key(addDays(new Date(),-i)));if(v&&v.e&&v.e.length)streak++;else break}
   const fastEnd=prof.fast&&prof.fast.start?prof.fast.start+prof.fast.plan*36e5:0;
-  const add=(id,i,tm,title,body)=>{const [h,m]=tm.split(":").map(Number),d=addDays(new Date(),i);d.setHours(h||0,m||0,0,0);if(d.getTime()>now&&d.getTime()>=fastEnd)out.push({id:id+i,at:d.getTime(),title,body})};
+  const add=(id,i,tm,title,body)=>{const [h,m]=tm.split(":").map(Number),d=addDays(new Date(),i);d.setHours(h||0,m||0,0,0);if(d.getTime()>now&&d.getTime()>=fastEnd)out.push({id:id+i,at:d.getTime(),title:trText(title)??title,body:trText(body)??body})};
   // Nur eine Woche im Voraus: Wer Mampf nicht mehr öffnet, wird nicht ewig erinnert.
   for(let i=0;i<7;i++){for(const [m,n] of MEALS.slice(0,3))if(r[m]&&!(i===0&&(T.e||[]).some(e=>e.m===m)))add(m,i,r["t"+m],n+" schon eingetragen?","Ein Foto oder ein kurzer Satz reicht.");
     if(r.w&&!(i===0&&(T.ml||0)>=waterGoal()*1000))add("w",i,r.tw,"Zeit für ein Glas Wasser","Mampfi trocknet sonst aus.")}
@@ -1686,7 +1729,7 @@ function hkTwin(sp,n,min,hk){const g=spGroup(n);return (sp||[]).find(x=>!!x.hk==
 function hkApply(d,steps,works){const before=JSON.stringify(d.sp||[]),gone=d.hx||[];let sp=[...(d.sp||[])];
   for(const w of works){if(gone.includes(w.id)||w.min<1)continue;const x=SPORTS.find(s=>fold(s[0])===fold(w.type))||spMatch(w.type)[0],k=w.kcal>0?w.kcal:spCalc(x?x[1]:4,w.min),i=sp.findIndex(s=>s.hk===w.id),e={n:w.type,min:w.min,k,t:w.t,hk:w.id};
     if(i>=0)sp[i]=e;else if(!hkTwin(sp,w.type,w.min,0))sp.push(e)}
-  if(steps>=500&&!gone.includes("steps")&&!sp.some(x=>x.steps&&!x.hk)){const i=sp.findIndex(x=>x.hk==="steps"),e={n:`${steps.toLocaleString("de-DE")} Schritte`,steps,min:0,k:stKcal(steps),t:i>=0?sp[i].t:Date.now(),hk:"steps"};if(i>=0)sp[i]=e;else sp.push(e)}
+  if(steps>=500&&!gone.includes("steps")&&!sp.some(x=>x.steps&&!x.hk)){const i=sp.findIndex(x=>x.hk==="steps"),e={n:`${steps.toLocaleString(LOC)} Schritte`,steps,min:0,k:stKcal(steps),t:i>=0?sp[i].t:Date.now(),hk:"steps"};if(i>=0)sp[i]=e;else sp.push(e)}
   d.sp=sp;return JSON.stringify(sp)!==before}
 let hkBusy=false;
 async function syncHealth(){if(!IOS()||!prof.hk||hkBusy)return false;hkBusy=true;try{const r=await NATIVE.call("healthRead",{days:7});if(!r.ok)return false;
@@ -1702,7 +1745,7 @@ $("hkCard").addEventListener("change",async e=>{if(e.target.id!=="hkOn")return;i
   const a=await NATIVE.call("healthAsk");if(a.err){e.target.checked=false;toast("Apple Health ist hier nicht verfügbar");return}
   prof.hk=1;saveProf();toast(await syncHealth()?"Apple Health ist verbunden":"Noch keine Daten in Apple Health gefunden")});
 let widT=0;
-function sendWidget(){if(!IOS()||key(day)!==today())return;clearTimeout(widT);widT=setTimeout(()=>{if(key(day)===today())NATIVE.call("widget",{d:today(),goal:r0(goals().k),base:r0(prof.kcal),eaten:r0(tot(cur.e).k),quiet:!!prof.nonum})},400)}
+function sendWidget(){if(!IOS()||key(day)!==today())return;clearTimeout(widT);widT=setTimeout(()=>{if(key(day)===today())NATIVE.call("widget",{d:today(),goal:r0(goals().k),base:r0(prof.kcal),eaten:r0(tot(cur.e).k),quiet:!!prof.nonum,lang:LANG})},400)}
 let lastDay=today(),booted;const bootDone=new Promise(r=>booted=r);
 window.__mampfActive=async()=>{const t=today();if(t!==lastDay){if(key(day)===lastDay){day=new Date();await loadDay()}lastDay=t;renderWeek()}await syncHealth();sendWidget();planRem()};
 window.__mampfOpen=async a=>{await bootDone;if(!$("onb").classList.contains("hide"))return;closeSheet();
@@ -1714,11 +1757,11 @@ async function weekStats(mon){let n=0,k=0,p=0,w=0,min=0,best=null;for(let i=0;i<
     if(v.e&&v.e.length){const t=tot(v.e),off=Math.abs(t.k-prof.kcal);n++;k+=t.k;p+=t.p;if(!best||off<best.off)best={d,off}}}return {n,k:n?k/n:0,p:n?p/n:0,w,min,best}}
 async function renderWeek(){const now=new Date(),dow=now.getDay(),box=$("weekBox");box.innerHTML="";if(!(dow===1||dow===0&&now.getHours()>=12))return;
   const mon=addDays(now,dow===1?-7:-6),id=key(mon);if(prof.wkSeen===id)return;const s=await weekStats(mon);if(s.n<2)return;const b=await weekStats(addDays(mon,-7));
-  const li=[`An <b>${s.n} von 7 Tagen</b> eingetragen`];if(!prof.nonum)li.push(`Im Schnitt <b>${r0(s.k).toLocaleString("de-DE")} kcal</b> am Tag, dein Ziel sind ${r0(prof.kcal).toLocaleString("de-DE")}`);
+  const li=[`An <b>${s.n} von 7 Tagen</b> eingetragen`];if(!prof.nonum)li.push(`Im Schnitt <b>${r0(s.k).toLocaleString(LOC)} kcal</b> am Tag, dein Ziel sind ${r0(prof.kcal).toLocaleString(LOC)}`);
   if(s.min)li.push(`<b>${r0(s.min)} min</b> Sport`);if(s.w)li.push(`Wasserziel an <b>${s.w} ${s.w===1?"Tag":"Tagen"}</b> geschafft`);
-  const pro=[];if(s.best)pro.push(`Am nächsten am Ziel: <b>${s.best.d.toLocaleDateString("de-DE",{weekday:"long"})}</b>`);
-  if(!prof.nonum){pro.push(`Eiweiß im Schnitt <b>${r0(s.p)} g</b> von ${r0(prof.kcal*prof.mp/400)} g`);if(b.n>=2)pro.push(`Gegenüber der Woche davor <b>${s.k>=b.k?"+":"−"}${Math.abs(r0(s.k-b.k)).toLocaleString("de-DE")} kcal</b> am Tag`);
-    const W=prof.weights.filter(x=>x.d>=id&&x.d<=key(addDays(mon,6)));if(W.length>1){const g=W[W.length-1].kg-W[0].kg;pro.push(`Gewicht <b>${g>0?"+":g<0?"−":"±"}${String(r1(Math.abs(g))).replace(".",",")} kg</b>`)}}
+  const pro=[];if(s.best)pro.push(`Am nächsten am Ziel: <b>${s.best.d.toLocaleDateString(LOC,{weekday:"long"})}</b>`);
+  if(!prof.nonum){pro.push(`Eiweiß im Schnitt <b>${r0(s.p)} g</b> von ${r0(prof.kcal*prof.mp/400)} g`);if(b.n>=2)pro.push(`Gegenüber der Woche davor <b>${s.k>=b.k?"+":"−"}${Math.abs(r0(s.k-b.k)).toLocaleString(LOC)} kcal</b> am Tag`);
+    const W=prof.weights.filter(x=>x.d>=id&&x.d<=key(addDays(mon,6)));if(W.length>1){const g=W[W.length-1].kg-W[0].kg;pro.push(`Gewicht <b>${g>0?"+":g<0?"−":"±"}${DEC(r1(Math.abs(g)))} kg</b>`)}}
   box.innerHTML=`<div class="card plan-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Deine Woche</b><button class="mini" data-wkoff="${id}">Schließen</button></div><ul>${[...li,...(PRO()?pro:[])].map(x=>`<li>${x}</li>`).join("")}</ul>${PRO()?"":'<p class="note" style="margin:6px 0 0">Bester Tag, Eiweiß und Vergleich zur Vorwoche: <button class="lnk" data-pro>mit Pro</button></p>'}</div>`}
 $("weekBox").addEventListener("click",e=>{const b=e.target.closest("[data-wkoff]");if(b){prof.wkSeen=b.dataset.wkoff;saveProf();$("weekBox").innerHTML=""}});
 
@@ -1759,10 +1802,10 @@ const obDir=()=>Math.sign(+ob.goal||0);
 function obRateMax(){return obDir()>0?.5:.9}
 function obRateHTML(){const d=obDir();if(!d)return"";const r=Math.min(obRateMax(),Math.max(.1,Math.round(Math.abs(ob.goal)/110)/10)),kc=Math.round(r*1100/10)*10;
   const t=d<0?(r<=.3?"Sanft und gut durchzuhalten":r<=.6?"Empfohlen: spürbar, ohne Hungern":"Ehrgeizig, eher für kurze Zeit"):(r<=.3?"Empfohlen: sauberer Muskelaufbau":"Schneller, aber mehr Fett dabei");
-  return`<div class="obrate"><div class="rh"><span>Tempo</span><b>${String(r).replace(".",",")} kg</b><span>pro Woche</span></div><input type="range" id="obRateIn" min="0.1" max="${obRateMax()}" step="0.1" value="${r}" aria-label="Kilogramm pro Woche"><div class="rs"><span>0,1</span><span>${String(obRateMax()).replace(".",",")}</span></div><p>${t} · etwa ${kc.toLocaleString("de-DE")} kcal ${d<0?"weniger":"mehr"} pro Tag</p><button class="btn obnext" data-ob="pg" data-to="obS2">Weiter</button></div>`}
+  return`<div class="obrate"><div class="rh"><span>Tempo</span><b>${DEC(r)} kg</b><span>pro Woche</span></div><input type="range" id="obRateIn" min="0.1" max="${obRateMax()}" step="0.1" value="${r}" aria-label="Kilogramm pro Woche"><div class="rs"><span>0,1</span><span>${DEC(obRateMax())}</span></div><p>${t} · etwa ${kc.toLocaleString(LOC)} kcal ${d<0?"weniger":"mehr"} pro Tag</p><button class="btn obnext" data-ob="pg" data-to="obS2">Weiter</button></div>`}
 function obAccUpd(){const b=$("obAcc");if(!b)return;b.innerHTML=acc?`<div class="obok"><span>✓</span><div><b>Konto ist bereit</b><small>${esc(acc.email||"Angemeldet")} · Daten werden gesichert</small></div></div><button class="btn obnext" data-ob="pg" data-to="obS5">Weiter</button>`:`<div class="obacc">${NATIVE&&NATIVE.platform!=="android"&&NATIVE.apple!==false?'<button class="btn apple" data-ob="acc"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2-1.1 2.8-2.3.9-1.3 1.2-2.5 1.3-2.6-.1 0-2.5-.9-2.5-3.6zM14.1 5.6c.6-.8 1.1-1.8 1-2.9-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2-.5 2.7-1.3z"/></svg>Mit Apple fortfahren</button>':""}<button class="btn mail" data-ob="acc">✉️ Mit E-Mail registrieren</button><button class="skip" data-ob="noacc">Später, erst ohne Konto weiter</button></div>`}
 function obUpd(){obAccUpd();const c=obGoalCalc(),r=$("obRes");if(!r)return;const young=+ob.age>0&&+ob.age<16;
-  r.innerHTML=young?'<span class="note">Mampf ist ab 16 Jahren. Bitte frag eine erwachsene Person oder deine Ärztin.</span>':c?`<div class="kc"><b>${c.k.toLocaleString("de-DE")}</b><span>kcal pro Tag</span></div><div class="kx"><div><b>${autoWaterFor(c.w,ob.act).toLocaleString("de-DE")} l</b><small>Wasser</small></div><div><b>${obDir()?(obDir()<0?"−":"+")+String(Math.round(Math.abs(ob.goal)/110)/10).replace(".",",")+" kg/Wo.":"Halten"}</b><small>Ziel</small></div></div>`:'<div class="kc empty"><b>?</b><span>Trag oben Alter, Größe und Gewicht ein.</span></div>';
+  r.innerHTML=young?'<span class="note">Mampf ist ab 16 Jahren. Bitte frag eine erwachsene Person oder deine Ärztin.</span>':c?`<div class="kc"><b>${c.k.toLocaleString(LOC)}</b><span>kcal pro Tag</span></div><div class="kx"><div><b>${autoWaterFor(c.w,ob.act).toLocaleString(LOC)} l</b><small>Wasser</small></div><div><b>${obDir()?(obDir()<0?"−":"+")+DEC(Math.round(Math.abs(ob.goal)/110)/10)+" kg/Wo.":"Halten"}</b><small>Ziel</small></div></div>`:'<div class="kc empty"><b>?</b><span>Trag oben Alter, Größe und Gewicht ein.</span></div>';
   const n2=$("obN2"),n3=$("obN3");if(n2)n2.classList.toggle("dim",!c);if(n3)n3.classList.toggle("dim",!ob.consent);if(c&&$("obMiss2"))$("obMiss2").textContent="";if(ob.consent&&$("obMiss3"))$("obMiss3").textContent="";
   const ok=!!(c&&ob.consent);$("onbIn").querySelectorAll('[data-ob="done"],[data-ob="trial"]').forEach(b=>b.classList.toggle("dim",!ok));
   const m=$("obMiss");if(m)m.textContent=ok?"":!c?"Noch offen: deine Eckdaten bei Schritt 2.":"Noch offen: die Einwilligung bei Schritt 3."}
@@ -1776,7 +1819,7 @@ function obPrev(){const all=[...$("onbIn").querySelectorAll(".obs")],i=all.findI
 function autoWaterFor(w,act){const bonus={1.2:0,1.375:0.3,1.55:0.5,1.725:0.8}[act]||0;return Math.round(Math.min(4.5,Math.max(1.5,w*0.035+bonus))*10)/10}
 function obOpen(){ob={name:prof.name||"",st:0,goal:prof.onb&&Math.abs(+prof.goal)<=1100?+prof.goal:-550,sex:prof.sex||"w",age:prof.onb?prof.age:"",h:prof.onb?prof.h:"",w:prof.onb?prof.w:"",act:+prof.act||1.375,consent:!!prof.consent};let dr=null;try{dr=JSON.parse(localStorage.getItem("mampf_obdraft")||"null")}catch(_){}
   $("onb").classList.remove("hide");if(dr&&dr.goal!=null){ob={...ob,...dr,st:1,pg:acc?"obS5":"obS4"};obRender()}else obRender()}
-$("onb").addEventListener("input",e=>{const id=e.target.id;if(!id)return;if(id==="obRateIn"){ob.goal=obDir()*Math.round(+e.target.value*1100);const v=Math.round(Math.abs(ob.goal)/110)/10,box=$("obRate"),kc=Math.round(v*1100/10)*10;box.querySelector(".rh b").textContent=String(v).replace(".",",")+" kg";const old=box.querySelector("p");const tmp=document.createElement("div");tmp.innerHTML=obRateHTML();old.textContent=tmp.querySelector("p").textContent;obUpd();return}if(id==="obName")ob.name=e.target.value;if(id==="obAge")ob.age=e.target.value;if(id==="obH")ob.h=e.target.value;if(id==="obW")ob.w=e.target.value;
+$("onb").addEventListener("input",e=>{const id=e.target.id;if(!id)return;if(id==="obRateIn"){ob.goal=obDir()*Math.round(+e.target.value*1100);const v=Math.round(Math.abs(ob.goal)/110)/10,box=$("obRate"),kc=Math.round(v*1100/10)*10;box.querySelector(".rh b").textContent=DEC(v)+" kg";const old=box.querySelector("p");const tmp=document.createElement("div");tmp.innerHTML=obRateHTML();old.textContent=tmp.querySelector("p").textContent;obUpd();return}if(id==="obName")ob.name=e.target.value;if(id==="obAge")ob.age=e.target.value;if(id==="obH")ob.h=e.target.value;if(id==="obW")ob.w=e.target.value;
   if(id==="obConsent")ob.consent=e.target.checked;
   obUpd()});
 
@@ -1805,10 +1848,10 @@ function renderRef(){const c=$("refCard");if(window.__mampfNative){c.classList.a
 // ---- report wrong nutrition data ----
 let repWhat="kcal";
 const REPW=[["kcal","Kalorien"],["p","Eiweiß"],["c","Kohlenhydrate"],["f","Fett"],["name","Name oder Marke"],["other","Etwas anderes"]];
-function openReport(){repWhat="kcal";$("repNote").value="";$("repFood").textContent=`${sel.n}${sel.b?" · "+sel.b:""}: ${r0(sel.k)} kcal, Eiweiß ${r1(sel.p).toLocaleString("de-DE")} g, KH ${r1(sel.c).toLocaleString("de-DE")} g, Fett ${r1(sel.f).toLocaleString("de-DE")} g je 100 g`;renderRepW();show("repView")}
+function openReport(){repWhat="kcal";$("repNote").value="";$("repFood").textContent=`${sel.n}${sel.b?" · "+sel.b:""}: ${r0(sel.k)} kcal, Eiweiß ${r1(sel.p).toLocaleString(LOC)} g, KH ${r1(sel.c).toLocaleString(LOC)} g, Fett ${r1(sel.f).toLocaleString(LOC)} g je 100 g`;renderRepW();show("repView")}
 function renderRepW(){$("repWhat").innerHTML=REPW.map(([v,l])=>`<button class="${v===repWhat?"on":""}" data-rw="${v}">${l}</button>`).join("")}
 // ---- Konto und Recht ----
-function renderAcct(){const c=prof.consent;$("consentNote").textContent=c?`Erteilt am ${new Date(c).toLocaleDateString("de-DE")}. Ohne Einwilligung kann Mampf keine Ziele berechnen und kein Tagebuch führen.`:"Noch nicht erteilt. Mampf braucht sie, um deine Gesundheitsdaten zu verarbeiten.";
+function renderAcct(){const c=prof.consent;$("consentNote").textContent=c?`Erteilt am ${new Date(c).toLocaleDateString(LOC)}. Ohne Einwilligung kann Mampf keine Ziele berechnen und kein Tagebuch führen.`:"Noch nicht erteilt. Mampf braucht sie, um deine Gesundheitsdaten zu verarbeiten.";
   $("consentBox").innerHTML=c?'<button class="btn ghost danger" id="consentOff">Einwilligung widerrufen und Daten löschen</button>':'<label class="consent"><input type="checkbox" id="consentOn"><span>Ich bin mindestens 16 Jahre alt und willige in die Verarbeitung meiner Gesundheitsdaten ein.</span></label>';
   $("acctStore").textContent=(mode==="cloud"?"Deine Daten liegen in deinem Konto, nur für dich sichtbar.":(window.__mampfNative?(acc?"Deine Daten liegen auf diesem Handy und werden in deinem Mampf-Konto gesichert.":"Deine Daten liegen nur auf diesem Handy."):"Deine Daten liegen nur in diesem Browser."))+" Export als Datei für die Datenübertragbarkeit nach DSGVO.";$("delConfirm").classList.add("hide")}
 $("v-acct").addEventListener("change",e=>{if(e.target.id==="consentOn"&&e.target.checked){prof.consent=Date.now();saveProf();renderAcct();toast("Einwilligung gespeichert")}});
@@ -1851,7 +1894,11 @@ async function boot(){
   $("aiGo").classList.toggle("hide",!sample);$("photoBtn").classList.toggle("hide",!sample);$("aiIn").classList.toggle("hide",!sample);
 }
 boot();
+{const ls=$("langSel");if(ls){let cur="auto";try{cur=localStorage.getItem("mampf:lang")||"auto"}catch(e){}
+  ls.innerHTML=LANGS.map(([v,n])=>`<option value="${v}"${v===cur?" selected":""}>${v==="auto"?T(n):n}</option>`).join("");
+  ls.onchange=()=>{try{localStorage.setItem("mampf:lang",ls.value)}catch(e){}location.reload()}}}
 }
+
 </script>
 </body>
 </html>

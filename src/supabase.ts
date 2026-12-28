@@ -1,6 +1,7 @@
 import 'react-native-url-polyfill/auto';
 import * as SecureStore from 'expo-secure-store';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { t } from './i18n';
 
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL || '';
 const anon = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || '';
@@ -87,7 +88,7 @@ export async function sendLoginLink(email: string): Promise<'sent' | 'unsure' | 
     if (before) await secure.setItem(VERIFIER, before); // der Link aus der vorigen E-Mail bleibt gültig
     if (error.status !== 429) throw error;
     const s = Number(error.message.match(/after (\d+) sec/)?.[1]);
-    if (!s) throw new Error('Gerade wurden zu viele E-Mails verschickt. Bitte versuch es in einer Stunde noch einmal.');
+    if (!s) throw new Error(t('Gerade wurden zu viele E-Mails verschickt. Bitte versuch es in einer Stunde noch einmal.'));
     sentAt = Date.now() - PAUSE + s * 1000;
     return 'limited';
   }
@@ -100,9 +101,9 @@ export async function handleLoginUrl(link: string | null): Promise<{ ok: boolean
   if (!supabase || !link || !link.startsWith(LOGIN_URL)) return null;
   const q = new URLSearchParams(link.replace(/^[^?#]*[?#]?/, '').replace('#', '&'));
   const code = q.get('code');
-  if (!code) return q.get('error') ? { ok: false, text: 'Der Link ist abgelaufen oder wurde schon benutzt. Bitte fordere einen neuen an.' } : null;
+  if (!code) return q.get('error') ? { ok: false, text: t('Der Link ist abgelaufen oder wurde schon benutzt. Bitte fordere einen neuen an.') } : null;
   const { error } = await supabase.auth.exchangeCodeForSession(code);
   return error
-    ? { ok: false, text: 'Anmelden hat nicht geklappt. Bitte fordere den Link auf diesem Handy neu an und öffne die neueste E-Mail.' }
-    : { ok: true, text: 'Du bist angemeldet.' };
+    ? { ok: false, text: t('Anmelden hat nicht geklappt. Bitte fordere den Link auf diesem Handy neu an und öffne die neueste E-Mail.') }
+    : { ok: true, text: t('Du bist angemeldet.') };
 }
