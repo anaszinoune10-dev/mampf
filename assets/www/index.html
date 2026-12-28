@@ -452,6 +452,82 @@ h1,h2,h3,.logo{letter-spacing:-.025em!important}
 .cmodes button.on,.cthemes button.on{border-color:var(--yolk-ink);background:#fffaf0}.cmodes small,.cthemes small{color:var(--mute);font-size:12.5px;line-height:1.3}
 .cthemes{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cthemes span{font-size:22px}
 @media(max-height:700px){.hi .stage{height:220px}.hi .mf svg{width:150px;height:150px}}
+
+/* Freunde-Challenge, schlichtes Layout */
+#v-friends .card{padding:18px}
+#v-friends .chx-top{display:flex;align-items:center;gap:10px}
+.chx-ic{width:36px;height:36px;border-radius:11px;background:#f3f1ec;display:grid;place-content:center;color:var(--ink);flex:none}
+.chx-ic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.chx-k{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.chx-s{font-size:13.5px;font-weight:600}
+#v-friends .chtitle{margin:14px 0 2px;font-size:21px;font-weight:800;letter-spacing:-.01em}
+#v-friends .chbig{font-size:16px;font-weight:700;margin:12px 0 0}
+.chx-div{height:1px;background:var(--line);margin:16px 0}
+.chx-row{display:flex;justify-content:space-between;gap:12px;font-size:14px;align-items:baseline}.chx-row span{color:var(--mute)}.chx-row b{text-align:right}
+.chx-sum{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:12px}.chx-sum b{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}.chx-sum small{font-size:14px;color:var(--mute);font-weight:600}
+.chx-bar{height:6px;border-radius:9px;background:#efece6;overflow:hidden;margin-top:8px}.chx-bar i{display:block;height:100%;background:var(--ink);border-radius:9px;transition:width .5s}
+.chx-bar.hpbar i{background:var(--tom)}
+#v-friends .trk{height:6px;background:#efece6;margin:16px 4px 8px}
+#v-friends .trk>i{background:var(--ink)}
+#v-friends .trk>b{width:8px;height:8px;margin:-4px 0 0 -4px;border:0;background:#d8d3c9}
+#v-friends .trk>b.on{background:var(--ink)}
+#v-friends .trk .bus{top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:#fff;border:3px solid var(--ink);font-size:0;box-sizing:border-box}
+#v-friends .tripl{font-size:12px;font-weight:600}
+#v-friends .boss,#v-friends .strk{display:block;margin-top:12px}
+.strk .chx-sum b{font-size:30px}
+#v-friends .chests{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin-top:12px}
+#v-friends .chest{background:#f3f1ec;border-radius:12px;padding:10px 6px;min-width:0;font-size:12.5px;font-weight:700;color:var(--mute);box-shadow:none}
+#v-friends .chest b{font-size:16px;color:var(--ink)}
+#v-friends .chest.open{background:var(--ink);color:#fff}#v-friends .chest.open b{color:#fff}
+#v-friends .chest.cur{box-shadow:inset 0 0 0 1.5px var(--ink)}
+#v-friends .badges{gap:6px;margin-top:0}
+#v-friends .badges span{font-size:12.5px;font-weight:600;background:none;border:1px solid var(--line);color:var(--mute);padding:4px 10px;opacity:1;filter:none}
+#v-friends .badges span.on{border-color:var(--ink);color:var(--ink);background:none}
+.chx-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}.chx-h b{font-size:16px}
+.chx-msg{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:14.5px;line-height:1.4}.chx-msg:first-of-type{border-top:0;padding-top:6px}
+.chx-msg .av{width:28px;height:28px;font-size:12px}
+#v-friends .sos{box-shadow:inset 3px 0 0 var(--tom),var(--shl)}
+#v-friends .grid{gap:0;margin-top:4px}
+#v-friends .mem{grid-template-columns:minmax(0,1fr) auto;border-top:1px solid var(--line);padding:12px 0;gap:10px}
+#v-friends .mem:first-child{border-top:0}
+.mem-l{display:flex;gap:10px;align-items:center;min-width:0}.mem-l>div{flex:1;min-width:0}
+.av{width:36px;height:36px;border-radius:50%;background:#f3f1ec;display:grid;place-content:center;font-weight:800;font-size:14px;flex:none;color:var(--ink)}
+.av.me{background:var(--ink);color:#fff}
+#v-friends .mem .who{font-weight:700;font-size:15px;gap:6px;flex-wrap:nowrap}
+#v-friends .mem .who .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tagm{font-size:11px;font-weight:700;border:1px solid var(--line);border-radius:99px;padding:1px 7px;color:var(--mute)}
+.tagm.lead{border-color:var(--ink);color:var(--ink)}
+#v-friends .rank{width:20px;height:20px;background:none;color:var(--mute);font-size:13px;border-radius:0}
+#v-friends .dots{gap:3px;margin-top:7px;max-width:220px}
+#v-friends .dots i{flex:1;height:6px;width:auto;border-radius:3px;border:0;background:#e9e5dd;min-width:4px}
+#v-friends .dots i.ok{background:var(--ok)}#v-friends .dots i.jk{background:var(--yolk)}
+#v-friends .dots i.now{box-shadow:0 0 0 1.5px var(--ink)}
+.mem-r{display:grid;justify-items:end;gap:6px}.mem-r .pts{font-size:13px;font-weight:700;color:var(--mute);white-space:nowrap}.mem-r .pts.ok{color:var(--ok)}
+#v-friends .mact{flex-direction:row;gap:6px}
+#v-friends .nudge{min-height:32px;padding:4px 12px;font-size:12.5px;border:1px solid var(--line)}
+#v-friends .jkb{border-color:var(--line)}
+.chx-code{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#f3f1ec;border-radius:14px;padding:10px 10px 10px 16px;margin-top:10px}
+.chx-code .code{font-size:22px;letter-spacing:.18em;font-variant-numeric:tabular-nums}
+.chx-code .btn{width:auto;min-height:40px;padding:8px 14px;margin:0!important;background:#fff}
+#v-friends .mini.leave{color:var(--mute);text-decoration:none;font-weight:600;font-size:13.5px;display:block;margin:10px auto 0}
+.chx-opt{display:flex;gap:12px;align-items:flex-start;padding:4px 0}
+#v-friends .chme .btn{margin-bottom:6px}
+#v-friends .chme .consent{border-top:1px solid var(--line);padding-top:14px;margin-top:10px!important}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#f3f1ec;border-radius:12px;padding:4px;gap:4px}
+.seg button{border:0;background:none;border-radius:9px;padding:9px 8px;font-weight:700;font-size:14px;color:var(--mute);cursor:pointer}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+#v-friends .cthemes{display:grid;grid-template-columns:1fr;gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+#v-friends .cthemes button{display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;align-items:center;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 14px;background:var(--card)}
+#v-friends .cthemes button:first-child{border-top:0}
+#v-friends .cthemes button .chx-ic{grid-row:span 2;width:32px;height:32px}
+#v-friends .cthemes button b{font-size:14.5px}
+#v-friends .cthemes button small{grid-column:2;font-size:12.5px}
+#v-friends .cthemes button i{grid-row:1 / span 2;grid-column:3;width:18px;height:18px;border-radius:50%;border:1.5px solid #cfc9be}
+#v-friends .cthemes button.on{background:#faf9f6}
+#v-friends .cthemes button.on i{border:5px solid var(--ink)}
+#v-friends .oblbl{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+#jCode:not(:placeholder-shown){letter-spacing:.14em;font-weight:700}
+.chx-h+.chx-msg{border-top:0;padding-top:6px}
 </style>
 </head>
 <body>
@@ -1551,15 +1627,16 @@ function chCalc(ch,mems){const dates=Array.from({length:ch.days},(_,i)=>key(addD
   let best=0,run=0;past.forEach(d=>{run=allDay(d)?run+1:0;best=Math.max(best,run)});
   const weeks=[];for(let w=0;w<Math.ceil(ch.days/7);w++){const wd=dates.slice(w*7,w*7+7),done=wd.every(d=>d<=T)||T>dates[dates.length-1];const ok=mems.every(m=>wd.filter(d=>hit(m,d)).length>=Math.min(5,wd.length));weeks.push({open:ok,done,cur:wd.includes(T)})}
   return{dates,past,hit,pts,hits,total,need,streak,best,weeks,allDay,ended:T>dates[dates.length-1],jok}}
+const CHIC={reise:'<svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a4 4 0 0 0 0-8h-4a4 4 0 0 1 0-8h6"/></svg>',boss:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>',streak:'<svg viewBox="0 0 24 24"><path d="M12 3c1 3.2 5 5.2 5 10a5 5 0 0 1-10 0c0-2.2 1-3.8 2.2-4.8.1 2 1 3 2.3 3.3C11 9 10.8 6.2 12 3z"/></svg>',truhe:'<svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8C10 4 6.5 5 7.5 8M12 8c2-4 5.5-3 4.5 0"/></svg>',versus:'<svg viewBox="0 0 24 24"><path d="M6 20V10M12 20V4M18 20v-7"/></svg>'};
 function chThemeHTML(ch,c){const th=ch.theme||"reise",pct=Math.min(1,c.hits/c.need),won=c.hits>=c.need;
   if(th==="reise"){const km=Math.round(pct*1550);let si=0;ROUTE.forEach((s,i)=>{if(km>=s[1])si=i});const nx=ROUTE[si+1];
-    return `<div class="trip"><div class="trk"><i style="width:${pct*100}%"></i>${ROUTE.map(s=>`<b style="left:${s[1]/1550*100}%" class="${km>=s[1]?"on":""}"></b>`).join("")}<span class="bus" style="left:${pct*100}%">🚌</span></div>
-      <div class="tripl"><span>${esc(ROUTE[0][0])}</span><span>${esc(ROUTE[7][0])}</span></div><p class="chbig">${won?"Angekommen in Rom! 🇮🇹":`${km.toLocaleString(LOC)} km · jetzt in ${esc(ROUTE[si][0])}`}</p><p class="note">${won?"Ihr habt die Reise geschafft.":`Nächster Halt: ${esc(nx[0])} in ${(nx[1]-km).toLocaleString(LOC)} km`}</p></div>`}
-  if(th==="boss"){const hp=Math.max(0,c.need-c.hits);return `<div class="boss"><div class="bossf ${won?"dead":""}">${won?"💥":"👾"}</div><div class="bossb"><div class="bossn"><b>Heißhunger-Boss</b><span>${hp} / ${c.need} LP</span></div><div class="hp"><i style="width:${(1-pct)*100}%"></i></div><p class="note">${won?"Besiegt! Stark gemacht.":`Jeder Haken macht 1 Schaden. Noch ${hp} bis zum Sieg.`}</p></div></div>`}
-  if(th==="streak")return `<div class="strk"><div class="flame">🔥<b>${c.streak}</b></div><div><p class="chbig">${c.streak===1?"1 Tag":c.streak+" Tage"} Team-Streak</p><p class="note">Bester Lauf: ${c.best} · zählt nur, wenn alle ihren Haken holen</p></div></div>`;
-  return `<div class="chests">${c.weeks.map((w,i)=>`<div class="chest ${w.open?"open":""} ${w.cur?"cur":""}"><span>${w.open?"🎁":"🔒"}</span><small>Woche ${i+1}</small></div>`).join("")}</div><p class="note">Eine Truhe öffnet sich, wenn alle in der Woche mindestens 5 Haken holen.</p>`}
-function chBadges(ch,c,mems){const L=[["⭐","Erster Haken",c.hits>0],["🤝","Volles Haus",c.past.some(c.allDay)],["🔥","3 Tage Team-Streak",c.best>=3],["🌗","Halbzeit",c.hits>=c.need/2],["🏆","Geschafft",c.hits>=c.need]];
-  return `<div class="badges">${L.map(([e,l,on])=>`<span class="${on?"on":""}" title="${esc(l)}">${e}<small>${esc(l)}</small></span>`).join("")}</div>`}
+    return `<div class="trip"><div class="trk"><i style="width:${pct*100}%"></i>${ROUTE.map(s=>`<b style="left:${s[1]/1550*100}%" class="${km>=s[1]?"on":""}"></b>`).join("")}<span class="bus" style="left:${pct*100}%"></span></div>
+      <div class="tripl"><span>${esc(ROUTE[0][0])}</span><span>${esc(ROUTE[7][0])}</span></div><p class="chbig">${won?"Angekommen in Rom!":`${km.toLocaleString(LOC)} km · jetzt in ${esc(ROUTE[si][0])}`}</p><p class="note" style="margin:2px 0 0">${won?"Ihr habt die Reise geschafft.":`Nächster Halt: ${esc(nx[0])} in ${(nx[1]-km).toLocaleString(LOC)} km`}</p></div>`}
+  if(th==="boss"){const hp=Math.max(0,c.need-c.hits);return `<div class="boss"><div class="chx-row"><b style="text-align:left">Heißhunger-Boss</b><span>${hp} / ${c.need} LP</span></div><div class="chx-bar hpbar"><i style="width:${(1-pct)*100}%"></i></div><p class="note" style="margin:8px 0 0">${won?"Besiegt! Stark gemacht.":`Jeder Haken macht 1 Schaden. Noch ${hp} bis zum Sieg.`}</p></div>`}
+  if(th==="streak")return `<div class="strk"><div class="chx-sum" style="justify-content:flex-start"><b>${c.streak}</b><small>${c.streak===1?"Tag":"Tage"} Team-Streak</small></div><p class="note" style="margin:4px 0 0">Bester Lauf: ${c.best} · zählt nur, wenn alle ihren Haken holen</p></div>`;
+  return `<div class="chests">${c.weeks.map((w,i)=>`<div class="chest ${w.open?"open":""} ${w.cur?"cur":""}"><b>${w.open?"✓":i+1}</b><small>Woche ${i+1}</small></div>`).join("")}</div><p class="note" style="margin:8px 0 0">Eine Truhe öffnet sich, wenn alle in der Woche mindestens 5 Haken holen.</p>`}
+function chBadges(ch,c,mems){const L=[["Erster Haken",c.hits>0],["Volles Haus",c.past.some(c.allDay)],["3 Tage Team-Streak",c.best>=3],["Halbzeit",c.hits>=c.need/2],["Geschafft",c.hits>=c.need]];
+  return `<div class="chx-h"><span class="chx-k">Abzeichen</span><span class="note" style="margin:0">${L.filter(x=>x[1]).length} / ${L.length}</span></div><div class="badges">${L.map(([l,on])=>`<span class="${on?"on":""}">${on?"✓ ":""}${esc(l)}</span>`).join("")}</div>`}
 async function renderFriends(){const box=$("chBox");renderRef();checkRefs();
   if(!gdb||!myId){box.innerHTML=window.__mampfNative?'<div class="card"><b>Challenges mit Freunden</b><p class="note">Dafür brauchst du ein kostenloses Mampf-Konto. Dauert 30 Sekunden.</p><button class="btn t" data-acclogin>Anmelden oder Konto erstellen</button></div>':'<div class="card">Challenges brauchen dein Claude-Konto. In dieser Ansicht sind sie nicht verfügbar.</div>';return}
   try{const me=await getProg(myId);let ch=null;if(me.joined){const s=await gdb.collection("challenges").doc(me.joined).get();if(s.exists)ch={...JSON.parse(JSON.stringify(s.data())),id:me.joined}}
@@ -1577,23 +1654,26 @@ async function renderFriends(){const box=$("chBox");renderRef();checkRefs();
     const yday=key(addDays(new Date(),-1)),missedY=c.dates.includes(yday)&&!c.hit(me,yday);
     const order=ch.mode==="versus"?[...mems].sort((a,b)=>c.pts[b.uid]-c.pts[a.uid]):mems;const top=ch.mode==="versus"&&order.length>1&&c.pts[order[0].uid]>0&&c.pts[order[0].uid]>c.pts[order[1].uid]?order[0].uid:null;
     const jokFor=m=>{if(m.uid===myId||jUsed)return null;const miss=c.past.filter(d=>d<T&&!c.hit(m,d));return miss.length?miss[miss.length-1]:null};
-    box.innerHTML=`<div class="card chhead"><div class="chtop"><span class="chtag">${ch.mode==="versus"?"⚔️ Gegeneinander":esc(CTHEMES[ch.theme][0]+" "+CTHEMES[ch.theme][1])}</span><span class="note" style="margin:0">${!started?`startet am ${ch.start.split("-").reverse().slice(0,2).join(".")}.`:c.ended?"beendet":`Tag ${elapsed} von ${ch.days}`}</span></div>
-      <h3 class="chtitle">${esc(CTYPES[ch.type][0])}: ${ch.days} Tage</h3><p class="note" style="margin:2px 0 10px">${esc(CTYPES[ch.type][1])}${ch.mode==="versus"?". 1 Punkt pro Haken, am Sonntag doppelt für den Letzten (Aufholjagd), dazu halbe Punkte fürs Anfeuern.":". Ihr gewinnt bei 80 % aller Haken."}</p>
-      ${ch.stake?`<div class="stake">${ch.mode==="versus"?"Einsatz":"Belohnung"}: ${esc(ch.stake)}</div>`:""}
-      ${ch.mode==="team"?chThemeHTML(ch,c)+`<div class="note" style="margin:8px 0 0">${c.hits} von ${c.total} Haken · ${c.hits>=c.need?"Challenge gewonnen! 🎉":`noch ${c.need-c.hits} bis zum Sieg`}</div>`:`<p class="chbig">${top?`👑 ${esc(nm(top))} ${top===myId?"führst":"führt"}`:"Noch alles offen"}</p>`}
-      ${chBadges(ch,c,mems)}</div>
-      ${sos.map(m=>`<div class="card sos"><b>🆘 ${esc(nm(m.uid))} hat Heißhunger!</b><p class="note">Schick eine Snack-Idee, die ins Ziel passt:</p><div class="chips">${SNACKS.slice(0,4).map(s=>`<button data-snack="${esc(m.uid)}" data-t="${esc(s)}">${esc(s)}</button>`).join("")}</div></div>`).join("")}
-      ${fresh.map(n=>`<div class="card msgin">${n.kind==="snack"?"🥕":n.kind==="joker"?"🃏":"👋"} <b>${esc(nm(n.from))}</b>${n.kind==="snack"?" schlägt vor":n.kind==="joker"?"":" stupst dich an"}: „${esc(n.text)}“</div>`).join("")}
-      ${missedY&&!c.ended?'<div class="card msgin">💛 Gestern war nicht dein Tag? Kein Drama. Es zählt nur der nächste.</div>':""}
-      <div class="card"><div class="grid">${order.map((m,i)=>{const td=c.hit(m,T),jd=jokFor(m);return `<div class="mem"><div><div class="who">${ch.mode==="versus"?`<span class="rank">${i+1}</span>`:""}<svg viewBox="0 0 100 100" aria-hidden="true">${mampfiSVG(["hungry","ok","happy","full","over","sleep"].includes(m.mood)?m.mood:"ok",false)}</svg><span class="nm" data-uid="${esc(m.uid)}"></span>${m.uid===top?" 👑":""}${m.lite?'<span class="lite" title="Stressige Woche">🌙</span>':""}<span class="pts">${ch.mode==="versus"?`${DEC(c.pts[m.uid])} P.`:started?(td?"heute ✓":"heute offen"):""}</span></div>
-        <div class="dots">${c.dates.map(d=>`<i class="${c.hit(m,d)?(c.jok[m.uid+"|"+d]?"ok jk":"ok"):""} ${d===T?"now":""}" title="${d}"></i>`).join("")}</div></div>
-        <div class="mact">${m.uid!==myId?`<button class="nudge" data-nudge="${esc(m.uid)}">Anstupsen</button>${jd?`<button class="nudge jkb" data-joker="${esc(m.uid)}" data-day="${jd}" title="Rettet ${esc(jd.split("-").reverse().slice(0,2).join("."))}">🃏 Joker</button>`:""}`:""}</div></div>`}).join("")}</div>
-        <p class="note">🃏 Mit deinem Joker rettest du einmal pro Woche einen verpassten Tag eines Freundes.</p></div>
-      <div class="card chme"><button class="btn ghost" id="chSos" ${mySos?"disabled":""}>${mySos?"SOS gesendet, Ideen kommen …":"🆘 Heißhunger-SOS an die Gruppe"}</button>
-        <label class="consent" style="margin-top:12px"><input type="checkbox" id="chLite" ${prof.chLite?"checked":""}><span><b>Stressige Woche</b><br>Leichteres Ziel für dich (z. B. 80 bis 110 % statt 85 bis 105 %), deine Serie bleibt.</span></label></div>
-      <div class="card"><b>Freunde einladen</b><div class="code">${esc(ch.code)}</div>
-        <button class="btn ghost" id="chCopy" style="margin-top:10px">${window.__mampfNative?"Freunde einladen":"Einladungslink kopieren"}</button>
-        <button class="mini" id="chLeave">Challenge verlassen</button></div>`;
+    const ini=id=>esc(((id===myId&&prof.name)||nm(id)||"?").trim().charAt(0).toUpperCase()||"?");
+    const ic=ch.mode==="versus"?CHIC.versus:CHIC[ch.theme],kind=ch.mode==="versus"?"Gegeneinander":CTHEMES[ch.theme][1];
+    const status=!started?`startet am ${ch.start.split("-").reverse().slice(0,2).join(".")}.`:c.ended?"beendet":`Tag ${elapsed} von ${ch.days}`;
+    const msgs=[...fresh.map(n=>`<div class="chx-msg"><span class="av">${ini(n.from)}</span><div><b>${esc(nm(n.from))}</b>${n.kind==="snack"?" schlägt vor":n.kind==="joker"?"":" stupst dich an"}: „${esc(n.text)}“</div></div>`),
+      ...(missedY&&!c.ended?['<div class="chx-msg"><span class="av">♥</span><div>Gestern war nicht dein Tag? Kein Drama. Es zählt nur der nächste.</div></div>']:[])];
+    box.innerHTML=`<div class="card chhead"><div class="chx-top"><span class="chx-ic">${ic}</span><div><div class="chx-k">${esc(kind)}</div><div class="chx-s">${status}</div></div></div>
+      <h3 class="chtitle">${esc(CTYPES[ch.type][0])} · ${ch.days} Tage</h3><p class="note" style="margin:2px 0 0">${esc(CTYPES[ch.type][1])}${ch.mode==="versus"?". 1 Punkt pro Haken, am Sonntag doppelt für den Letzten (Aufholjagd), dazu halbe Punkte fürs Anfeuern.":". Ihr gewinnt bei 80 % aller Haken."}</p>
+      ${ch.mode==="team"?chThemeHTML(ch,c)+`<div class="chx-div"></div><div class="chx-row"><span>Haken</span><b>${c.hits} von ${c.total}</b></div><div class="chx-row" style="margin-top:6px"><span>Status</span><b>${c.hits>=c.need?"Challenge gewonnen!":`noch ${c.need-c.hits} bis zum Sieg`}</b></div>`:`<p class="chbig">${top?`${esc(nm(top))} ${top===myId?"führst":"führt"}`:"Noch alles offen"}</p>`}
+      ${ch.stake?`<div class="chx-row" style="margin-top:6px"><span>${ch.mode==="versus"?"Einsatz":"Belohnung"}</span><b>${esc(ch.stake)}</b></div>`:""}
+      <div class="chx-div"></div>${chBadges(ch,c,mems)}</div>
+      ${sos.map(m=>`<div class="card sos"><b>${esc(nm(m.uid))} hat Heißhunger!</b><p class="note">Schick eine Snack-Idee, die ins Ziel passt:</p><div class="chips">${SNACKS.slice(0,4).map(s=>`<button data-snack="${esc(m.uid)}" data-t="${esc(s)}">${esc(s)}</button>`).join("")}</div></div>`).join("")}
+      ${msgs.length?`<div class="card"><div class="chx-h"><b>Neuigkeiten</b></div>${msgs.join("")}</div>`:""}
+      <div class="card"><div class="chx-h"><b>${ch.mode==="versus"?"Rangliste":"Teilnehmer"}</b><span class="note" style="margin:0">${mems.length}</span></div><div class="grid">${order.map((m,i)=>{const td=c.hit(m,T),jd=jokFor(m);return `<div class="mem"><div class="mem-l">${ch.mode==="versus"?`<span class="rank">${i+1}</span>`:""}<span class="av ${m.uid===myId?"me":""}">${ini(m.uid)}</span><div><div class="who"><span class="nm" data-uid="${esc(m.uid)}"></span>${m.uid===top?'<span class="tagm lead">führt</span>':""}${m.lite?'<span class="tagm" title="Stressige Woche">leichter</span>':""}</div>
+        <div class="dots">${c.dates.map(d=>`<i class="${c.hit(m,d)?(c.jok[m.uid+"|"+d]?"ok jk":"ok"):""} ${d===T?"now":""}" title="${d}"></i>`).join("")}</div></div></div>
+        <div class="mem-r"><span class="pts ${ch.mode!=="versus"&&td?"ok":""}">${ch.mode==="versus"?`${DEC(c.pts[m.uid])} P.`:started?(td?"heute ✓":"heute offen"):""}</span>${m.uid!==myId?`<div class="mact"><button class="nudge" data-nudge="${esc(m.uid)}">Anstupsen</button>${jd?`<button class="nudge jkb" data-joker="${esc(m.uid)}" data-day="${jd}" title="Rettet ${esc(jd.split("-").reverse().slice(0,2).join("."))}">Joker</button>`:""}</div>`:""}</div></div>`}).join("")}</div>
+        <p class="note" style="margin:10px 0 0">Mit deinem Joker rettest du einmal pro Woche einen verpassten Tag eines Freundes.</p></div>
+      <div class="card chme"><button class="btn ghost" id="chSos" ${mySos?"disabled":""}>${mySos?"SOS gesendet, Ideen kommen …":"Heißhunger-SOS an die Gruppe"}</button>
+        <label class="consent"><input type="checkbox" id="chLite" ${prof.chLite?"checked":""}><span><b>Stressige Woche</b><br>Leichteres Ziel für dich (z. B. 80 bis 110 % statt 85 bis 105 %), deine Serie bleibt.</span></label></div>
+      <div class="card"><div class="chx-h"><b>Freunde einladen</b></div><p class="note" style="margin:0">Freunde geben diesen Code in der Mampf-App unter „Freunde“ ein.</p><div class="chx-code"><span class="code">${esc(ch.code)}</span><button class="btn ghost" id="chCopy">${window.__mampfNative?"Teilen":"Link kopieren"}</button></div></div>
+      <button class="mini leave" id="chLeave">Challenge verlassen</button>`;
     box.querySelectorAll(".nm").forEach(el=>el.textContent=nm(el.dataset.uid));
     $("chCopy").onclick=async()=>{if(window.__mampfNative){window.__mampfNative.send({t:"shareText",text:`Mach mit bei meiner Mampf-Challenge „${CTYPES[ch.type][0]}“! Öffne in der Mampf-App „Freunde“ und gib den Code ${ch.code} ein.`});return}try{await navigator.clipboard.writeText(`https://claude.ai/artifact/8WTAggZXH2paB9s7tCdDP9#join-${ch.code}`);toast("Link kopiert")}catch(e){toast(`Code: ${ch.code}`)}};
     $("chLeave").onclick=async()=>{await setJoined(null);renderFriends();toast("Challenge verlassen")};
@@ -1601,18 +1681,19 @@ async function renderFriends(){const box=$("chBox");renderRef();checkRefs();
     $("chLite").onchange=e=>{prof.chLite=e.target.checked;saveProf();lastSync="";syncProgress();toast(prof.chLite?"Leichteres Ziel für diese Woche":"Normales Ziel")};
   }catch(e){box.innerHTML='<div class="card">Challenges konnten nicht geladen werden. Versuch es gleich nochmal.</div>'}}
 function renderNoChallenge(me){const code=(location.hash.match(/^#join-([A-Z0-9]{6})$/)||[])[1]||"";
-  $("chBox").innerHTML=`<div class="card"><b>Challenge beitreten</b><p class="note">Gratis. Gib den Code ein, den dir jemand geschickt hat.</p>
-    <div class="row2"><input type="text" id="jCode" maxlength="6" placeholder="z. B. K7M2QX" value="${code}" style="text-transform:uppercase"><button class="btn y" id="jGo">Beitreten</button></div><p class="note" id="jNote"></p></div>
-    <div class="card ${PRO()?"":"locked"}"><b>Neue Challenge starten</b>
-      <div class="oblbl" style="margin:12px 0 8px">Spielart</div><div class="cmodes">${Object.entries(CMODES).map(([k,v],i)=>`<button data-cmode="${k}" class="${i?"":"on"}"><b>${k==="team"?"🤝":"⚔️"} ${v[0]}</b><small>${v[1]}</small></button>`).join("")}</div>
-      <div id="cThemeBox"><div class="oblbl" style="margin:14px 0 8px">Thema</div><div class="cthemes">${Object.entries(CTHEMES).map(([k,v],i)=>`<button data-ctheme="${k}" class="${i?"":"on"}"><span>${v[0]}</span><b>${v[1]}</b><small>${v[2]}</small></button>`).join("")}</div></div>
-      <label style="margin-top:14px">Was zählt?<select id="cType">${Object.entries(CTYPES).map(([k,v])=>`<option value="${k}">${v[0]}: ${v[1]}</option>`).join("")}</select></label>
+  $("chBox").innerHTML=`<div class="card"><div class="chx-h"><b>Challenge beitreten</b></div><p class="note" style="margin:0 0 12px">Gratis. Gib den Code ein, den dir jemand geschickt hat.</p>
+    <div class="row2"><input type="text" id="jCode" maxlength="6" placeholder="z. B. K7M2QX" value="${code}" style="text-transform:uppercase" autocapitalize="characters" autocomplete="off"><button class="btn y" id="jGo">Beitreten</button></div><p class="note" id="jNote"></p></div>
+    <div class="card ${PRO()?"":"locked"}"><div class="chx-h"><b>Neue Challenge starten</b></div>${PRO()?"":'<p class="note" style="margin:0">Mit Pro. Mitmachen ist für alle gratis.</p>'}
+      <div class="oblbl" style="margin:16px 0 8px">Spielart</div><div class="seg">${Object.entries(CMODES).map(([k,v],i)=>`<button data-cmode="${k}" class="${i?"":"on"}">${v[0]}</button>`).join("")}</div><p class="note" id="cModeNote" style="margin:6px 0 0">${CMODES.team[1]}</p>
+      <div id="cThemeBox"><div class="oblbl" style="margin:16px 0 8px">Thema</div><div class="cthemes">${Object.entries(CTHEMES).map(([k,v],i)=>`<button data-ctheme="${k}" class="${i?"":"on"}"><span class="chx-ic">${CHIC[k]}</span><b>${v[1]}</b><small>${v[2]}</small><i></i></button>`).join("")}</div></div>
+      <div class="oblbl" style="margin:16px 0 0">Regeln</div>
+      <label style="margin-top:8px">Was zählt?<select id="cType">${Object.entries(CTYPES).map(([k,v])=>`<option value="${k}">${v[0]}: ${v[1]}</option>`).join("")}</select></label>
       <div class="row2"><label>Dauer<select id="cDays"><option value="7">7 Tage</option><option value="14">14 Tage</option><option value="30">30 Tage</option></select></label><label>Start<select id="cStart"><option value="0">Heute</option><option value="1">Morgen</option><option value="mo">Nächsten Montag</option></select></label></div>
       <label id="cStakeL">Belohnung (optional)<input type="text" id="cStake" maxlength="60" placeholder="z. B. Pizza-Abend, wenn wir es schaffen"></label>
-      <button class="btn t" id="cGo" style="margin-top:12px">Challenge starten</button>
+      <button class="btn t" id="cGo" style="margin-top:14px">Challenge starten</button>
       ${PRO()?"":'<div class="veil"><b>Challenges starten</b><span class="note">Mit Pro. Mitmachen ist für alle gratis.</span><button class="btn t" data-pro>Pro ansehen</button></div>'}</div>`;
   let mode="team",theme="reise";const box=$("chBox");
-  box.querySelectorAll("[data-cmode]").forEach(b=>b.onclick=()=>{mode=b.dataset.cmode;box.querySelectorAll("[data-cmode]").forEach(x=>x.classList.toggle("on",x===b));$("cThemeBox").classList.toggle("hide",mode!=="team");
+  box.querySelectorAll("[data-cmode]").forEach(b=>b.onclick=()=>{mode=b.dataset.cmode;box.querySelectorAll("[data-cmode]").forEach(x=>x.classList.toggle("on",x===b));$("cThemeBox").classList.toggle("hide",mode!=="team");$("cModeNote").textContent=T(CMODES[mode][1]);
     $("cStakeL").firstChild.textContent=mode==="versus"?"Einsatz (optional)":"Belohnung (optional)";$("cStake").placeholder=mode==="versus"?"z. B. Verlierer kocht für alle":"z. B. Pizza-Abend, wenn wir es schaffen"});
   box.querySelectorAll("[data-ctheme]").forEach(b=>b.onclick=()=>{theme=b.dataset.ctheme;box.querySelectorAll("[data-ctheme]").forEach(x=>x.classList.toggle("on",x===b))});
   $("jGo").onclick=async()=>{const c=$("jCode").value.trim().toUpperCase();if(c.length!==6){$("jNote").textContent="Der Code hat 6 Zeichen.";return}
