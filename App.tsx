@@ -92,7 +92,9 @@ export default function App() {
         checked.current = true;
         setAuthChecked(true);
       });
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => onSession(s));
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => {
+      setTimeout(() => onSession(s), 0); // erst nach dem Rückruf: Supabase-Aufrufe darin können sich sonst gegenseitig blockieren
+    });
     return () => sub.subscription.unsubscribe();
   }, []);
 
@@ -123,7 +125,13 @@ export default function App() {
 
   // Zurück in der App: Tageswechsel, Apple Health und Erinnerungen auffrischen. Gesprochenes an die Oberfläche geben.
   useEffect(() => {
-    const active = AppState.addEventListener('change', (s) => s === 'active' && callWeb('__mampfActive', true));
+    const active = AppState.addEventListener('change', (s) => {
+      // Zugang nach einer Pause sofort erneuern, sonst scheitern Freunde und Sicherung bis zu 30 Sekunden lang
+      if (s === 'active') {
+        supabase?.auth.startAutoRefresh();
+        callWeb('__mampfActive', true);
+      } else if (s === 'background') supabase?.auth.stopAutoRefresh();
+    });
     const speech = onSpeech((e) => callWeb('__mampfSpeech', e));
     return () => {
       active.remove();
