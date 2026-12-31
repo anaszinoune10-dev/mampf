@@ -532,6 +532,91 @@ h1,h2,h3,.logo{letter-spacing:-.025em!important}
 #v-friends .oblbl{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 #jCode:not(:placeholder-shown){letter-spacing:.14em;font-weight:700}
 .chx-h+.chx-msg{border-top:0;padding-top:6px}
+/* ===== Freunde-Challenge: warm, klar, alles in seinem Feld (31.12.) ===== */
+#v-friends{--soft:#fff6db;--sand:#f7f1e6}
+#v-friends .card{padding:20px}
+#v-friends .chx-ic{background:var(--sand);width:40px;height:40px;border-radius:13px}
+#v-friends .chx-h{align-items:center;margin-bottom:6px}#v-friends .chx-h b{font-size:18px;font-weight:800;letter-spacing:-.02em}
+.chx-n{background:var(--sand);border-radius:99px;padding:3px 10px;font-size:13px;font-weight:700;color:var(--mute)}
+#v-friends .oblbl{font-size:15px;font-weight:700;letter-spacing:-.005em;text-transform:none;color:var(--ink);margin:22px 0 10px}
+#v-friends .seg{background:var(--sand);border-radius:16px}#v-friends .seg button{min-height:44px;border-radius:12px;padding:6px;line-height:1.2}
+#v-friends .seg button.on{box-shadow:0 2px 8px -2px rgba(70,45,10,.25)}
+/* Beitreten */
+.chx-join{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}.chx-join .btn{width:auto;padding:0 22px;margin:0}
+#jCode{text-transform:uppercase}#jCode::placeholder{text-transform:none}#jNote:empty{display:none}
+/* Auswahl: Thema und Ziel */
+#v-friends .cthemes{gap:8px;border:0;border-radius:0;overflow:visible}
+#v-friends .cthemes button,.ctypes button{border:1.5px solid var(--line);border-radius:18px;background:var(--card);transition:border-color .15s,background .15s}
+#v-friends .cthemes button:first-child{border-top:1.5px solid var(--line)}
+#v-friends .cthemes button{padding:12px 14px}
+#v-friends .cthemes button .chx-ic,.ctypes .chx-ic{width:38px;height:38px;transition:background .15s}
+#v-friends .cthemes button b{font-size:15px;align-self:end}#v-friends .cthemes button small{font-size:13px;line-height:1.35;align-self:start}
+#v-friends .cthemes button.on,#v-friends .cthemes button.on:first-child,.ctypes button.on{border-color:var(--yolk2);background:var(--soft)}
+#v-friends .cthemes button.on .chx-ic,#v-friends .ctypes button.on .chx-ic{background:var(--yolk)}
+#v-friends .cthemes button i{width:22px;height:22px;border:1.5px solid #dcd3c3;display:grid;place-content:center}
+#v-friends .cthemes button.on i{border:0;background:var(--ink)}
+#v-friends .cthemes button.on i::after{content:"";width:9px;height:5px;border:solid #ffd23f;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+.ctypes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.ctypes button{display:flex;align-items:center;gap:10px;padding:9px 10px;min-height:58px;font-size:14.5px;font-weight:700;line-height:1.2;text-align:left;color:var(--ink);cursor:pointer}
+.ctypes button span:last-child{min-width:0;overflow-wrap:break-word;hyphens:auto}
+.chx-hint{background:var(--sand);border-radius:14px;padding:11px 14px;margin:10px 0 0;font-size:14px;line-height:1.4}
+/* Laufende Challenge */
+#v-friends .chhead{background:linear-gradient(165deg,color-mix(in srgb,var(--yolk) 30%,var(--card)),var(--card) 58%)}
+#v-friends .chhead .chx-ic{background:var(--yolk);box-shadow:0 6px 14px -8px rgba(200,130,0,.8)}
+#v-friends .chx-top>div{flex:1;min-width:0}
+.chx-k{font-size:14px;letter-spacing:0;text-transform:none;color:var(--ink)}
+.chx-day{background:var(--ink);color:#ffd23f;border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700;white-space:nowrap}
+#v-friends .chtitle{font-size:25px;line-height:1.2;letter-spacing:-.03em;margin:16px 0 4px}
+#v-friends .chhead>.note{font-size:14px;line-height:1.45;color:#6b6257}
+.chx-pan{background:var(--card);border:1.5px solid #f3e6c4;border-radius:18px;padding:16px;margin-top:16px}
+.chx-pan>*,#v-friends .chx-pan>div,#v-friends .chx-pan .chx-sum,#v-friends .chx-pan>.chbig{margin-top:0!important}#v-friends .chx-pan>.chests+.note{margin-top:12px!important}
+#v-friends .chbig{font-size:17px;font-weight:800;letter-spacing:-.015em;margin:12px 0 0}
+#v-friends .trk{height:10px;border-radius:9px;background:var(--sand);margin:6px 8px 12px}#v-friends .trk>i{background:linear-gradient(90deg,#ffd23f,var(--yolk2));border-radius:9px}
+#v-friends .trk>b{width:4px;height:4px;margin:-2px 0 0 -2px;background:#cfc3ad}#v-friends .trk>b.on{background:rgba(27,23,18,.45)}
+#v-friends .trk .bus{width:22px;height:22px;margin-top:-11px;border:5px solid var(--ink);background:#ffd23f}
+.chx-bar{height:10px;background:var(--sand)}.chx-bar i{background:linear-gradient(90deg,#ffd23f,var(--yolk2))}.chx-bar.hpbar i{background:linear-gradient(90deg,#ff8a6b,var(--tom))}
+#v-friends .boss .chx-row b{font-size:16px;font-weight:800}
+.strk .chx-sum b{font-size:44px;line-height:1;letter-spacing:-.04em}.strk .chx-sum small{font-size:16px;color:var(--ink);font-weight:700}
+#v-friends .chest{background:var(--sand);border-radius:16px;padding:12px 6px}#v-friends .chest b{font-size:20px;font-weight:800}
+#v-friends .chest.open{background:var(--yolk);color:var(--ink)}#v-friends .chest.open b{color:var(--ink)}#v-friends .chest.open small{color:var(--ink)}
+#v-friends .chest.cur{box-shadow:inset 0 0 0 2px var(--yolk2)}
+.chx-stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:10px}
+.chx-stats div{background:var(--sand);border-radius:16px;padding:12px 14px}.chx-stats b{display:block;font-size:22px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.2}.chx-stats b small{font-size:15px;color:var(--mute);font-weight:700;letter-spacing:0}.chx-stats span{font-size:13px;color:#6b6257;font-weight:600}
+.chx-stats .won{grid-column:1/-1;background:var(--yolk)}
+.chx-stake{display:flex;align-items:center;gap:12px;background:var(--sand);border-radius:16px;padding:10px 14px;margin-top:10px}.chx-stake div{min-width:0}.chx-stake div span{display:block;font-size:13px;color:#6b6257;font-weight:600}.chx-stake b{overflow-wrap:anywhere;line-height:1.3}
+#v-friends .chhead .chx-stake .chx-ic{background:var(--card);box-shadow:none;color:var(--ink)}
+#v-friends .chbdg{margin-top:20px}#v-friends .chbdg .chx-h b{font-size:15px;font-weight:700}
+#v-friends .badges{gap:7px}#v-friends .badges span{font-size:13px;padding:6px 12px;border:1.5px dashed #ddd3c1;background:none;color:var(--mute)}
+#v-friends .badges span.on{border:1.5px solid transparent;background:#ffe9a6;color:var(--ink);font-weight:700}
+/* Heißhunger, Neuigkeiten */
+#v-friends .sos{background:#fff0ec;box-shadow:inset 0 0 0 1.5px #ffc9bb,var(--shl)}#v-friends .sos>b{font-size:18px;font-weight:800;letter-spacing:-.02em}
+#v-friends .sos .note{color:#7d5a50;font-size:14px}
+#v-friends .sos .chips{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:12px 0 0;overflow:visible}#v-friends .sos .chips button{border-color:#ffd8cd;border-radius:14px;padding:9px 10px;min-height:48px;font-size:14px;line-height:1.25;white-space:normal;background:#fff}
+#v-friends .chx-msg{gap:12px;align-items:center;padding:12px 0}#v-friends .chx-msg:last-child{padding-bottom:0}.chx-msg .av{width:36px;height:36px;font-size:14px}
+/* Teilnehmer */
+#v-friends .av{background:#f1e8d8}#v-friends .av.me{background:var(--yolk);color:var(--ink)}#v-friends .av.hrt{background:#ffe3db;color:var(--tom)}
+#v-friends .mem{display:flex;gap:12px;align-items:flex-start;padding:16px 0}#v-friends .mem:last-child{padding-bottom:4px}
+#v-friends .mem .av{width:42px;height:42px;font-size:16px}.mem-b{flex:1;min-width:0}
+.mem-t{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:26px}
+#v-friends .mem .who{font-size:16px;min-width:0}
+.mem-t .pts{flex:none;border-radius:99px;padding:4px 10px;font-size:13px;font-weight:700;background:var(--sand);color:#6b6257;white-space:nowrap}.mem-t .pts.ok{background:#e3f6e9;color:#13773a}.mem-t .pts.p{background:var(--ink);color:#ffd23f;font-variant-numeric:tabular-nums}
+.tagm{background:var(--sand);border:0;padding:2px 8px;font-size:12px;flex:none}.tagm.lead{background:#ffe9a6}
+#v-friends .rank{height:42px;flex:none;width:18px;font-size:16px;font-weight:800;color:var(--ink)}
+#v-friends .dots{max-width:none;gap:4px;margin-top:9px}#v-friends .dots i{height:9px;border-radius:5px;background:#eee6d8}
+#v-friends .dots.many{display:grid;grid-template-columns:repeat(15,minmax(0,1fr))}
+#v-friends .dots i.now{box-shadow:0 0 0 2px var(--card),0 0 0 3.5px var(--ink)}
+#v-friends .mact{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+#v-friends .nudge{min-height:38px;padding:6px 14px;font-size:14px;font-weight:700;border:1.5px solid var(--line);background:var(--card)}#v-friends .nudge.jkb{background:#ffe9a6;border-color:transparent}
+.chx-foot{background:var(--sand);border-radius:14px;padding:11px 14px;font-size:13.5px;line-height:1.4;color:#6b6257;margin:14px 0 0}
+/* Hilfe und Einladen */
+#v-friends .chme .btn{background:#fff0ec;border-color:transparent;color:#b5341a;margin:0}
+#v-friends .chme .consent{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;border:0;padding:0;margin:18px 0 0!important;color:#6b6257}#v-friends .chme .consent b{color:var(--ink);font-size:16px}
+#chLite{appearance:none;-webkit-appearance:none;order:2;width:50px;height:30px;border-radius:99px;background:#ddd3c1;position:relative;margin:0;transition:background .2s;cursor:pointer}#chLite::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:transform .2s}#chLite:checked{background:var(--ok)}#chLite:checked::after{transform:translateX(20px)}
+#v-friends .chx-code{background:var(--soft);border:1.5px dashed var(--yolk2);border-radius:18px;padding:12px 12px 12px 16px;margin-top:14px}.chx-code .code{font-size:22px;letter-spacing:.1em}
+#v-friends .chx-code .btn{background:var(--ink);color:#ffd23f;border:0;min-height:44px;padding:8px 16px;flex:none}
+#v-friends .mini.leave{min-height:44px;margin-top:4px;background:none}
+/* Ohne Pro: kurze Vorschau statt leerem Feld */
+.chx-tease{display:grid;gap:10px;margin:14px 0 16px}.chx-tease div{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:600}
 </style>
 </head>
 <body>
@@ -1598,7 +1683,7 @@ function renderProg(){renderFast();renderStyles()}
 
 // ---- Freunde-Challenge ----
 let gdb=null,guser=null,myId=null,chState=null,syncT=null,lastSync="";
-const CTYPES={kcal:["Zielzone","Jeden Tag im eigenen Kalorienbereich (85 bis 105 %)"],protein:["Protein-Liga","Eiweißziel erreichen"],water:["Trinkziel","Wasserziel schaffen"],perfect:["Perfect Week","Kalorien, Eiweiß und Wasser am selben Tag"],log:["Dranbleiben","Jeden Tag etwas eintragen"],sport:["Sport","Jeden Tag 30 Minuten Sport"]};
+const CTYPES={kcal:["Zielzone","Jeden Tag im eigenen Kalorienbereich (85 bis 105 %)"],protein:["Protein-Liga","Eiweißziel erreichen"],water:["Trinkziel","Wasserziel schaffen"],perfect:["Perfect Week","Kalorien, Eiweiß und Wasser am selben Tag"],log:["Dranbleiben","Jeden Tag etwas eintragen"],sport:["Sport","Jeden Tag 30 Minuten Sport"]};
 const CMODES={team:["Gemeinsam","Ihr gewinnt zusammen"],versus:["Gegeneinander","Wer sammelt die meisten Punkte?"]};
 const CTHEMES={reise:["🚌","Gruppenreise","Jeder Haken bringt euch weiter, von Düsseldorf bis Rom."],boss:["👾","Gruppen-Boss","Jeder Haken macht Schaden. Besiegt den Heißhunger-Boss!"],streak:["🔥","Team-Streak","Die Serie zählt nur, wenn alle ihren Haken holen."],truhe:["🎁","Schatztruhe","Jede Woche öffnet sich eine Truhe, wenn alle 5 von 7 Tagen schaffen."]};
 const ROUTE=[["Düsseldorf",0],["Köln",40],["Frankfurt",230],["Stuttgart",430],["Zürich",640],["Mailand",920],["Florenz",1220],["Rom",1550]];
@@ -1629,6 +1714,7 @@ function chCalc(ch,mems){const dates=Array.from({length:ch.days},(_,i)=>key(addD
   const weeks=[];for(let w=0;w<Math.ceil(ch.days/7);w++){const wd=dates.slice(w*7,w*7+7),done=wd.every(d=>d<=T)||T>dates[dates.length-1];const ok=mems.every(m=>wd.filter(d=>hit(m,d)).length>=Math.min(5,wd.length));weeks.push({open:ok,done,cur:wd.includes(T)})}
   return{dates,past,hit,pts,hits,total,need,streak,best,weeks,allDay,ended:T>dates[dates.length-1],jok}}
 const CHIC={reise:'<svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a4 4 0 0 0 0-8h-4a4 4 0 0 1 0-8h6"/></svg>',boss:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>',streak:'<svg viewBox="0 0 24 24"><path d="M12 3c1 3.2 5 5.2 5 10a5 5 0 0 1-10 0c0-2.2 1-3.8 2.2-4.8.1 2 1 3 2.3 3.3C11 9 10.8 6.2 12 3z"/></svg>',truhe:'<svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8C10 4 6.5 5 7.5 8M12 8c2-4 5.5-3 4.5 0"/></svg>',versus:'<svg viewBox="0 0 24 24"><path d="M6 20V10M12 20V4M18 20v-7"/></svg>'};
+const TYIC={"kcal": "<svg viewBox=\"0 0 24 24\"><path d=\"M4 17a8.5 8.5 0 1 1 16 0M12 15l4-5\"/></svg>", "protein": "<svg viewBox=\"0 0 24 24\"><path d=\"M13.500 4.200a6.200 6.200 0 0 1 5.600 9.400c-1.600 2.600-5 3.200-8.100 2.100L8 18.700M8.200 13C7.500 9 9.500 5 13.500 4.200M8.200 13c.4 1.200 1.400 2.200 2.800 2.700M8.200 13L5.300 16\"/><path d=\"M5.300 16a1.900 1.900 0 1 0-.6 3.300A1.900 1.900 0 1 0 8 18.700\"/></svg>", "water": "<svg viewBox=\"0 0 24 24\"><path d=\"M12 3s6.500 6.800 6.500 11.200a6.500 6.500 0 0 1-13 0C5.500 9.800 12 3 12 3z\"/></svg>", "perfect": "<svg viewBox=\"0 0 24 24\"><path d=\"M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900L12 16.900l-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z\"/></svg>", "log": "<svg viewBox=\"0 0 24 24\"><path d=\"M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19z\"/></svg>", "sport": "<svg viewBox=\"0 0 24 24\"><path d=\"M6.500 7.500v9M3.500 10v4M17.500 7.500v9M20.500 10v4M6.500 12h11\"/></svg>", "stake": "<svg viewBox=\"0 0 24 24\"><path d=\"M8 4h8v5a4 4 0 0 1-8 0zM8 5H4.500c0 3 1.500 4.500 3.700 4.800M16 5h3.500c0 3-1.500 4.500-3.700 4.800M12 13v4M8.500 20h7M10 20v-1.500a2 2 0 0 1 4 0V20\"/></svg>"};
 function chThemeHTML(ch,c){const th=ch.theme||"reise",pct=Math.min(1,c.hits/c.need),won=c.hits>=c.need;
   if(th==="reise"){const km=Math.round(pct*1550);let si=0;ROUTE.forEach((s,i)=>{if(km>=s[1])si=i});const nx=ROUTE[si+1];
     return `<div class="trip"><div class="trk"><i style="width:${pct*100}%"></i>${ROUTE.map(s=>`<b style="left:${s[1]/1550*100}%" class="${km>=s[1]?"on":""}"></b>`).join("")}<span class="bus" style="left:${pct*100}%"></span></div>
@@ -1637,7 +1723,7 @@ function chThemeHTML(ch,c){const th=ch.theme||"reise",pct=Math.min(1,c.hits/c.ne
   if(th==="streak")return `<div class="strk"><div class="chx-sum" style="justify-content:flex-start"><b>${c.streak}</b><small>${c.streak===1?"Tag":"Tage"} Team-Streak</small></div><p class="note" style="margin:4px 0 0">Bester Lauf: ${c.best} · zählt nur, wenn alle ihren Haken holen</p></div>`;
   return `<div class="chests">${c.weeks.map((w,i)=>`<div class="chest ${w.open?"open":""} ${w.cur?"cur":""}"><b>${w.open?"✓":i+1}</b><small>Woche ${i+1}</small></div>`).join("")}</div><p class="note" style="margin:8px 0 0">Eine Truhe öffnet sich, wenn alle in der Woche mindestens 5 Haken holen.</p>`}
 function chBadges(ch,c,mems){const L=[["Erster Haken",c.hits>0],["Volles Haus",c.past.some(c.allDay)],["3 Tage Team-Streak",c.best>=3],["Halbzeit",c.hits>=c.need/2],["Geschafft",c.hits>=c.need]];
-  return `<div class="chx-h"><span class="chx-k">Abzeichen</span><span class="note" style="margin:0">${L.filter(x=>x[1]).length} / ${L.length}</span></div><div class="badges">${L.map(([l,on])=>`<span class="${on?"on":""}">${on?"✓ ":""}${esc(l)}</span>`).join("")}</div>`}
+  return `<div class="chx-h"><b>Abzeichen</b><span class="chx-n">${L.filter(x=>x[1]).length} / ${L.length}</span></div><div class="badges">${L.map(([l,on])=>`<span class="${on?"on":""}">${on?"✓ ":""}${esc(l)}</span>`).join("")}</div>`}
 async function renderFriends(){const box=$("chBox");renderRef();checkRefs();
   if(!gdb||!myId){box.innerHTML=window.__mampfNative?'<div class="card"><b>Challenges mit Freunden</b><p class="note">Dafür brauchst du ein kostenloses Mampf-Konto. Dauert 30 Sekunden.</p><button class="btn t" data-acclogin>Anmelden oder Konto erstellen</button></div>':'<div class="card">Challenges brauchen dein Claude-Konto. In dieser Ansicht sind sie nicht verfügbar.</div>';return}
   try{const me=await getProg(myId);let ch=null;if(me.joined){const s=await gdb.collection("challenges").doc(me.joined).get();if(s.exists)ch={...JSON.parse(JSON.stringify(s.data())),id:me.joined}}
@@ -1659,18 +1745,19 @@ async function renderFriends(){const box=$("chBox");renderRef();checkRefs();
     const ic=ch.mode==="versus"?CHIC.versus:CHIC[ch.theme],kind=ch.mode==="versus"?"Gegeneinander":CTHEMES[ch.theme][1];
     const status=!started?`startet am ${ch.start.split("-").reverse().slice(0,2).join(".")}.`:c.ended?"beendet":`Tag ${elapsed} von ${ch.days}`;
     const msgs=[...fresh.map(n=>`<div class="chx-msg"><span class="av">${ini(n.from)}</span><div><b>${esc(nm(n.from))}</b>${n.kind==="snack"?" schlägt vor":n.kind==="joker"?"":" stupst dich an"}: „${esc(n.text)}“</div></div>`),
-      ...(missedY&&!c.ended?['<div class="chx-msg"><span class="av">♥</span><div>Gestern war nicht dein Tag? Kein Drama. Es zählt nur der nächste.</div></div>']:[])];
-    box.innerHTML=`<div class="card chhead"><div class="chx-top"><span class="chx-ic">${ic}</span><div><div class="chx-k">${esc(kind)}</div><div class="chx-s">${status}</div></div></div>
+      ...(missedY&&!c.ended?['<div class="chx-msg"><span class="av hrt">♥</span><div>Gestern war nicht dein Tag? Kein Drama. Es zählt nur der nächste.</div></div>']:[])];
+    box.innerHTML=`<div class="card chhead"><div class="chx-top"><span class="chx-ic">${ic}</span><div class="chx-k">${esc(kind)}</div><span class="chx-day">${status}</span></div>
       <h3 class="chtitle">${esc(CTYPES[ch.type][0])} · ${ch.days} Tage</h3><p class="note" style="margin:2px 0 0">${esc(CTYPES[ch.type][1])}${ch.mode==="versus"?". 1 Punkt pro Haken, am Sonntag doppelt für den Letzten (Aufholjagd), dazu halbe Punkte fürs Anfeuern.":". Ihr gewinnt bei 80 % aller Haken."}</p>
-      ${ch.mode==="team"?chThemeHTML(ch,c)+`<div class="chx-div"></div><div class="chx-row"><span>Haken</span><b>${c.hits} von ${c.total}</b></div><div class="chx-row" style="margin-top:6px"><span>Status</span><b>${c.hits>=c.need?"Challenge gewonnen!":`noch ${c.need-c.hits} bis zum Sieg`}</b></div>`:`<p class="chbig">${top?`${esc(nm(top))} ${top===myId?"führst":"führt"}`:"Noch alles offen"}</p>`}
-      ${ch.stake?`<div class="chx-row" style="margin-top:6px"><span>${ch.mode==="versus"?"Einsatz":"Belohnung"}</span><b>${esc(ch.stake)}</b></div>`:""}
-      <div class="chx-div"></div>${chBadges(ch,c,mems)}</div>
+      <div class="chx-pan">${ch.mode==="team"?chThemeHTML(ch,c):`<p class="chbig">${top?`${esc(nm(top))} ${top===myId?"führst":"führt"}`:"Noch alles offen"}</p>`}</div>
+      ${ch.mode==="team"?`<div class="chx-stats">${c.hits>=c.need?'<div class="won"><b>Challenge gewonnen!</b></div>':`<div><b>${c.hits}<small> / ${c.total}</small></b><span>Haken</span></div><div><b>${c.need-c.hits}</b><span>bis zum Sieg</span></div>`}</div>`:""}
+      ${ch.stake?`<div class="chx-stake"><span class="chx-ic">${TYIC.stake}</span><div><span>${ch.mode==="versus"?"Einsatz":"Belohnung"}</span><b data-notr>${esc(ch.stake)}</b></div></div>`:""}
+      <div class="chbdg">${chBadges(ch,c,mems)}</div></div>
       ${sos.map(m=>`<div class="card sos"><b>${esc(nm(m.uid))} hat Heißhunger!</b><p class="note">Schick eine Snack-Idee, die ins Ziel passt:</p><div class="chips">${SNACKS.slice(0,4).map(s=>`<button data-snack="${esc(m.uid)}" data-t="${esc(s)}">${esc(s)}</button>`).join("")}</div></div>`).join("")}
       ${msgs.length?`<div class="card"><div class="chx-h"><b>Neuigkeiten</b></div>${msgs.join("")}</div>`:""}
-      <div class="card"><div class="chx-h"><b>${ch.mode==="versus"?"Rangliste":"Teilnehmer"}</b><span class="note" style="margin:0">${mems.length}</span></div><div class="grid">${order.map((m,i)=>{const td=c.hit(m,T),jd=jokFor(m);return `<div class="mem"><div class="mem-l">${ch.mode==="versus"?`<span class="rank">${i+1}</span>`:""}<span class="av ${m.uid===myId?"me":""}">${ini(m.uid)}</span><div><div class="who"><span class="nm" data-uid="${esc(m.uid)}"></span>${m.uid===top?'<span class="tagm lead">führt</span>':""}${m.lite?'<span class="tagm" title="Stressige Woche">leichter</span>':""}</div>
-        <div class="dots">${c.dates.map(d=>`<i class="${c.hit(m,d)?(c.jok[m.uid+"|"+d]?"ok jk":"ok"):""} ${d===T?"now":""}" title="${d}"></i>`).join("")}</div></div></div>
-        <div class="mem-r"><span class="pts ${ch.mode!=="versus"&&td?"ok":""}">${ch.mode==="versus"?`${DEC(c.pts[m.uid])} P.`:started?(td?"heute ✓":"heute offen"):""}</span>${m.uid!==myId?`<div class="mact"><button class="nudge" data-nudge="${esc(m.uid)}">Anstupsen</button>${jd?`<button class="nudge jkb" data-joker="${esc(m.uid)}" data-day="${jd}" title="Rettet ${esc(jd.split("-").reverse().slice(0,2).join("."))}">Joker</button>`:""}</div>`:""}</div></div>`}).join("")}</div>
-        <p class="note" style="margin:10px 0 0">Mit deinem Joker rettest du einmal pro Woche einen verpassten Tag eines Freundes.</p></div>
+      <div class="card"><div class="chx-h"><b>${ch.mode==="versus"?"Rangliste":"Teilnehmer"}</b><span class="chx-n">${mems.length}</span></div><div class="grid">${order.map((m,i)=>{const td=c.hit(m,T),jd=jokFor(m);return `<div class="mem">${ch.mode==="versus"?`<span class="rank">${i+1}</span>`:""}<span class="av ${m.uid===myId?"me":""}">${ini(m.uid)}</span><div class="mem-b"><div class="mem-t"><div class="who"><span class="nm" data-uid="${esc(m.uid)}"></span>${m.uid===top?'<span class="tagm lead">führt</span>':""}${m.lite?'<span class="tagm" title="Stressige Woche">leichter</span>':""}</div>${ch.mode==="versus"?`<span class="pts p">${DEC(c.pts[m.uid])} P.</span>`:started&&!c.ended?`<span class="pts ${td?"ok":""}">${td?"heute ✓":"heute offen"}</span>`:""}</div>
+        <div class="dots ${c.dates.length>14?"many":""}">${c.dates.map(d=>`<i class="${c.hit(m,d)?(c.jok[m.uid+"|"+d]?"ok jk":"ok"):""} ${d===T?"now":""}" title="${d}"></i>`).join("")}</div>
+        ${m.uid!==myId?`<div class="mact"><button class="nudge" data-nudge="${esc(m.uid)}">Anstupsen</button>${jd?`<button class="nudge jkb" data-joker="${esc(m.uid)}" data-day="${jd}" title="Rettet ${esc(jd.split("-").reverse().slice(0,2).join("."))}">Joker</button>`:""}</div>`:""}</div></div>`}).join("")}</div>
+        <p class="chx-foot">Mit deinem Joker rettest du einmal pro Woche einen verpassten Tag eines Freundes.</p></div>
       <div class="card chme"><button class="btn ghost" id="chSos" ${mySos?"disabled":""}>${mySos?"SOS gesendet, Ideen kommen …":"Heißhunger-SOS an die Gruppe"}</button>
         <label class="consent"><input type="checkbox" id="chLite" ${prof.chLite?"checked":""}><span><b>Stressige Woche</b><br>Leichteres Ziel für dich (z. B. 80 bis 110 % statt 85 bis 105 %), deine Serie bleibt.</span></label></div>
       <div class="card"><div class="chx-h"><b>Freunde einladen</b></div><p class="note" style="margin:0">Freunde geben diesen Code in der Mampf-App unter „Freunde“ ein.</p><div class="chx-code"><span class="code">${esc(ch.code)}</span><button class="btn ghost" id="chCopy">${window.__mampfNative?"Teilen":"Link kopieren"}</button></div></div>
@@ -1683,25 +1770,27 @@ async function renderFriends(){const box=$("chBox");renderRef();checkRefs();
   }catch(e){box.innerHTML='<div class="card">Challenges konnten nicht geladen werden. Versuch es gleich nochmal.</div>'}}
 function renderNoChallenge(me){const code=(location.hash.match(/^#join-([A-Z0-9]{6})$/)||[])[1]||"";
   $("chBox").innerHTML=`<div class="card"><div class="chx-h"><b>Challenge beitreten</b></div><p class="note" style="margin:0 0 12px">Gratis. Gib den Code ein, den dir jemand geschickt hat.</p>
-    <div class="row2"><input type="text" id="jCode" maxlength="6" placeholder="z. B. K7M2QX" value="${code}" style="text-transform:uppercase" autocapitalize="characters" autocomplete="off"><button class="btn y" id="jGo">Beitreten</button></div><p class="note" id="jNote"></p></div>
-    <div class="card ${PRO()?"":"locked"}"><div class="chx-h"><b>Neue Challenge starten</b></div>${PRO()?"":'<p class="note" style="margin:0">Mit Pro. Mitmachen ist für alle gratis.</p>'}
-      <div class="oblbl" style="margin:16px 0 8px">Spielart</div><div class="seg">${Object.entries(CMODES).map(([k,v],i)=>`<button data-cmode="${k}" class="${i?"":"on"}">${v[0]}</button>`).join("")}</div><p class="note" id="cModeNote" style="margin:6px 0 0">${CMODES.team[1]}</p>
-      <div id="cThemeBox"><div class="oblbl" style="margin:16px 0 8px">Thema</div><div class="cthemes">${Object.entries(CTHEMES).map(([k,v],i)=>`<button data-ctheme="${k}" class="${i?"":"on"}"><span class="chx-ic">${CHIC[k]}</span><b>${v[1]}</b><small>${v[2]}</small><i></i></button>`).join("")}</div></div>
-      <div class="oblbl" style="margin:16px 0 0">Regeln</div>
-      <label style="margin-top:8px">Was zählt?<select id="cType">${Object.entries(CTYPES).map(([k,v])=>`<option value="${k}">${v[0]}: ${v[1]}</option>`).join("")}</select></label>
-      <div class="row2"><label>Dauer<select id="cDays"><option value="7">7 Tage</option><option value="14">14 Tage</option><option value="30">30 Tage</option></select></label><label>Start<select id="cStart"><option value="0">Heute</option><option value="1">Morgen</option><option value="mo">Nächsten Montag</option></select></label></div>
-      <label id="cStakeL">Belohnung (optional)<input type="text" id="cStake" maxlength="60" placeholder="z. B. Pizza-Abend, wenn wir es schaffen"></label>
-      <button class="btn t" id="cGo" style="margin-top:14px">Challenge starten</button>
-      ${PRO()?"":'<div class="veil"><b>Challenges starten</b><span class="note">Mit Pro. Mitmachen ist für alle gratis.</span><button class="btn t" data-pro>Pro ansehen</button></div>'}</div>`;
-  let mode="team",theme="reise";const box=$("chBox");
+    <div class="chx-join"><input type="text" id="jCode" maxlength="6" placeholder="z. B. K7M2QX" value="${code}" aria-label="Code" autocapitalize="characters" autocomplete="off"><button class="btn y" id="jGo">Beitreten</button></div><p class="note" id="jNote"></p></div>
+    <div class="card"><div class="chx-h"><b>Neue Challenge starten</b></div>${PRO()?`
+      <div class="oblbl" style="margin-top:14px">Spielart</div><div class="seg">${Object.entries(CMODES).map(([k,v],i)=>`<button data-cmode="${k}" class="${i?"":"on"}">${v[0]}</button>`).join("")}</div><p class="note" id="cModeNote" style="margin:8px 0 0">${CMODES.team[1]}</p>
+      <div id="cThemeBox"><div class="oblbl">Thema</div><div class="cthemes">${Object.entries(CTHEMES).map(([k,v],i)=>`<button data-ctheme="${k}" class="${i?"":"on"}"><span class="chx-ic">${CHIC[k]}</span><b>${v[1]}</b><small>${v[2]}</small><i></i></button>`).join("")}</div></div>
+      <div class="oblbl">Was zählt?</div><div class="ctypes">${Object.entries(CTYPES).map(([k,v],i)=>`<button data-ctype="${k}" class="${i?"":"on"}"><span class="chx-ic">${TYIC[k]}</span><span>${v[0]}</span></button>`).join("")}</div><p class="chx-hint" id="cTypeNote" aria-live="polite">${CTYPES.kcal[1]}</p>
+      <div class="oblbl">Dauer</div><div class="seg three" data-pick="days">${[7,14,30].map((n,i)=>`<button data-val="${n}" class="${i?"":"on"}">${n} Tage</button>`).join("")}</div>
+      <div class="oblbl">Start</div><div class="seg three" data-pick="start">${[["0","Heute"],["1","Morgen"],["mo","Montag"]].map(([k,v],i)=>`<button data-val="${k}" class="${i?"":"on"}">${v}</button>`).join("")}</div>
+      <div class="oblbl" id="cStakeL">Belohnung (optional)</div><input type="text" id="cStake" maxlength="60" placeholder="z. B. Pizza-Abend" aria-labelledby="cStakeL">
+      <button class="btn t" id="cGo" style="margin-top:22px">Challenge starten</button>`
+      :`<p class="note" style="margin:0">Mit Pro. Mitmachen ist für alle gratis.</p><div class="chx-tease">${Object.entries(CTHEMES).map(([k,v])=>`<div><span class="chx-ic">${CHIC[k]}</span><span>${v[1]}</span></div>`).join("")}</div><button class="btn t" data-pro>Pro ansehen</button>`}</div>`;
+  let mode="team",theme="reise",type="kcal";const pick={days:"7",start:"0"},box=$("chBox");
+  box.querySelectorAll("[data-ctype]").forEach(b=>b.onclick=()=>{type=b.dataset.ctype;box.querySelectorAll("[data-ctype]").forEach(x=>x.classList.toggle("on",x===b));$("cTypeNote").textContent=CTYPES[type][1]});
+  box.querySelectorAll("[data-pick]").forEach(g=>g.onclick=e=>{const b=e.target.closest("[data-val]");if(!b)return;pick[g.dataset.pick]=b.dataset.val;g.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b))});
   box.querySelectorAll("[data-cmode]").forEach(b=>b.onclick=()=>{mode=b.dataset.cmode;box.querySelectorAll("[data-cmode]").forEach(x=>x.classList.toggle("on",x===b));$("cThemeBox").classList.toggle("hide",mode!=="team");$("cModeNote").textContent=T(CMODES[mode][1]);
-    $("cStakeL").firstChild.textContent=mode==="versus"?"Einsatz (optional)":"Belohnung (optional)";$("cStake").placeholder=mode==="versus"?"z. B. Verlierer kocht für alle":"z. B. Pizza-Abend, wenn wir es schaffen"});
+    $("cStakeL").textContent=mode==="versus"?"Einsatz (optional)":"Belohnung (optional)";$("cStake").placeholder=mode==="versus"?"z. B. Verlierer kocht für alle":"z. B. Pizza-Abend"});
   box.querySelectorAll("[data-ctheme]").forEach(b=>b.onclick=()=>{theme=b.dataset.ctheme;box.querySelectorAll("[data-ctheme]").forEach(x=>x.classList.toggle("on",x===b))});
   $("jGo").onclick=async()=>{const c=$("jCode").value.trim().toUpperCase();if(c.length!==6){$("jNote").textContent="Der Code hat 6 Zeichen.";return}
     try{const q=await gdb.collection("challenges").where("code","==",c).get();const d=q.docs[0];if(!d){$("jNote").textContent="Diesen Code gibt es nicht.";return}
       await setJoined(d.data().owner);if(location.hash)history.replaceState(null,"",location.pathname+location.search);toast("Du bist dabei!");renderFriends()}catch(e){$("jNote").textContent="Beitreten hat nicht geklappt. Versuch es gleich nochmal."}};
-  if(PRO())$("cGo").onclick=async()=>{try{const sv=$("cStart").value,st=sv==="mo"?nextMonday():addDays(new Date(),+sv);
-    const ch={owner:myId,type:$("cType").value,days:+$("cDays").value,start:key(st),code:genCode(),at:Date.now(),mode,theme:mode==="team"?theme:null,stake:$("cStake").value.trim().slice(0,60)};
+  if(PRO())$("cGo").onclick=async()=>{try{const sv=pick.start,st=sv==="mo"?nextMonday():addDays(new Date(),+sv);
+    const ch={owner:myId,type,days:+pick.days,start:key(st),code:genCode(),at:Date.now(),mode,theme:mode==="team"?theme:null,stake:$("cStake").value.trim().slice(0,60)};
     await gdb.collection("challenges").doc(myId).set(ch);await setJoined(myId);toast("Challenge gestartet");renderFriends()}catch(e){toast("Starten hat nicht geklappt")}};}
 $("chBox").addEventListener("click",async e=>{const b=e.target.closest("[data-nudge],[data-snack],[data-joker]");if(!b||b.disabled)return;b.disabled=true;
   try{if(b.dataset.nudge){await saveMine(p=>{p.nudges=[...(p.nudges||[]),{to:b.dataset.nudge,at:Date.now(),text:NUDGES[Math.floor(Math.random()*NUDGES.length)]}].slice(-20)});b.textContent="Angestupst";toast("Angestupst!")}
