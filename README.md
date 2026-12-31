@@ -21,7 +21,7 @@ Die App bekommt nur die öffentliche Supabase-URL und den anon-Key (GitHub-Varia
 - Konto löschen: Edge Function `delete-account`.
 
 ## Pro-Abo
-RevenueCat (`src/purchases.ts`): Entitlement `mampf_pro`, Offering `default` mit `$rc_annual` (34,99 €, 7 Tage gratis) und `$rc_monthly` (3,99 €).
+RevenueCat (`src/purchases.ts`): Entitlement `mampf_pro`, Offering `default` mit `$rc_annual` (34,99 €, 7 Tage gratis), `$rc_monthly` (3,99 €) und `family_annual` (Familie, 59,99 €; nur hier die Apple-Familienfreigabe einschalten).
 Käufe werden mit dem Mampf-Konto verknüpft (`Purchases.logIn(userId)`).
 
 ## Freunde-Challenges

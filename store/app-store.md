@@ -49,7 +49,7 @@ DEINE DATEN
 • Nutzung ohne Konto möglich, Export und Löschen in der App
 
 MAMPF PRO
-34,99 € im Jahr oder 3,99 € im Monat. Das Jahresabo beginnt für neue Abonnenten mit 7 kostenlosen Tagen. Die Zahlung läuft über dein Apple-Konto. Das Abo verlängert sich automatisch, wenn du nicht mindestens 24 Stunden vor Ablauf in den iPhone-Einstellungen kündigst.
+34,99 € im Jahr oder 3,99 € im Monat. Familie: 59,99 € im Jahr für bis zu 6 Personen über die Apple-Familienfreigabe. Das Pro-Jahresabo beginnt für neue Abonnenten mit 7 kostenlosen Tagen. Die Zahlung läuft über dein Apple-Konto. Das Abo verlängert sich automatisch, wenn du nicht mindestens 24 Stunden vor Ablauf in den iPhone-Einstellungen kündigst.
 
 * KI-Funktionen brauchen ein iPhone mit Apple Intelligence und iOS 27.
 
@@ -103,7 +103,7 @@ YOUR DATA
 • Works without an account, export and delete in the app
 
 MAMPF PRO
-€34.99 per year or €3.99 per month in Germany; prices in other countries may differ. For new subscribers, the yearly plan starts with 7 free days. Payment is charged to your Apple account. The subscription renews automatically unless you cancel in iPhone Settings at least 24 hours before it ends.
+€34.99 per year or €3.99 per month in Germany. Family: €59.99 per year for up to 6 people through Apple Family Sharing. Prices in other countries may differ. For new subscribers, the yearly Pro plan starts with 7 free days. Payment is charged to your Apple account. The subscription renews automatically unless you cancel in iPhone Settings at least 24 hours before it ends.
 
 * AI features need an iPhone with Apple Intelligence and iOS 27.
 
