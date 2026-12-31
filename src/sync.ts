@@ -12,14 +12,20 @@ export async function startSync(uid: string): Promise<boolean> {
   if (!supabase) return false;
   userId = uid;
   const st = getState();
-  const { data: rows, error } = await supabase.from('kv').select('key,value,updated_at').eq('user_id', uid);
-  if (error) throw error;
+  // Seitenweise laden: Supabase liefert höchstens 1.000 Zeilen je Anfrage, das Tagebuch wächst um eine pro Tag.
+  const rows: { key: string; value: string; updated_at: string }[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await supabase.from('kv').select('key,value,updated_at').eq('user_id', uid).order('key').range(from, from + 999);
+    if (error) throw error;
+    rows.push(...(data || []));
+    if (!data || data.length < 1000) break;
+  }
   // Erste Anmeldung mit diesem Konto auf diesem Gerät: Was im Konto liegt, gewinnt (sonst würde ein frisches,
   // leeres Profil die echten Daten überschreiben). Nur Schlüssel, die es im Konto nicht gibt, werden hochgeladen.
   const first = st.uid !== uid;
   let changed = false;
   const remote = new Map<string, number>();
-  for (const r of rows || []) {
+  for (const r of rows) {
     const rts = Date.parse(r.updated_at) || 0;
     remote.set(r.key, rts);
     const lts = st.ts[r.key] || 0;
