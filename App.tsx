@@ -16,7 +16,7 @@ import { AccountSheet } from './src/AccountSheet';
 import { handleLoginUrl, supabase } from './src/supabase';
 import { startSync, stopSync } from './src/sync';
 import type { Session } from '@supabase/supabase-js';
-import { buy, initPurchases, linkUser, manageSubscription, restore, type ProState } from './src/purchases';
+import { buy, initPurchases, linkUser, manageSubscription, restore, type Plan, type ProState } from './src/purchases';
 import { t } from './src/i18n';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -142,7 +142,7 @@ export default function App() {
   useEffect(() => {
     linkUser(session?.user.id || null);
   }, [session?.user.id]);
-  const purchase = async (plan: 'year' | 'month') => {
+  const purchase = async (plan: Plan) => {
     const err = await buy(plan);
     if (err) callWeb('__mampfToast', err);
   };
@@ -173,7 +173,7 @@ export default function App() {
         if (pro.current) callWeb('__mampfPro', pro.current);
         if (action.current) callWeb('__mampfOpen', action.current);
         action.current = null;
-      } else if (m.t === 'buy') purchase(m.plan === 'month' ? 'month' : 'year');
+      } else if (m.t === 'buy') purchase(m.plan === 'month' || m.plan === 'family' ? m.plan : 'year');
       else if (m.t === 'restore') restore().then((t) => callWeb('__mampfToast', t));
       else if (m.t === 'manage') manageSubscription();
       else if (m.t === 'bar' && typeof m.bg === 'string') setBottom(m.bg);
