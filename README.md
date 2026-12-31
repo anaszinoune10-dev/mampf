@@ -21,7 +21,7 @@ Die App bekommt nur die öffentliche Supabase-URL und den anon-Key (GitHub-Varia
 - Konto löschen: Edge Function `delete-account`.
 
 ## Pro-Abo
-RevenueCat (`src/purchases.ts`): Entitlement `pro`, Offering `default` mit `$rc_annual` (29,99 €, 7 Tage gratis) und `$rc_monthly` (3,99 €).
+RevenueCat (`src/purchases.ts`): Entitlement `pro`, Offering `default` mit `$rc_annual` (34,99 €, 7 Tage gratis) und `$rc_monthly` (3,99 €).
 Käufe werden mit dem Mampf-Konto verknüpft (`Purchases.logIn(userId)`).
 
 ## Freunde-Challenges
@@ -39,3 +39,6 @@ Einladen per Teilen-Menü mit 6-stelligem Code. Pro-Belohnungen für Einladungen
 ## Aufs iPhone ohne TestFlight (kostenlose Apple-ID)
 
 `./scripts/iphone-ohne-testflight.sh` baut eine Variante ohne „Mit Apple anmelden“ (Bundle-ID `de.mampfapp.mampf.test`) und installiert sie per Kabel. Mit der kostenlosen Apple-ID läuft die App 7 Tage, danach das Skript erneut starten.
+
+## Öffentliche Seiten
+Hilfe, Impressum, Datenschutz und Nutzungsbedingungen liegen in `site/` und gehen über `.github/workflows/seiten.yml` auf GitHub Pages online. Name und Anschrift stehen nur in den GitHub-Variablen `IMPRESSUM_*`.

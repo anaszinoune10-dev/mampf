@@ -5,7 +5,7 @@
 export function appleAiShim(transport: string): string {
   return `(function(){
   var raw=${transport};
-  var HINT={off:"Für die KI bitte Apple Intelligence einschalten: iPhone-Einstellungen, dann Apple Intelligence & Siri.",loading:"Die KI wird auf deinem iPhone gerade noch geladen. Bitte später nochmal versuchen, am besten im WLAN."};
+  var HINT={off:"Für die KI bitte Apple Intelligence einschalten: iPhone-Einstellungen, dann Apple Intelligence & Siri.",loading:"Die KI wird auf deinem iPhone gerade noch geladen. Bitte später nochmal versuchen, am besten im WLAN.",unsupported:"Die KI braucht ein iPhone mit Apple Intelligence und iOS 27. Suche, Barcode und Tagebuch funktionieren auch ohne."};
   async function ask(req){try{return await raw(req)}catch(e){if(HINT[e.code])e.hint=HINT[e.code];throw e}}
   var S={type:"string"},N={type:"number"};
   function obj(p,order,req){return {type:"object",properties:p,order:order,required:req||order}}

@@ -1,0 +1,40 @@
+# Stellt Hilfe, Impressum, Datenschutz und Nutzungsbedingungen kostenlos online:
+#   https://anaszinoune10-dev.github.io/mampf/
+#
+# Einmalig: Settings → Pages → Source: "GitHub Actions".
+# Variablen (Settings → Secrets and variables → Actions → Variables):
+#   IMPRESSUM_NAME, IMPRESSUM_STREET, IMPRESSUM_CITY, IMPRESSUM_EMAIL, optional IMPRESSUM_PHONE
+# Solange IMPRESSUM_NAME fehlt, wird nichts veröffentlicht.
+name: Seiten online stellen
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['site/**', '.github/workflows/seiten.yml']
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: pages
+jobs:
+  deploy:
+    if: vars.IMPRESSUM_NAME != ''
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: node site/build.mjs
+        env:
+          IMPRESSUM_NAME: ${{ vars.IMPRESSUM_NAME }}
+          IMPRESSUM_STREET: ${{ vars.IMPRESSUM_STREET }}
+          IMPRESSUM_CITY: ${{ vars.IMPRESSUM_CITY }}
+          IMPRESSUM_EMAIL: ${{ vars.IMPRESSUM_EMAIL }}
+          IMPRESSUM_PHONE: ${{ vars.IMPRESSUM_PHONE }}
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/dist
+      - id: deploy
+        uses: actions/deploy-pages@v4
