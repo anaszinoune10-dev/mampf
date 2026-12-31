@@ -623,6 +623,23 @@ h1,h2,h3,.logo{letter-spacing:-.025em!important}
 /* Geschlossenes Blatt ist wirklich weg: kein doppeltes Eintragen beim Doppeltippen, nichts für VoiceOver */
 .sheet{visibility:hidden;pointer-events:none;transition:transform .25s,visibility 0s .25s}.open .sheet{visibility:visible;pointer-events:auto;transition:transform .25s}
 input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;width:100%;min-width:0;min-height:48px;padding:10px 12px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font:inherit;font-size:16px;text-align:left}input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left}input[type=date]:focus,input[type=time]:focus{outline:0;border-color:var(--yolk2)}.sw input[type=time]{width:auto;min-width:92px;min-height:44px}
+/* Profil: Ich */
+.me-hero{background:linear-gradient(160deg,#ffdc6b,#ffc72c 60%,#ffb732);border-radius:26px;padding:18px;margin-bottom:16px;box-shadow:0 14px 30px -18px rgba(200,130,0,.8)}
+.me-top{display:flex;align-items:center;gap:14px}.me-av{flex:none;width:84px;height:84px;border-radius:50%;background:#fff8e1;overflow:hidden;display:grid;place-content:center}.me-av svg{width:76px;height:76px;display:block;margin-top:6px}
+.me-id{flex:1;min-width:0}.me-name{display:flex!important;align-items:center;gap:8px;margin:0!important;min-height:44px;cursor:text}.me-name svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;opacity:.55}
+.me-name input{border:0!important;background:none!important;box-shadow:none!important;outline:0;padding:0!important;margin:0!important;min-height:0!important;flex:1;min-width:0;font:800 26px/1.2 var(--disp)!important;letter-spacing:-.025em;color:var(--ink);text-overflow:ellipsis}.me-name input::placeholder{color:rgba(27,23,18,.5)}
+.me-id p{margin:0;font-size:14.5px;font-weight:600;line-height:1.35}
+.me-st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}.me-st div{background:rgba(255,255,255,.55);border-radius:16px;padding:10px 6px;text-align:center;display:grid;gap:1px;align-content:start}.me-st b{font-size:19px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.me-st small{font-size:12px;font-weight:600;line-height:1.25;overflow-wrap:anywhere;hyphens:auto}.me-st .on{background:var(--ink);color:#ffd23f}
+.me-c{padding:18px}.me-h{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;min-height:28px}.me-h b{font-size:18px;font-weight:800;letter-spacing:-.015em}.me-h .mini{padding:0;min-height:44px;margin:-8px 0;text-align:right}
+.me-w{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.me-w label{margin:0!important;background:var(--sand);border:1.5px solid transparent;border-radius:18px;padding:11px 14px 9px;cursor:text;min-width:0;display:block}.me-w label:focus-within{border-color:var(--yolk2);background:var(--card)}
+.me-w span{display:block;font-size:13px;font-weight:600;color:#6b6257}.me-w i{display:flex;align-items:baseline;gap:5px;font-style:normal}.me-w em{font-style:normal;font-size:14px;font-weight:600;color:#6b6257;flex:none}
+.me-w input{border:0!important;background:none!important;box-shadow:none!important;outline:0;padding:0!important;margin:0!important;min-height:38px!important;flex:1;width:100%;min-width:0;font-size:26px!important;font-weight:800;letter-spacing:-.025em;color:var(--ink);-moz-appearance:textfield;appearance:textfield}.me-w input::-webkit-inner-spin-button{display:none}.me-w input::placeholder{color:#b3a895}
+.me-bar{height:12px;border-radius:99px;background:#f1e8d8;margin:16px 0 0;position:relative}.me-bar i{position:absolute;left:0;top:0;bottom:0;min-width:12px;border-radius:99px;background:linear-gradient(90deg,var(--yolk),var(--yolk2));transition:width .5s}.me-bar i::after{content:"";position:absolute;right:-6px;top:-5px;width:22px;height:22px;border-radius:50%;background:#ffd23f;border:5px solid var(--ink);box-sizing:border-box}.me-bar.done i::after{background:var(--ok)}
+#meWay{margin:14px 0 0;font-size:14.5px;font-weight:600;color:var(--ink)}.me-c .seg{background:var(--sand);border-radius:16px;margin-bottom:10px}.me-c .seg button{min-height:44px;border-radius:12px;font-size:15px}
+.me-l{font-size:15px;font-weight:700;margin:18px 0 10px}.me-act{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}.me-act button{border:1.5px solid var(--line);background:var(--card);border-radius:18px;padding:11px 12px;text-align:left;color:var(--ink);cursor:pointer;display:grid;gap:1px;align-content:start;font:inherit;min-width:0}.me-act span{font-size:22px;line-height:1.3}.me-act b{font-size:14.5px;font-weight:700;line-height:1.25}.me-act small{font-size:12.5px;color:#6b6257;line-height:1.3}.me-act button.on{background:var(--soft);border-color:var(--yolk2)}
+.me-r{display:flex;align-items:center;gap:12px;margin:0!important;cursor:pointer}.me-r>span{flex:1;min-width:0;font-size:16px;font-weight:700}.me-ic{width:40px;height:40px;border-radius:13px;background:#ffe9a6;display:grid;place-content:center;flex:none}.me-ic svg{width:21px;height:21px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.me-ic.r{background:#ffe3db}.me-ic.r svg{stroke:var(--tom)}.me-ic.g{background:#e3f6e9}.me-ic.g svg{stroke:#13773a}
+#v-ich .card>.note{margin-bottom:0}#remCard .sw:first-of-type{margin-top:0}#remCard .sw{border-top:1px solid var(--line);margin:0;padding:8px 0}#remCard .note+.sw{margin-top:12px}#remCard .sw:last-child{padding-bottom:0}
+.me-r input[type=checkbox],.sw input[type=checkbox]{-webkit-appearance:none;appearance:none;width:50px!important;height:30px!important;border-radius:99px;background:#ddd3c3;position:relative;flex:none;margin:0;cursor:pointer;transition:background .2s}.me-r input[type=checkbox]::after,.sw input[type=checkbox]::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(70,45,10,.3);transition:transform .2s}.me-r input[type=checkbox]:checked,.sw input[type=checkbox]:checked{background:var(--ok)}.me-r input[type=checkbox]:checked::after,.sw input[type=checkbox]:checked::after{transform:translateX(20px)}.me-r input[type=checkbox]:focus-visible,.sw input[type=checkbox]:focus-visible{outline:3px solid var(--yolk2);outline-offset:2px}
 /* Eigene Ziele */
 :root{--soft:#fff6db;--sand:#f7f1e6}
 .gl{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}.gl:first-of-type{border-top:0}
@@ -748,19 +765,19 @@ button.gl-c{cursor:pointer;position:relative}button.gl-c::after{content:"";posit
       </div>
     </section>
 
-    <section id="v-ich" class="hide">
-      <h2 class="t">Über dich</h2>
-      <div class="card">
-        <label>Name oder Spitzname<input type="text" id="meName" maxlength="30" placeholder="So spricht Mampfi dich an"></label>
-        <div class="row2"><label>Geschlecht<select id="gSex"><option value="m">Mann</option><option value="w">Frau</option></select></label><label>Alter<input type="number" id="gAge" inputmode="numeric"></label></div>
-        <div class="row2"><label>Größe (cm)<input type="number" id="gH" inputmode="numeric"></label><label>Gewicht (kg)<input type="number" id="gW" step="0.1" inputmode="decimal"></label></div>
-        <label>Aktivität<select id="gAct"><option value="1.2">Kaum Bewegung (Büro)</option><option value="1.375">Leicht aktiv (1–3× Sport)</option><option value="1.55">Aktiv (3–5× Sport)</option><option value="1.725">Sehr aktiv (6–7× Sport)</option></select></label>
-        <div style="height:10px"></div>
-        <label>Wunschgewicht (kg)<input type="number" id="meTw" step="0.1" inputmode="decimal" placeholder="optional, für die Prognose"></label>
-        <p class="note" id="meInfo" style="margin:10px 0 12px"></p>
-        <button class="btn y" id="meSave">Angaben speichern</button>
-        <p class="note">Ändert sich dein Gewicht, trägt Mampf es auch in den Gewichtsverlauf ein und passt dein Kalorienziel an.</p>
-      </div>
+    <section id="v-ich" class="hide" aria-label="Über dich">
+      <div class="me-hero"><div class="me-top"><span class="me-av"><svg id="meAv" viewBox="0 0 100 100" aria-hidden="true"></svg></span>
+        <div class="me-id"><label class="me-name"><input type="text" id="meName" maxlength="30" placeholder="Dein Name" aria-label="Name oder Spitzname" autocomplete="off" enterkeyhint="done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/></svg></label><p id="meGoal"></p></div></div>
+        <div class="me-st numy" id="meStats"></div></div>
+      <div class="card me-c"><div class="me-h"><b>Dein Weg</b><button class="mini" data-me-go="goals">Tempo ändern</button></div>
+        <div class="me-w"><label><span>Gewicht</span><i><input type="number" id="gW" step="0.1" inputmode="decimal"><em>kg</em></i></label><label><span>Wunschgewicht</span><i><input type="number" id="meTw" step="0.1" inputmode="decimal" placeholder="–"><em>kg</em></i></label></div>
+        <div class="me-bar" id="meBar"><i></i></div><p class="note" id="meWay"></p></div>
+      <div class="card me-c"><div class="me-h"><b>Dein Körper</b></div>
+        <div class="seg" id="meSex"><button data-msex="w">Frau</button><button data-msex="m">Mann</button></div>
+        <div class="me-w"><label><span>Alter</span><i><input type="number" id="gAge" inputmode="numeric"><em>Jahre</em></i></label><label><span>Größe</span><i><input type="number" id="gH" inputmode="numeric"><em>cm</em></i></label></div>
+        <div class="me-l">Wie aktiv ist dein Alltag?</div><div class="me-act" id="meAct"></div>
+        <select id="gSex" hidden><option value="m">Mann</option><option value="w">Frau</option></select><select id="gAct" hidden><option value="1.2"></option><option value="1.375"></option><option value="1.55"></option><option value="1.725"></option></select>
+        <p class="note">Mampf speichert Änderungen sofort und passt dein Kalorienziel an.</p></div>
       <div class="card hide" id="remCard"></div>
       <div class="card hide" id="hkCard"></div>
       <div class="card" id="learnCard"></div>
@@ -1533,7 +1550,7 @@ const learn={
     return v.one?{label:(s.c||1)+" "+v.one.name,items:[this.each(v.one,s.c||1)]}:{label:v.items.map(x=>x.name).join(", "),items:v.items}},
   portion(name){const k=this.key(name),v=(prof.learn||[]).find(x=>x.one&&x.one.g&&this.key(x.one.name)===k);return v?v.one:null}};
 window.__mampfLearn={find:s=>learn.find(s),portion:n=>learn.portion(n)};
-function renderLearn(){const L=prof.learn||[];$("learnCard").innerHTML=`<b>Was Mampf sich gemerkt hat</b><p class="note">${L.length?"Beim nächsten Foto schlägt der Coach das zuerst vor. Tippe auf ✕, um etwas zu vergessen.":"Noch nichts. Wenn du den Coach bei einem Foto korrigierst, merkt er sich dein Essen und deine Portion."}</p>`+L.map((v,i)=>{const n=v.one?v.one.name:v.items.map(x=>x.name).join(", "),a=v.one?(v.one.g?r0(v.one.g)+" g":v.one.a):v.items.map(x=>x.amount).join(", ");
+function renderLearn(){const L=prof.learn||[];$("learnCard").innerHTML=`<div class="me-r">${meIc("mind","g")}<span>Was Mampf sich gemerkt hat</span></div><p class="note">${L.length?"Beim nächsten Foto schlägt der Coach das zuerst vor. Tippe auf ✕, um etwas zu vergessen.":"Noch nichts. Wenn du den Coach bei einem Foto korrigierst, merkt er sich dein Essen und deine Portion."}</p>`+L.map((v,i)=>{const n=v.one?v.one.name:v.items.map(x=>x.name).join(", "),a=v.one?(v.one.g?r0(v.one.g)+" g":v.one.a):v.items.map(x=>x.amount).join(", ");
     return `<div class="ent"><div class="n"><div>${esc(n)}</div><small>${esc(a)} · erkannt als „${esc(v.seen)}“</small></div><button class="x" data-ldel="${i}" aria-label="${esc(n)} vergessen">✕</button></div>`}).join("")}
 $("learnCard").addEventListener("click",e=>{const b=e.target.closest("[data-ldel]");if(b){prof.learn.splice(+b.dataset.ldel,1);saveProf();renderLearn();toast("Vergessen")}});
 async function coachSend(text,img){
@@ -1673,8 +1690,29 @@ $("spfChips").addEventListener("click",e=>{const b=e.target.closest("[data-spf]"
 const ACTN={"1.2":"kaum Bewegung","1.375":"leicht aktiv","1.55":"aktiv","1.725":"sehr aktiv"};
 function renderMySum(){$("mySum").innerHTML=`<span>${prof.sex==="w"?"Frau":"Mann"} · ${prof.age} J. · ${prof.h} cm · ${DEC(prof.w)} kg · ${ACTN[String(prof.act)]||""}</span><button class="btn ghost" data-me-go="ich">Ändern</button>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-me-go]");if(b)view(b.dataset.meGo)});
-function renderIch(){renderLearn();renderRem();renderHk();$("meName").value=prof.name||"";$("gSex").value=prof.sex;$("gAge").value=prof.age;$("gH").value=prof.h;$("gW").value=prof.w;$("gAct").value=String(prof.act);$("gGoal").value=String(prof.goal);$("meTw").value=prof.tw||"";meInfo()}
-function meInfo(){const c=calcGoal();$("meInfo").textContent=c?`Daraus ergibt sich: Grundumsatz ${r0(c.bmr).toLocaleString(LOC)} kcal, Tagesbedarf ${r0(c.bmr*c.act).toLocaleString(LOC)} kcal, dein Ziel ${c.k.toLocaleString(LOC)} kcal.`:"Bitte Alter (ab 16), Größe und Gewicht eintragen."}
+const MEIC={bell:'<path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9M10 20a2.2 2.2 0 0 0 4 0"/>',heart:'<path d="M12 20S4 15 4 9.2A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 8 2.2C20 15 12 20 12 20z"/>',mind:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16v4M17 18h4"/>'};
+const meIc=(k,c="")=>`<i class="me-ic ${c}"><svg viewBox="0 0 24 24" aria-hidden="true">${MEIC[k]}</svg></i>`;
+function meFill(){$("meName").value=prof.name||"";$("gSex").value=prof.sex;$("gAge").value=prof.age;$("gH").value=prof.h;$("gW").value=prof.w;$("gAct").value=String(prof.act);$("gGoal").value=String(prof.goal);$("meTw").value=prof.tw||""}
+function renderIch(){renderLearn();renderRem();renderHk();meFill();meInfo()}
+function meInfo(){const c=calcGoal(),g=+prof.goal||0,rate=Math.round(Math.abs(g)/KG_KCAL*10)/10,F=x=>r0(x).toLocaleString(LOC);
+  $("meAv").innerHTML=mampfiSVG("happy",0);
+  $("meGoal").textContent=!g?"Gewicht halten":g<0?`Abnehmen, ${fkg(rate)} kg pro Woche`:`Zunehmen, ${fkg(rate)} kg pro Woche`;
+  $("meStats").innerHTML=c?`<div><b>${F(c.bmr)}</b><small>Grundumsatz</small></div><div><b>${F(c.bmr*c.act)}</b><small>Tagesbedarf</small></div><div class="on"><b>${F(c.k)}</b><small>Dein Ziel</small></div>`:"";
+  $("meSex").querySelectorAll("button").forEach(b=>{const on=b.dataset.msex===$("gSex").value;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
+  // Knöpfe nur einmal bauen: Sonst ginge ein Tipp verloren, wenn dabei gerade ein Feld gespeichert wird
+  if(!$("meAct").firstChild)$("meAct").innerHTML=[["1.2","🛋️","Kaum Bewegung","Büro, wenig Sport"],["1.375","🚶","Leicht aktiv","1–3× Sport pro Woche"],["1.55","🏃","Aktiv","3–5× Sport pro Woche"],["1.725","🔥","Sehr aktiv","6–7× Sport pro Woche"]].map(([v,e,l,d])=>`<button data-mact="${v}"><span aria-hidden="true">${e}</span><b>${l}</b><small>${d}</small></button>`).join("");
+  $("meAct").querySelectorAll("button").forEach(b=>{const on=b.dataset.mact===$("gAct").value;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
+  // Weg zum Wunschgewicht: vom ersten eingetragenen Gewicht bis zum Ziel
+  const w=+$("gW").value||prof.w,tw=numIn("meTw"),s0=prof.weights.length?prof.weights[0].kg:w,left=Math.abs(w-tw),dir=Math.sign(tw-s0),done=tw&&(left<.05||dir&&(w-tw)*dir>=0),B=$("meBar");
+  const pct=!tw?0:done?100:dir?Math.max(0,Math.min(100,(w-s0)/(tw-s0)*100)):0;
+  B.classList.toggle("hide",!tw);B.classList.toggle("done",!!done);B.firstElementChild.style.width=`calc(${pct}% - ${pct/100*6}px)`;
+  $("meWay").textContent=!tw?"Trag dein Wunschgewicht ein, dann zeigt dir Mampf den Weg dahin.":done?"Geschafft, du hast dein Wunschgewicht erreicht!":g&&rate&&(tw-w)*g>0?`Noch ${fkg(left)} kg, etwa bis ${deDate(addDays(new Date(),Math.ceil(left/rate)*7))}.`:`Noch ${fkg(left)} kg. Dein Tempo passt noch nicht dazu.`}
+const numIn=id=>parseFloat(String($(id).value).replace(",","."))||0;
+function meSave(){const c=calcGoal();if(!c||c.a<16||c.a>120||c.h<100||c.h>250||c.w<30||c.w>400){meFill();meInfo();toast("Bitte prüf Alter (ab 16), Größe und Gewicht");return}
+  const tw=numIn("meTw"),old=prof.kcal,oldW=prof.w;
+  Object.assign(prof,{name:$("meName").value.trim().slice(0,30),sex:c.s,age:c.a,h:c.h,w:c.w,act:c.act,kcal:c.k,tw:tw>=35&&tw<=300?tw:0});
+  if(c.w!==oldW){const d=today();prof.weights=[...prof.weights.filter(x=>x.d!==d),{d,kg:c.w}].sort((a,b)=>a.d<b.d?-1:1)}
+  saveProf();render();meFill();meInfo();toast(c.k!==old&&!prof.nonum?`Gespeichert. Dein Ziel: ${c.k.toLocaleString(LOC)} kcal`:"Gespeichert")}
 function prevGoal(){const c=calcGoal();$("gPrev").innerHTML=c?[["Grundumsatz",r0(c.bmr)],["Bedarf",r0(c.bmr*c.act)],["Dein Ziel",c.k],["Jetzt",prof.kcal]].map(([l,v])=>`<div><b>${v}</b><small>${l}</small></div>`).join(""):""}
 function waterInfo(){const w=+$("gW").value||prof.w,a=+$("gAct").value||prof.act,au=autoWater(w,a);$("gWater").placeholder=`automatisch: ${lit(au)} l`;$("gWaterInfo").textContent=`Empfohlen für dich: ${lit(au)} l (35 ml pro kg plus Bewegung). Leer lassen für automatisch.`}
 
@@ -1969,12 +2007,9 @@ $("photoBtn").onclick=()=>{if(!PRO()){limitNote("aiNote","Foto-Erkennung gibt es
 $("photo").onchange=e=>{const f=e.target.files[0];if(f)runAI($("aiIn").value.trim(),f);e.target.value=""};
 $("aiAdd").onclick=()=>{aiItems.forEach(i=>cur.e.push({...i,m:meal,t:Date.now()}));saveDay();render();closeSheet();toast(`${aiItems.length} Einträge hinzugefügt`)};
 ["gSex","gAge","gH","gW","gAct","gGoal"].forEach(id=>$(id).addEventListener("input",()=>{prevGoal();waterInfo()}));
-["meName","meTw","gSex","gAge","gH","gW","gAct"].forEach(id=>$(id).addEventListener("input",()=>{if(!$("v-ich").classList.contains("hide"))meInfo()}));
-$("meSave").onclick=()=>{const c=calcGoal();if(!c||c.a<16){toast("Bitte Alter (ab 16), Größe und Gewicht ausfüllen");return}
-  const tw=parseFloat(String($("meTw").value).replace(",","."));const oldW=prof.w;
-  Object.assign(prof,{name:$("meName").value.trim().slice(0,30),sex:c.s,age:c.a,h:c.h,w:c.w,act:c.act,kcal:c.k,tw:tw>=35&&tw<=300?tw:0});
-  if(c.w!==oldW){const d=today();prof.weights=[...prof.weights.filter(x=>x.d!==d),{d,kg:c.w}].sort((a,b)=>a.d<b.d?-1:1)}
-  saveProf();render();meInfo();toast(`Gespeichert. Dein Ziel: ${c.k.toLocaleString(LOC)} kcal`)};
+["meTw","gAge","gH","gW"].forEach(id=>$(id).addEventListener("input",()=>{if(!$("v-ich").classList.contains("hide"))meInfo()}));
+["meName","meTw","gAge","gH","gW"].forEach(id=>{$(id).addEventListener("change",meSave);$(id).addEventListener("keydown",e=>{if(e.key==="Enter")e.target.blur()})});
+$("v-ich").addEventListener("click",e=>{const x=e.target.closest("[data-msex]"),a=e.target.closest("[data-mact]");if(x&&x.dataset.msex!==$("gSex").value)$("gSex").value=x.dataset.msex;else if(a&&a.dataset.mact!==$("gAct").value)$("gAct").value=a.dataset.mact;else return;meSave()});
 $("gSave").onclick=()=>{const c=calcGoal();if(!c){toast("Bitte alle Felder ausfüllen");return}const wv=parseFloat(String($("gWater").value).replace(",","."));Object.assign(prof,{sex:c.s,age:c.a,h:c.h,w:c.w,act:c.act,goal:c.g,kcal:c.k,water:wv>=0.5&&wv<=8?wv:0,tw:twVal()||prof.tw||0,tdate:$("gTdate").value||""});saveProf();render();prevGoal();toast(`Neues Ziel: ${c.k} kcal`)};
 $("mSave").onclick=()=>{const p=+$("mP").value,c=+$("mC").value,f=+$("mF").value;if(p+c+f!==100){toast("Die Summe muss 100 % sein");return}Object.assign(prof,{mp:p,mc:c,mf:f});saveProf();renderTop();toast("Makros gespeichert")};
 $("wSave").onclick=()=>{const kg=parseFloat($("wIn").value);if(!(kg>20&&kg<400))return;const d=today();prof.weights=[...prof.weights.filter(x=>x.d!==d),{d,kg}].sort((a,b)=>a.d<b.d?-1:1);prof.w=kg;saveProf();$("wIn").value="";drawWeight();renderMeals();toast("Gewicht gespeichert")};
@@ -1999,8 +2034,8 @@ async function remItems(){const r=remOf();if(!r.on)return [];const out=[],now=Da
   return out}
 async function sendRem(){try{await NATIVE.call("notifySet",{items:await remItems()})}catch(e){}}
 function renderRem(){$("remCard").classList.toggle("hide",!IOS());if(!IOS())return;const r=remOf();
-  $("remCard").innerHTML=`<b>Erinnerungen</b><p class="note">Mampf meldet sich nur, wenn etwas fehlt. Schon eingetragen? Dann bleibt es still.</p><label class="sw"><input type="checkbox" data-rem="on" ${r.on?"checked":""}><span>Erinnerungen einschalten</span></label>`+
-    (r.on?[["b","Frühstück"],["l","Mittagessen"],["d","Abendessen"],["w","Wasser"],["s","Serie retten"]].map(([k,n])=>`<label class="sw"><input type="checkbox" data-rem="${k}" ${r[k]?"checked":""}><span>${n}</span><input type="time" data-remt="${k}" value="${r["t"+k]}" aria-label="Uhrzeit ${n}" ${r[k]?"":"disabled"}></label>`).join(""):"")}
+  $("remCard").innerHTML=`<label class="me-r">${meIc("bell")}<span>Erinnerungen</span><input type="checkbox" role="switch" data-rem="on" aria-label="Erinnerungen einschalten" ${r.on?"checked":""}></label><p class="note">Mampf meldet sich nur, wenn etwas fehlt. Schon eingetragen? Dann bleibt es still.</p>`+
+    (r.on?[["b","Frühstück"],["l","Mittagessen"],["d","Abendessen"],["w","Wasser"],["s","Serie retten"]].map(([k,n])=>`<label class="sw"><span>${n}</span><input type="time" data-remt="${k}" value="${r["t"+k]}" aria-label="Uhrzeit ${n}" ${r[k]?"":"disabled"}><input type="checkbox" role="switch" data-rem="${k}" aria-label="${n}" ${r[k]?"checked":""}></label>`).join(""):"")}
 $("remCard").addEventListener("change",async e=>{const k=e.target.dataset.rem,t=e.target.dataset.remt,r=remOf();
   if(k==="on"&&e.target.checked){const a=await NATIVE.call("notifyAsk");if(a.err){e.target.checked=false;toast("Bitte Mitteilungen für Mampf in den iPhone-Einstellungen erlauben");return}}
   if(k)r[k]=e.target.checked?1:0;else if(t&&/^\d\d:\d\d$/.test(e.target.value))r["t"+t]=e.target.value;else return;
@@ -2023,10 +2058,10 @@ async function syncHealth(){if(!IOS()||!prof.hk||hkBusy)return false;hkBusy=true
     if(ch){const l=prof.weights[prof.weights.length-1];if(l.hk)prof.w=l.kg;saveProf()}
     prof.hkAt=Date.now();return true}catch(e){return false}finally{hkBusy=false}}
 function renderHk(){$("hkCard").classList.toggle("hide",!IOS());if(!IOS())return;
-  $("hkCard").innerHTML=`<b>Apple Health</b><p class="note">Schritte, Trainings und Gewicht kommen von selbst in Mampf. Training kannst du trotzdem immer von Hand nachtragen, dein Eintrag hat Vorrang. Stell oben die Aktivität am besten auf „Kaum Bewegung“, damit nichts doppelt zählt.</p><label class="sw"><input type="checkbox" id="hkOn" ${prof.hk?"checked":""}><span>Mit Apple Health verbinden</span></label>`}
-$("hkCard").addEventListener("change",async e=>{if(e.target.id!=="hkOn")return;if(!e.target.checked){prof.hk=0;saveProf();toast("Apple Health getrennt");return}
+  $("hkCard").innerHTML=`<label class="me-r">${meIc("heart","r")}<span>Apple Health</span><input type="checkbox" role="switch" id="hkOn" aria-label="Mit Apple Health verbinden" ${prof.hk?"checked":""}></label><p class="note">Schritte, Trainings und Gewicht kommen von selbst in Mampf.</p>${prof.hk?`<p class="note">Training kannst du trotzdem immer von Hand nachtragen, dein Eintrag hat Vorrang. Stell oben die Aktivität am besten auf „Kaum Bewegung“, damit nichts doppelt zählt.</p>`:""}`}
+$("hkCard").addEventListener("change",async e=>{if(e.target.id!=="hkOn")return;if(!e.target.checked){prof.hk=0;saveProf();renderHk();toast("Apple Health getrennt");return}
   const a=await NATIVE.call("healthAsk");if(a.err){e.target.checked=false;toast("Apple Health ist hier nicht verfügbar");return}
-  prof.hk=1;saveProf();toast(await syncHealth()?"Apple Health ist verbunden":"Noch keine Daten in Apple Health gefunden")});
+  prof.hk=1;saveProf();renderHk();const okH=await syncHealth();if(!$("v-ich").classList.contains("hide")){meFill();meInfo()}toast(okH?"Apple Health ist verbunden":"Noch keine Daten in Apple Health gefunden")});
 let widT=0;
 function sendWidget(){if(!IOS()||key(day)!==today())return;clearTimeout(widT);widT=setTimeout(()=>{if(key(day)===today())NATIVE.call("widget",{d:today(),goal:r0(goals().k),base:r0(prof.kcal),eaten:r0(tot(cur.e).k),quiet:!!prof.nonum,lang:LANG})},400)}
 let lastDay=today(),booted;const bootDone=new Promise(r=>booted=r);
