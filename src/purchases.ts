@@ -3,9 +3,9 @@ import Purchases, { LOG_LEVEL, PURCHASES_ERROR_CODE, type CustomerInfo, type Pur
 import { t } from './i18n';
 
 // Pro-Abo über RevenueCat (verwaltet App-Store- und Google-Play-Abos).
-// In RevenueCat: Entitlement "pro", Offering "default" mit den Paketen "$rc_annual" (34,99 €, 7 Tage gratis) und "$rc_monthly" (3,99 €).
+// In RevenueCat: Entitlement "mampf_pro", Offering "default" mit den Paketen "$rc_annual" (34,99 €, 7 Tage gratis) und "$rc_monthly" (3,99 €).
 const KEY = Platform.OS === 'ios' ? process.env.EXPO_PUBLIC_RC_IOS_KEY || '' : process.env.EXPO_PUBLIC_RC_ANDROID_KEY || '';
-const ENTITLEMENT = 'pro';
+const ENTITLEMENT = 'mampf_pro';
 
 export type ProState = {
   ready: boolean;
