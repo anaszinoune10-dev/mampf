@@ -18,9 +18,9 @@ const APPLE_AI = `(function(){var n=0,open={};window.__mampfAi=function(m){var p
   if(m.ok!==undefined)p.res(m.ok);else{var e=new Error("KI "+m.err);e.code=m.err;p.rej(e)}};
   return function(req){return new Promise(function(res,rej){var id=++n;open[id]={res:res,rej:rej,tm:setTimeout(function(){window.__mampfAi({id:id,err:"timeout"})},90000)};window.__mampfNative.send({t:"ai",id:id,req:req})})}})()`;
 
-/** Auf dem iPhone die kostenlose Apple-KI, sonst (ältere Geräte, Android) der eigene Server. */
+/** Auf dem iPhone immer die Apple-KI (ältere Geräte bekommen einen Hinweis, es geht nichts an einen Server), auf Android der eigene Server. */
 function aiScript(): string {
-  if (appleAiStatus() !== 'unsupported') return appleAiShim(APPLE_AI);
+  if (Platform.OS === 'ios' || appleAiStatus() !== 'unsupported') return appleAiShim(APPLE_AI);
   return AI_URL && AI_KEY ? aiShim(AI_URL, AI_KEY) : '';
 }
 

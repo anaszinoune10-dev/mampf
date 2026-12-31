@@ -203,6 +203,7 @@ td.c,th.c{text-align:center}
 .refcard{border:2px solid #d4a017}
 textarea{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px;font:500 15px Jakarta,sans-serif;resize:vertical;box-sizing:border-box;margin-top:4px}
 .btn.danger{color:var(--tom);border-color:var(--tom)}.btn.danger:not(.ghost){background:var(--tom);color:#fff}
+.lrow{display:block;border-top:1px solid var(--line);padding:12px 0;font-weight:600;color:inherit;text-decoration:none}.lrow::after{content:"›";float:right;opacity:.45}.legal .lrow:first-of-type{margin-top:8px}
 .legal details{border-top:1px solid var(--line);padding:10px 0}.legal details:first-of-type{margin-top:8px}.legal summary{font-weight:600;cursor:pointer}.legal details p{font-size:14px;line-height:1.5;margin:8px 0 0}
 .consent{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4;font-weight:500}.consent input{width:22px;height:22px;flex:none;margin-top:1px}
 .mysum{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--bg);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:14px;font-weight:600}.mysum button{flex:none;width:auto;padding:8px 14px;min-height:36px}
@@ -620,20 +621,10 @@ h1,h2,h3,.logo{letter-spacing:-.025em!important}
         <div style="height:8px"></div><button class="btn ghost danger" id="delBtn">Alle Daten löschen</button>
         <div id="delConfirm" class="hide" style="margin-top:10px"><p class="note" style="font-weight:600">Wirklich alles löschen? Tagebuch, Ziele, Rezepte, Gewicht und Challenge-Fortschritt sind danach weg. Das lässt sich nicht rückgängig machen.</p><div class="row2"><button class="btn ghost" id="delNo">Abbrechen</button><button class="btn danger" id="delYes">Ja, endgültig löschen</button></div></div></div>
       <div class="card legal"><b>Rechtliches</b>
-        <details><summary>Impressum</summary><p class="note">Entwurf, wird vor dem Store-Start mit echten Angaben gefüllt.</p><p>Angaben gemäß § 5 DDG<br>[Vor- und Nachname]<br>[Straße Hausnummer]<br>[PLZ Ort]<br>E-Mail: [hallo@mampf-app.de]<br>Umsatzsteuer-ID: [falls vorhanden]</p><p>Verantwortlich für den Inhalt: [Vor- und Nachname, Anschrift wie oben]</p></details>
-        <details><summary>Datenschutzerklärung</summary><p class="note">Entwurf, vor dem Start rechtlich prüfen lassen.</p>
-          <p><b>1. Verantwortlicher:</b> siehe Impressum.</p>
-          <p><b>2. Welche Daten:</b> Körperdaten (Alter, Größe, Gewicht, Geschlecht), Ernährungstagebuch, Wasser, Sport und Schritte, eigene Lebensmittel und Rezepte, Fotos und Spracheingaben für die Erkennung (nicht dauerhaft gespeichert), Meldungen zu Nährwerten. Wenn du es einschaltest, liest Mampf aus Apple Health Schritte, Trainings und Gewicht und speichert sie wie deine eigenen Einträge. Mampf schreibt nichts in Apple Health und nutzt die Daten nicht für Werbung.</p>
-          <p><b>3. Zweck:</b> Ziele berechnen, Tagebuch führen, KI-Funktionen (Coach, Foto, Sprache), Freunde-Challenges. Freunde sehen nur Haken und Mampfis Stimmung, nie dein Essen oder Gewicht.</p>
-          <p><b>4. Rechtsgrundlage:</b> deine ausdrückliche Einwilligung (Art. 6 Abs. 1 lit. a und Art. 9 Abs. 2 lit. a DSGVO), für das Abo die Vertragserfüllung (Art. 6 Abs. 1 lit. b DSGVO).</p>
-          <p><b>5. Empfänger:</b> Hosting und Speicherung beim Plattformanbieter (in der echten App: Server in der EU), KI-Auswertung durch Anthropic nur für die jeweilige Anfrage, Spracherkennung auf dem iPhone oder, wenn das Gerät das nicht kann, über Apple, Abo-Verwaltung über Apple, Google und RevenueCat. Keine Werbung, kein Verkauf von Daten.</p>
-          <p><b>6. Speicherdauer:</b> bis du deine Daten löschst. Gelöschte Daten werden innerhalb von 30 Tagen auch aus Sicherungen entfernt.</p>
-          <p><b>7. Deine Rechte:</b> Auskunft, Berichtigung, Löschung und Datenübertragbarkeit (Export oben), Widerruf der Einwilligung jederzeit, Beschwerde bei einer Datenschutzaufsichtsbehörde.</p></details>
-        <details><summary>AGB und Abo-Bedingungen</summary><p class="note">Entwurf.</p>
-          <p><b>Basic</b> ist dauerhaft kostenlos und ohne Werbung.</p>
-          <p><b>Pro</b> kostet 34,99 € pro Jahr oder 3,99 € pro Monat, inklusive Mehrwertsteuer. Die Zahlung läuft über deinen App-Store-Account. Das Abo verlängert sich automatisch um die gleiche Laufzeit, wenn du es nicht spätestens 24 Stunden vor Ablauf in den Store-Einstellungen kündigst.</p>
-          <p><b>Gratis-Test:</b> 7 Tage, einmal pro Person. Er endet von selbst und wird nicht in ein Abo umgewandelt, solange du kein Abo abschließt. Bonus-Zeiten aus Einladungen (30 Tage) verlängern Pro ebenfalls ohne Kosten.</p>
-          <p><b>Widerruf und Erstattung</b> richten sich nach den Regeln von Apple bzw. Google.</p></details>
+        <a class="lrow" data-page="impressum">Impressum</a>
+        <a class="lrow" data-page="datenschutz">Datenschutzerklärung</a>
+        <a class="lrow" data-page="nutzungsbedingungen">Nutzungsbedingungen</a>
+        <a class="lrow" data-page="">Hilfe und Kontakt</a>
         <details><summary>Gesundheitshinweis</summary><p>Mampf ist kein Medizinprodukt und ersetzt keine ärztliche oder ernährungstherapeutische Beratung. Alle Werte sind Schätzungen. Mampf empfiehlt nie weniger als 1.200 kcal am Tag. Bei Vorerkrankungen, in der Schwangerschaft oder bei Essstörungen sprich bitte vorher mit einer Ärztin oder einem Arzt. Hilfe bei Essstörungen: Beratungstelefon des BIÖG, 0221 892031.</p></details>
         <details><summary>Datenquellen und Lizenzen</summary><p>Lebensmittel: Schweizer Nährwertdatenbank V 7.1 (BLV, naehrwertdaten.ch). Produktdaten: Open Food Facts (openfoodfacts.org), verfügbar unter der Open Database License (ODbL). Sportwerte: 2024 Adult Compendium of Physical Activities (Herrmann et al., pacompendium.com). Grundwerte nach USDA FoodData Central.</p></details>
       </div>
@@ -701,6 +692,7 @@ h1,h2,h3,.logo{letter-spacing:-.025em!important}
           <ul><li>Alles aus Basic</li><li>Tagesplaner: abends Pizza, Mampf plant den Rest</li><li>Ernährungsformen: Low Carb, Keto, High Protein, Vegan …</li><li>Speisekarten-Check im Restaurant</li><li>Kassenbon-Scan mit Vorrats-Rezepten</li><li>Flex-Wochenkonto</li><li>Freunde-Challenges starten</li><li>Gewichtsverlauf, 30-Tage-Trends</li><li>Eigene Makro-Verteilung</li><li>Unbegrenzt eigene Gerichte und Lebensmittel, CSV-Export</li></ul></div>
       </div>
       <p class="note" style="text-align:center;margin-top:10px">Jahresabo spart 27 % gegenüber monatlich.</p>
+      <p class="note" style="text-align:center">Coach, Foto-Erkennung und andere KI-Funktionen brauchen ein iPhone mit Apple Intelligence und iOS 27.</p>
       <div style="height:14px"></div>
       <button class="btn t" id="proToggle">Pro aktivieren (Demo)</button>
       <p class="note" id="demoNote">Demo: In dieser Testversion wird nichts berechnet. Der Schalter zeigt nur, wie Pro aussieht.</p>
@@ -832,6 +824,7 @@ const QT={en:["“","”"],pt:["“","”"],zh:["“","”"],es:["«","»"],fr:[
 function trText(s){if(!TR.d||s==null)return null;const core=String(s).replace(/\s+/g," ").trim();if(!core)return null;
   // Dezimalkomma aus deutschen Zahlen (z. B. „0,5“) im Englischen und Chinesischen als Punkt zeigen
   if(!/[A-Za-zÄÖÜäöüß]/.test(core)){if((LANG==="en"||LANG==="zh")&&/^[−+±]?\d+,\d{1,2}( €)?$/.test(core))return String(s).replace(",",".");return null}
+  if(TR.d[core]==null&&String(s).trim().includes("\n"))return null; // mehrzeilige Antworten (Coach) unverändert lassen, sonst gehen die Absätze verloren
   let r=trKey(core);if(r==null)return null;if(QT)r=r.replace(/„([^“]*)“/g,QT[0]+"$1"+QT[1]);
   return String(s).match(/^\s*/)[0]+r+String(s).match(/\s*$/)[0]}
 const T=s=>trText(s)??s;
@@ -1722,7 +1715,7 @@ $("miniLeft").addEventListener("click",()=>view("today"));new MutationObserver(m
 document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)view(b.dataset.v)});
 document.addEventListener("click",e=>{const t=e.target.closest("[data-pro]");if(t)view("pro")});
 $("proBtn").onclick=()=>view("pro");
-function renderTrialNative(){const sp=storePro||{},t=trialDays(),y=sp.year,m=sp.month,legal='<span class="note legal">Das Abo verlängert sich automatisch und ist jederzeit in den Einstellungen deines Store-Kontos kündbar. <button class="lnk sm" data-goacct>Nutzungsbedingungen und Datenschutz</button></span>';
+function renderTrialNative(){const sp=storePro||{},t=trialDays(),y=sp.year,m=sp.month,legal='<span class="note legal">Das Abo verlängert sich automatisch und ist jederzeit in den Einstellungen deines Store-Kontos kündbar. <a class="lnk sm" data-page="nutzungsbedingungen">Nutzungsbedingungen</a> · <a class="lnk sm" data-page="datenschutz">Datenschutzerklärung</a></span>';
   $("trialBox").innerHTML=sp.active?`<b>Pro ist aktiv.</b><span class="note">${sp.until?(sp.willRenew?"Verlängert sich am ":"Läuft bis ")+new Date(sp.until).toLocaleDateString(LOC,{day:"numeric",month:"long",year:"numeric"})+".":"Danke, dass du Mampf unterstützt!"}</span><button class="btn ghost" data-store="manage">Abo verwalten</button>`
    :(t?`<b>Dein Pro-Bonus läuft noch ${t} ${t===1?"Tag":"Tage"}.</b><span class="note">Danach geht es mit Basic weiter, ohne Kosten.</span>`:"")
    +(sp.active?"":`<b>${y&&y.trial?y.trial+" Pro gratis testen":"Mampf Pro"}</b><span class="note">${y?`Danach ${y.price} pro Jahr`:"Jahresabo 34,99 €"}${m?` oder ${m.price} im Monat`:""}. Kündigst du im Testzeitraum, zahlst du nichts.</span>
@@ -1929,6 +1922,9 @@ const REPW=[["kcal","Kalorien"],["p","Eiweiß"],["c","Kohlenhydrate"],["f","Fett
 function openReport(){repWhat="kcal";$("repNote").value="";$("repFood").textContent=`${sel.n}${sel.b?" · "+sel.b:""}: ${r0(sel.k)} kcal, Eiweiß ${r1(sel.p).toLocaleString(LOC)} g, KH ${r1(sel.c).toLocaleString(LOC)} g, Fett ${r1(sel.f).toLocaleString(LOC)} g je 100 g`;renderRepW();show("repView")}
 function renderRepW(){$("repWhat").innerHTML=REPW.map(([v,l])=>`<button class="${v===repWhat?"on":""}" data-rw="${v}">${l}</button>`).join("")}
 // ---- Konto und Recht ----
+// Impressum, Datenschutz und Bedingungen liegen online (Ordner site/), damit es nur eine Fassung gibt.
+const PAGES_URL="https://anaszinoune10-dev.github.io/mampf/";
+document.addEventListener("click",e=>{const a=e.target.closest("[data-page]");if(!a)return;e.preventDefault();const u=PAGES_URL+(LANG==="de"?"":"en/")+(a.dataset.page?a.dataset.page+".html":"");if(window.__mampfNative)location.href=u;else window.open(u,"_blank","noopener")});
 function renderAcct(){const c=prof.consent;$("consentNote").textContent=c?`Erteilt am ${new Date(c).toLocaleDateString(LOC)}. Ohne Einwilligung kann Mampf keine Ziele berechnen und kein Tagebuch führen.`:"Noch nicht erteilt. Mampf braucht sie, um deine Gesundheitsdaten zu verarbeiten.";
   $("consentBox").innerHTML=c?'<button class="btn ghost danger" id="consentOff">Einwilligung widerrufen und Daten löschen</button>':'<label class="consent"><input type="checkbox" id="consentOn"><span>Ich bin mindestens 16 Jahre alt und willige in die Verarbeitung meiner Gesundheitsdaten ein.</span></label>';
   $("acctStore").textContent=(mode==="cloud"?"Deine Daten liegen in deinem Konto, nur für dich sichtbar.":(window.__mampfNative?(acc?"Deine Daten liegen auf diesem Handy und werden in deinem Mampf-Konto gesichert.":"Deine Daten liegen nur auf diesem Handy."):"Deine Daten liegen nur in diesem Browser."))+" Export als Datei für die Datenübertragbarkeit nach DSGVO.";$("delConfirm").classList.add("hide")}
